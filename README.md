@@ -93,3 +93,4 @@ This project is pre-configured via `netlify.toml`, `public/_redirects`, and `net
    ```
 
 > **Note on Netlify serverless persistence:** Locally (`npm run dev` / `npm start`), data is stored persistently in SQLite (`server/data/nisa.db`). On Netlify Functions, the API uses `server/memory-store.mjs` seeded from `server/data/collected-snapshot.json` and writes mutations to `/tmp/nisa-netlify-store.json` (which persists across warm function invocations and resets on cold starts). For durable cloud database writes across cold starts, swap `createMemoryStore()` in `netlify/functions/api.mjs` for an external database such as Turso/LibSQL or Neon Postgres.
+"# TestApp" 
