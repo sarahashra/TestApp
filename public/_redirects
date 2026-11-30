@@ -1,2 +1,4 @@
 /api/*  /.netlify/functions/api/api/:splat  200
+/admin /admin.html 200
+/admin/* /admin.html 200
 /*      /index.html                         200

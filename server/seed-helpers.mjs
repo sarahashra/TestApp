@@ -220,12 +220,30 @@ export function formatCategory(row) {
   };
 }
 
+export function catalogVariantColor(id, color) {
+  return id === '6aebf2604a5e7fd83978fb5e' && !color ? 'Dark Grey' : color;
+}
+
 export function formatProduct(row, catMap) {
-  const colors = Array.isArray(row.colors) ? row.colors : JSON.parse(row.colors_json || '[]');
+  let colors = Array.isArray(row.colors) ? row.colors : JSON.parse(row.colors_json || '[]');
   const sizes = Array.isArray(row.sizes) ? row.sizes : JSON.parse(row.sizes_json || '[]');
-  const variants = Array.isArray(row.variants)
+  const storedVariants = Array.isArray(row.variants)
     ? row.variants
     : JSON.parse(row.variants_json || '[]');
+  const variants = storedVariants.map(variant => ({
+    ...variant, color: catalogVariantColor(row.id, variant.color),
+  }));
+  if (variants.some((variant, index) => variant.color !== storedVariants[index].color) &&
+    !colors.some(color => color.color === 'Dark Grey')) {
+    const available = variants.some(variant => variant.color === 'Dark Grey' && variant.stock > 0);
+    colors = [...colors, { color: 'Dark Grey', available, outOfStock: !available, imageUrl: row.default_image }];
+  }
+  if (row.slug_en === 'thea-chemise' && variants.some(variant => variant.color === 'Off White') &&
+    !variants.some(variant => variant.color === 'Beige')) {
+    const beige = colors.find(color => color.color === 'Beige');
+    colors = colors.filter(color => color.color !== 'Beige').map(color =>
+      color.color === 'Off White' && !color.imageUrl ? { ...color, imageUrl: beige?.imageUrl || row.default_image } : color);
+  }
   const cat = catMap.get(row.category_id);
 
   return {

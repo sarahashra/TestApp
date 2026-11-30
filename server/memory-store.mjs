@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
+import { discountAmount, discountCodesKey, planDiscountRedemption } from './discount-codes.mjs';
 import fs from 'node:fs';
 import {
+  catalogVariantColor,
   formatCategory,
   formatProduct,
   hashPassword,
@@ -21,9 +23,15 @@ function initState() {
     }
   }
 
+  const state = createSeedState();
+  persist(state);
+  return state;
+}
+
+export function createSeedState({ includeLocalAdmin = true } = {}) {
   const parsed = parseSnapshotData();
   const now = new Date().toISOString();
-  const state = {
+  return {
     settingsMap: parsed?.settingsMap || {},
     categories: parsed?.categories || [],
     products: parsed?.products || [],
@@ -31,7 +39,7 @@ function initState() {
     feedbacks: parsed?.feedbacks || [],
     orders: [],
     subscribers: [],
-    adminUsers: [
+    adminUsers: includeLocalAdmin ? [
       {
         id: 1,
         email: 'admin@nisamodestwear.local',
@@ -40,11 +48,9 @@ function initState() {
         password_hash: hashPassword('nisa-admin-2026'),
         created_at: now,
       },
-    ],
+    ] : [],
     adminSessions: [],
   };
-  persist(state);
-  return state;
 }
 
 function persist(state) {
@@ -55,8 +61,7 @@ function persist(state) {
   }
 }
 
-export function createMemoryStore() {
-  const state = initState();
+export function createMemoryStore({ state = initState(), save = persist, adminUsers = state.adminUsers } = {}) {
 
   const getCategoryMap = () => {
     const sorted = [...state.categories].sort((a, b) => a.sort_order - b.sort_order);
@@ -72,7 +77,7 @@ export function createMemoryStore() {
 
     setSetting(key, val) {
       state.settingsMap[key] = val;
-      persist(state);
+      save(state);
     },
 
     listCategories({ visibleOnly = false } = {}) {
@@ -96,7 +101,7 @@ export function createMemoryStore() {
         updated_at: now,
       };
       state.categories.push(row);
-      persist(state);
+      save(state);
       return formatCategory(row);
     },
 
@@ -110,14 +115,14 @@ export function createMemoryStore() {
       existing.description_ar = b.description?.ar ?? existing.description_ar;
       existing.status = b.status ?? existing.status;
       existing.updated_at = new Date().toISOString();
-      persist(state);
+      save(state);
       return formatCategory(existing);
     },
 
     deleteCategory(id) {
       const prev = state.categories.length;
       state.categories = state.categories.filter((c) => c.id !== id);
-      persist(state);
+      save(state);
       return state.categories.length < prev;
     },
 
@@ -172,7 +177,7 @@ export function createMemoryStore() {
         updated_at: now,
       };
       state.products.unshift(row);
-      persist(state);
+      save(state);
       const { map: catMap } = getCategoryMap();
       return formatProduct(row, catMap);
     },
@@ -206,7 +211,7 @@ export function createMemoryStore() {
       if (b.colors !== undefined) existing.colors = b.colors;
       if (b.variants !== undefined) existing.variants = b.variants;
       existing.updated_at = new Date().toISOString();
-      persist(state);
+      save(state);
       const { map: catMap } = getCategoryMap();
       return formatProduct(existing, catMap);
     },
@@ -214,7 +219,7 @@ export function createMemoryStore() {
     deleteProduct(id) {
       const prev = state.products.length;
       state.products = state.products.filter((p) => p.id !== id);
-      persist(state);
+      save(state);
       return state.products.length < prev;
     },
 
@@ -246,7 +251,7 @@ export function createMemoryStore() {
       };
       if (idx >= 0) state.pages[idx] = record;
       else state.pages.push(record);
-      persist(state);
+      save(state);
     },
 
     listFeedbacks() {
@@ -265,21 +270,22 @@ export function createMemoryStore() {
         image: b.image || '',
         created_at: new Date().toISOString(),
       });
-      persist(state);
+      save(state);
       return id;
     },
 
     deleteFeedback(id) {
       state.feedbacks = state.feedbacks.filter((f) => f.id !== Number(id));
-      persist(state);
+      save(state);
     },
 
-    createOrder({ customerName, customerPhone, customerEmail = '', city, address, notes = '', items }) {
+    createOrder({ customerName, customerPhone, customerEmail = '', city, address, notes = '', items, deliveryFee, discountPercent, discountCode = '', fixedDiscount, storeDiscount = false, paymentMethod = 'COD' }) {
       const now = new Date().toISOString();
       const orderId = crypto.randomUUID();
       const orderNumber = `NISA-${Date.now().toString().slice(-6)}`;
       let subtotal = 0;
       const normalizedItems = [];
+      const stockUpdates = [];
 
       for (const reqItem of items) {
         const qty = Math.max(1, Number(reqItem.quantity || 1));
@@ -288,16 +294,7 @@ export function createMemoryStore() {
         const unitPrice = prod.discount_price != null ? prod.discount_price : prod.price;
         subtotal += unitPrice * qty;
 
-        prod.stock = Math.max(0, prod.stock - qty);
-        prod.sold_qty += qty;
-        prod.variants = (prod.variants || []).map((v) => {
-          if (v.color === reqItem.color && v.size === reqItem.size) {
-            const next = Math.max(0, Number(v.stock || 0) - qty);
-            return { ...v, stock: next, outOfStock: next <= 0 };
-          }
-          return v;
-        });
-        prod.updated_at = now;
+        stockUpdates.push({ prod, quantity: qty, color: reqItem.color, size: reqItem.size });
 
         normalizedItems.push({
           productId: prod.id,
@@ -311,8 +308,20 @@ export function createMemoryStore() {
         });
       }
 
-      const shippingFee = subtotal >= 3000 ? 0 : 80;
-      const total = subtotal + shippingFee;
+      const shippingFee = deliveryFee == null ? (subtotal >= 3000 ? 0 : 80) : Math.max(0, Number(deliveryFee));
+      const redemption = storeDiscount ? planDiscountRedemption(this, discountCode, subtotal) : undefined;
+      const appliedDiscount = redemption?.amount ?? fixedDiscount ?? discountAmount(subtotal, discountPercent);
+      const total = subtotal + shippingFee - appliedDiscount;
+      for (const { prod, quantity, color, size } of stockUpdates) {
+        prod.stock = Math.max(0, prod.stock - quantity);
+        prod.sold_qty += quantity;
+        prod.variants = (prod.variants || []).map(variant => {
+          if (catalogVariantColor(prod.id, variant.color) !== color || variant.size !== size) return variant;
+          const stock = Math.max(0, Number(variant.stock || 0) - quantity);
+          return { ...variant, stock, outOfStock: stock <= 0 };
+        });
+        prod.updated_at = now;
+      }
       state.orders.unshift({
         id: orderId,
         order_number: orderNumber,
@@ -327,23 +336,40 @@ export function createMemoryStore() {
         shipping_fee: shippingFee,
         total,
         status: 'pending',
+        payment_method: paymentMethod,
+        payment_status: 'UNPAID',
+        channel: 'Website',
+        discount_code: discountCode,
+        discount_amount: appliedDiscount,
         created_at: now,
         updated_at: now,
       });
-      persist(state);
+      if (redemption) state.settingsMap[discountCodesKey] = redemption.rows;
+      save(state);
       return {
         id: orderId,
         orderNumber,
         subtotal,
         shippingFee,
         total,
+        ...(redemption && { discountAmount: appliedDiscount }),
         status: 'pending',
         createdAt: now,
       };
     },
 
     listOrders(limit = 0) {
-      return limit > 0 ? state.orders.slice(0, limit) : state.orders;
+      const orders = state.orders.filter(order => !order.archived);
+      return limit > 0 ? orders.slice(0, limit) : orders;
+    },
+
+    updateOrderFields(id, fields, { preserveUpdatedAt = false } = {}) {
+      const order = state.orders.find(row => row.id === id);
+      if (!order) return null;
+      Object.assign(order, fields);
+      if (!preserveUpdatedAt) order.updated_at = new Date().toISOString();
+      save(state);
+      return order;
     },
 
     updateOrderStatus(id, status) {
@@ -351,7 +377,7 @@ export function createMemoryStore() {
       if (!o) return null;
       o.status = status;
       o.updated_at = new Date().toISOString();
-      persist(state);
+      save(state);
       return o;
     },
 
@@ -362,7 +388,7 @@ export function createMemoryStore() {
           email,
           created_at: new Date().toISOString(),
         });
-        persist(state);
+        save(state);
       }
     },
 
@@ -370,8 +396,12 @@ export function createMemoryStore() {
       return state.subscribers;
     },
 
+    listAdminAccounts() {
+      return adminUsers.map(({ id, email, name, role }) => ({ id, email, name, role }));
+    },
+
     authenticateAdmin(email, password) {
-      const user = state.adminUsers.find((u) => u.email === email);
+      const user = adminUsers.find((u) => u.email === email);
       if (!user || user.password_hash !== hashPassword(password)) return null;
       const publicUser = { id: user.id, email: user.email, name: user.name, role: user.role };
       const token = signAdminToken(publicUser);
@@ -387,12 +417,13 @@ export function createMemoryStore() {
     },
 
     getOverviewStats() {
+      const orders = this.listOrders();
       return {
-        revenue: state.orders
+        revenue: orders
           .filter((o) => o.status !== 'cancelled')
           .reduce((sum, o) => sum + o.total, 0),
-        ordersCount: state.orders.length,
-        pendingOrders: state.orders.filter((o) => o.status === 'pending').length,
+        ordersCount: orders.length,
+        pendingOrders: orders.filter((o) => o.status === 'pending').length,
         productsCount: state.products.length,
         activeProducts: state.products.filter((p) => p.status === 'ACTIVE').length,
         lowStockCount: state.products.filter((p) => p.stock <= 3).length,

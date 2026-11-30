@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
+import { discountAmount, discountCodesKey, planDiscountRedemption } from './discount-codes.mjs';
 import { db, hashPassword, seedFromSnapshot, slugify } from './db.mjs';
-import { formatCategory, formatProduct, signAdminToken, verifyAdminToken } from './seed-helpers.mjs';
+import { catalogVariantColor, formatCategory, formatProduct, signAdminToken, verifyAdminToken } from './seed-helpers.mjs';
 
 export function createSqliteStore() {
   seedFromSnapshot(false);
@@ -13,6 +14,9 @@ export function createSqliteStore() {
     for (const r of rows) map.set(r.id, r);
     return { rows, map };
   };
+  const formatOrder = ({ items_json, metadata_json, ...row }) => ({
+    ...row, ...JSON.parse(metadata_json), items: JSON.parse(items_json),
+  });
 
   return {
     getSetting(key, fallback = {}) {
@@ -249,12 +253,12 @@ export function createSqliteStore() {
       db.prepare('DELETE FROM feedbacks WHERE id = ?').run(Number(id));
     },
 
-    createOrder({ customerName, customerPhone, customerEmail = '', city, address, notes = '', items }) {
+    createOrder({ customerName, customerPhone, customerEmail = '', city, address, notes = '', items, deliveryFee, discountPercent, discountCode = '', fixedDiscount, storeDiscount = false, paymentMethod = 'COD' }) {
       const now = new Date().toISOString();
       const orderId = crypto.randomUUID();
       const orderNumber = `NISA-${Date.now().toString().slice(-6)}`;
 
-      db.exec('BEGIN');
+      db.exec(storeDiscount ? 'BEGIN IMMEDIATE' : 'BEGIN');
       try {
         let subtotal = 0;
         const normalizedItems = [];
@@ -269,7 +273,7 @@ export function createSqliteStore() {
 
           const newStock = Math.max(0, prod.stock - qty);
           const variants = JSON.parse(prod.variants_json || '[]').map((v) => {
-            if (v.color === reqItem.color && v.size === reqItem.size) {
+            if (catalogVariantColor(prod.id, v.color) === reqItem.color && v.size === reqItem.size) {
               const next = Math.max(0, Number(v.stock || 0) - qty);
               return { ...v, stock: next, outOfStock: next <= 0 };
             }
@@ -292,14 +296,16 @@ export function createSqliteStore() {
           });
         }
 
-        const shippingFee = subtotal >= 3000 ? 0 : 80;
-        const total = subtotal + shippingFee;
+        const shippingFee = deliveryFee == null ? (subtotal >= 3000 ? 0 : 80) : Math.max(0, Number(deliveryFee));
+        const redemption = storeDiscount ? planDiscountRedemption(this, discountCode, subtotal) : undefined;
+        const appliedDiscount = redemption?.amount ?? fixedDiscount ?? discountAmount(subtotal, discountPercent);
+        const total = subtotal + shippingFee - appliedDiscount;
 
         db.prepare(
           `INSERT INTO orders (
             id, order_number, customer_name, customer_phone, customer_email,
-            city, address, notes, items_json, subtotal, shipping_fee, total, status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            city, address, notes, items_json, subtotal, shipping_fee, total, status, created_at, updated_at, metadata_json
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).run(
           orderId,
           orderNumber,
@@ -315,9 +321,12 @@ export function createSqliteStore() {
           total,
           'pending',
           now,
-          now
+          now,
+          JSON.stringify({ payment_method: paymentMethod, payment_status: 'UNPAID', channel: 'Website',
+            discount_code: discountCode, discount_amount: appliedDiscount })
         );
 
+        if (redemption) this.setSetting(discountCodesKey, redemption.rows);
         db.exec('COMMIT');
         return {
           id: orderId,
@@ -325,6 +334,7 @@ export function createSqliteStore() {
           subtotal,
           shippingFee,
           total,
+          ...(redemption && { discountAmount: appliedDiscount }),
           status: 'pending',
           createdAt: now,
         };
@@ -337,12 +347,22 @@ export function createSqliteStore() {
     listOrders(limit = 0) {
       const sql =
         limit > 0
-          ? `SELECT * FROM orders ORDER BY created_at DESC LIMIT ${Number(limit)}`
-          : 'SELECT * FROM orders ORDER BY created_at DESC';
+          ? `SELECT * FROM orders WHERE COALESCE(json_extract(metadata_json, '$.archived'), 0) = 0 ORDER BY created_at DESC LIMIT ${Number(limit)}`
+          : "SELECT * FROM orders WHERE COALESCE(json_extract(metadata_json, '$.archived'), 0) = 0 ORDER BY created_at DESC";
       return db
         .prepare(sql)
         .all()
-        .map((o) => ({ ...o, items: JSON.parse(o.items_json) }));
+        .map(formatOrder);
+    },
+
+    updateOrderFields(id, { items, total, customer_phone, address, subtotal, ...metadata }, { preserveUpdatedAt = false } = {}) {
+      const current = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+      if (!current) return null;
+      db.prepare(`UPDATE orders SET items_json = ?, total = ?, metadata_json = ?, customer_phone = ?, address = ?, subtotal = ?, updated_at = ?
+        WHERE id = ?`).run(items ? JSON.stringify(items) : current.items_json, total ?? current.total,
+        JSON.stringify({ ...JSON.parse(current.metadata_json), ...metadata }), customer_phone ?? current.customer_phone,
+        address ?? current.address, subtotal ?? current.subtotal, preserveUpdatedAt ? current.updated_at : new Date().toISOString(), id);
+      return formatOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id));
     },
 
     updateOrderStatus(id, status) {
@@ -351,7 +371,7 @@ export function createSqliteStore() {
         .run(status, new Date().toISOString(), id);
       if (info.changes === 0) return null;
       const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
-      return { ...o, items: JSON.parse(o.items_json) };
+      return formatOrder(o);
     },
 
     addSubscriber(email) {
@@ -363,6 +383,10 @@ export function createSqliteStore() {
 
     listSubscribers() {
       return db.prepare('SELECT * FROM subscribers ORDER BY created_at DESC').all();
+    },
+
+    listAdminAccounts() {
+      return db.prepare('SELECT id, email, name, role FROM admin_users ORDER BY id').all();
     },
 
     authenticateAdmin(email, password) {
@@ -382,14 +406,11 @@ export function createSqliteStore() {
     },
 
     getOverviewStats() {
+      const orders = this.listOrders();
       return {
-        revenue: db
-          .prepare("SELECT COALESCE(SUM(total), 0) AS rev FROM orders WHERE status != 'cancelled'")
-          .get().rev,
-        ordersCount: db.prepare('SELECT COUNT(*) AS cnt FROM orders').get().cnt,
-        pendingOrders: db
-          .prepare("SELECT COUNT(*) AS cnt FROM orders WHERE status = 'pending'")
-          .get().cnt,
+        revenue: orders.filter(order => order.status !== 'cancelled').reduce((total, order) => total + order.total, 0),
+        ordersCount: orders.length,
+        pendingOrders: orders.filter(order => order.status === 'pending').length,
         productsCount: db.prepare('SELECT COUNT(*) AS cnt FROM products').get().cnt,
         activeProducts: db
           .prepare("SELECT COUNT(*) AS cnt FROM products WHERE status = 'ACTIVE'")

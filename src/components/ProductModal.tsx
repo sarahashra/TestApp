@@ -27,6 +27,11 @@ export function ProductModal({
   const [selectedSize, setSelectedSize] = useState('');
   const [activeTab, setActiveTab] = useState<'details' | 'washing'>('details');
   const [activeImg, setActiveImg] = useState('');
+  const [restockPhone, setRestockPhone] = useState('');
+  const [restockEmail, setRestockEmail] = useState('');
+  const [restockBusy, setRestockBusy] = useState(false);
+  const [restockMsg, setRestockMsg] = useState('');
+  const [restockErr, setRestockErr] = useState('');
 
   useEffect(() => {
     if (!product) return;
@@ -39,7 +44,14 @@ export function ProductModal({
     setActiveTab('details');
     const colImg = product.colors.find((c) => c.color === defaultCol)?.imageUrl;
     setActiveImg(colImg || product.defaultImage);
+    setRestockMsg('');
+    setRestockErr('');
   }, [product]);
+
+  useEffect(() => {
+    setRestockMsg('');
+    setRestockErr('');
+  }, [selectedColor, selectedSize]);
 
   if (!product) return null;
 
@@ -251,6 +263,90 @@ export function ProductModal({
               />
             </button>
           </div>
+
+          {!canAdd && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!restockPhone.trim()) {
+                  setRestockErr(lang === 'ar' ? 'يرجى إدخال رقم الواتساب.' : 'Please enter your WhatsApp number.');
+                  return;
+                }
+                setRestockBusy(true);
+                setRestockErr('');
+                setRestockMsg('');
+                try {
+                  const res = await fetch('/api/store/restock-notifications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      productId: product.id,
+                      color: selectedColor,
+                      size: selectedSize,
+                      phone: restockPhone.trim(),
+                      email: restockEmail.trim(),
+                      locale: lang,
+                    }),
+                  });
+                  const json = await res.json();
+                  if (res.status === 409 && json.alreadySubscribed) {
+                    setRestockMsg(
+                      lang === 'ar'
+                        ? `أنت مسجل بالفعل في قائمة الانتظار (الترتيب #${json.queuePosition}).`
+                        : `You are already on the restock queue (#${json.queuePosition}).`
+                    );
+                  } else if (!res.ok || !json.success) {
+                    setRestockErr(json.message || (lang === 'ar' ? 'تعذر إرسال الطلب.' : 'Could not join the queue.'));
+                  } else {
+                    setRestockMsg(
+                      lang === 'ar'
+                        ? `تم تسجيل طلبك بنجاح! ترتيبك في القائمة #${json.data?.queuePosition || 1}.`
+                        : `You are on the restock queue (#${json.data?.queuePosition || 1}).`
+                    );
+                    setRestockPhone('');
+                    setRestockEmail('');
+                  }
+                } catch {
+                  setRestockErr(lang === 'ar' ? 'حدث خطأ في الاتصال.' : 'Connection error.');
+                } finally {
+                  setRestockBusy(false);
+                }
+              }}
+              style={{
+                border: '1px solid var(--color-border)',
+                padding: 12,
+                display: 'grid',
+                gap: 8,
+                background: 'var(--color-surface)',
+              }}
+            >
+              <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                {lang === 'ar' ? 'أبلغني عند توفر هذا المقاس/اللون' : 'Notify me when back in stock'}
+              </div>
+              <input
+                type="tel"
+                required
+                value={restockPhone}
+                onChange={(e) => setRestockPhone(e.target.value)}
+                placeholder={lang === 'ar' ? 'رقم الواتساب (مثال: 010...)' : 'WhatsApp number (e.g. 010...)'}
+                style={{ padding: '8px 10px', border: '1px solid var(--color-border)', fontSize: '0.84rem' }}
+              />
+              <input
+                type="email"
+                value={restockEmail}
+                onChange={(e) => setRestockEmail(e.target.value)}
+                placeholder={lang === 'ar' ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}
+                style={{ padding: '8px 10px', border: '1px solid var(--color-border)', fontSize: '0.84rem' }}
+              />
+              <button type="submit" className="btn btn-primary" disabled={restockBusy} style={{ fontSize: '0.82rem' }}>
+                {restockBusy
+                  ? (lang === 'ar' ? 'جاري التسجيل...' : 'Submitting...')
+                  : (lang === 'ar' ? 'أبلغني عند التوفر' : 'Notify Me')}
+              </button>
+              {restockMsg && <div style={{ fontSize: '0.8rem', color: '#15803d' }}>{restockMsg}</div>}
+              {restockErr && <div style={{ fontSize: '0.8rem', color: '#b91c1c' }}>{restockErr}</div>}
+            </form>
+          )}
 
           {(stripHtml(product.details[lang] || product.details.en) ||
             stripHtml(product.washingTips[lang] || product.washingTips.en)) && (

@@ -142,6 +142,9 @@ export function initSchema() {
       expires_at TEXT NOT NULL
     );
   `);
+  if (!db.prepare('PRAGMA table_info(orders)').all().some(column => column.name === 'metadata_json')) {
+    db.exec("ALTER TABLE orders ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}'");
+  }
 }
 
 export function seedFromSnapshot(force = false) {

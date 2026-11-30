@@ -27,11 +27,18 @@ export interface Product {
   details: LocalizedText;
   washingTips: LocalizedText;
   categoryId: string;
+  categoryIds?: string[];
   categoryName: LocalizedText;
   price: number;
   discountPrice: number | null;
   defaultImage: string;
   hoverImage: string;
+  images?: string[];
+  imageColors?: string[];
+  videos?: string[];
+  vendor?: string;
+  costPerItem?: number | null;
+  soldQty?: number;
   sizes: string[];
   colors: ProductColor[];
   variants: ProductVariant[];

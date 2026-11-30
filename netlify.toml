@@ -8,11 +8,21 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["server/data/collected-snapshot.json"]
+  included_files = ["server/data/collected-snapshot.json", "server/data/reference-snapshot.json"]
 
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
   status = 200
 
 [[redirects]]

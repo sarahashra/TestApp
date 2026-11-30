@@ -1,0 +1,50 @@
+.store-settings { display: grid; gap: 16px; }
+.settings-backup, .settings-save, .settings-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.settings-backup, .settings-save { justify-content: space-between; }
+.settings-backup > div:first-child { display: grid; gap: 3px; }
+.settings-backup span, .settings-title p, .settings-help, .settings-field small, .settings-media small, .settings-checkbox small { color: #5b6b7e; font-size: 14px; }
+.settings-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid #dce5ef; }
+.settings-tabs a, .settings-aside a { color: #405777; text-decoration: none; padding: 10px 13px; border-radius: 7px; font-weight: 600; font-size: 14px; }
+.settings-tabs a:hover, .settings-aside a:hover, .settings-tabs a[aria-current="page"] { color: #245bc9; background: #edf4ff; }
+.settings-title h1 { font-weight: 700; }
+.settings-title p { margin: 5px 0 0; }
+.settings-layout { display: grid; gap: 16px; }
+.settings-layout.settings-with-nav { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); align-items: start; }
+.settings-aside { display: grid; padding: 8px; position: sticky; top: 14px; }
+.settings-main, .settings-form, .settings-card, .settings-meta, .settings-row, .settings-rows { display: grid; gap: 14px; min-width: 0; }
+.settings-card { padding: 20px; scroll-margin-top: 16px; }
+.settings-card h2, .settings-card h3, .settings-card .settings-help { margin: 0; }
+.settings-card h2 { font-size: 19px; }
+.settings-card h3 { font-size: 15px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; align-items: start; }
+.settings-grid > .settings-grid { grid-column: 1/-1; }
+.settings-field { display: grid; gap: 7px; font-size: 13px; color: #233650; min-width: 0; }
+.settings-field .admin-input, .settings-field .admin-select, .settings-field .admin-textarea { border-radius: 8px; padding: 9px 11px; font-size: 14px; }
+.settings-field textarea { resize: vertical; }
+.settings-field .settings-counter { justify-self: end; font-size: 11px; }
+.settings-field [type="color"] { width: min(100%,120px); height: 43px; padding: 4px; }
+.settings-checkbox { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: #243550; }
+.settings-checkbox input { accent-color: #2563eb; margin-top: 3px; }
+.settings-checkbox small { display: block; }
+.settings-row, .settings-background { background: #f9fbfe; border: 1px solid #e2e9f1; border-radius: 9px; padding: 14px; min-width: 0; }
+.settings-background { display: grid; gap: 12px; margin: 0; }
+.settings-background legend { color: #233650; font-size: 13px; padding: 0 6px; }
+.settings-rows > button, .settings-background > button { justify-self: start; }
+.settings-media { display: grid; align-content: start; gap: 7px; font-size: 13px; min-width: 0; }
+.settings-media img, .settings-media video { width: min(100%,270px); height: 105px; object-fit: contain; background: #f6f8fb; border-radius: 6px; }
+.settings-secondary { border: 1px solid #e1e8f0; border-radius: 8px; padding: 9px 12px; color: #192d46; background: #fff; cursor: pointer; font: 500 13px/1.2 system-ui,sans-serif; }
+.settings-secondary:hover:enabled { background: #edf3f8; }
+.settings-secondary:disabled, .store-settings .admin-btn:disabled { opacity: .55; cursor: default; }
+.settings-danger, .settings-error { color: #b42318 !important; }
+.settings-save { position: sticky; bottom: 0; z-index: 2; }
+.settings-save [role="status"] { color: #425771; font-size: 14px; }
+.settings-secret { display: flex; align-items: start; gap: 8px; }
+.settings-secret .settings-field { flex: 1; }
+.settings-secret > button { margin-top: 20px; }
+.settings-seo-preview { display: grid; gap: 4px; background: #f7f9fc; border: 1px solid #e5ebf2; border-radius: 8px; padding: 12px; font-size: 14px; color: #475a70; }
+.settings-seo-preview strong { color: #1a0dab; }
+.settings-product-row { display: flex; align-items: center; gap: 9px; }
+.settings-product-row span { flex: 1; }
+.settings-grip { cursor: grab; }
+@media (max-width: 1050px) { .settings-layout.settings-with-nav { grid-template-columns: minmax(0, 1fr); } .settings-aside { display: flex; flex-wrap: wrap; position: static; } }
+@media (max-width: 650px) { .settings-grid { grid-template-columns: minmax(0,1fr); } .settings-card { padding: 14px; } }

@@ -860,7 +860,7 @@
             "ratingCount": 1,
             "availability": {
               "variantsSource": "exact",
-              "totalQuantity": 8,
+              "totalQuantity": 10,
               "colors": [
                 {
                   "color": "Washed Black",
@@ -898,7 +898,7 @@
                 {
                   "color": "Army Green",
                   "size": "one size",
-                  "stock": 8,
+                  "stock": 10,
                   "outOfStock": false
                 },
                 {
@@ -909,7 +909,7 @@
                 }
               ]
             },
-            "stock": 8,
+            "stock": 10,
             "inStock": true,
             "deliveredBuyerCount": 25,
             "slug": {
@@ -1601,7 +1601,7 @@
     "success": true,
     "data": {
       "promotion": null,
-      "serverNow": "2026-11-24T23:03:28.070Z",
+      "serverNow": "2026-11-27T12:33:27.501Z",
       "expiresAt": null,
       "remainingMs": null,
       "openDelayMs": 1500,
@@ -1945,6 +1945,57 @@
               "url": "/uploads/products/product-1780255216224-8jvum61.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255216234-b7koj89.webp",
+          "/uploads/products/product-1780255216230-e9z5xiy.webp",
+          "/uploads/products/product-1780255216224-8jvum61.webp",
+          "/uploads/products/product-1780255216216-gmvfa06.webp",
+          "/uploads/products/product-1780255216207-l68x1qj.webp",
+          "/uploads/products/product-1780255288899-255wvks.webp",
+          "/uploads/products/product-1780255288895-wse59b7.webp",
+          "/uploads/products/product-1780255288887-jvwx5ou.webp",
+          "/uploads/products/product-1780255288881-d33n5q2.webp",
+          "/uploads/products/product-1780255288872-qpcfy0i.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Navy Blue",
+          "Navy Blue",
+          "Navy Blue",
+          "Navy Blue",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Premium&nbsp;heavyweight&nbsp;denim</li><li>Structured&nbsp;high-quality&nbsp;fabric&nbsp;with&nbsp;soft&nbsp;movement</li><li>Decorative&nbsp;lace&nbsp;trimming&nbsp;details</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Premium&nbsp;heavyweight&nbsp;denim</li><li>Structured&nbsp;high-quality&nbsp;fabric&nbsp;with&nbsp;soft&nbsp;movement</li><li>Decorative&nbsp;lace&nbsp;trimming&nbsp;details</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -2122,6 +2173,35 @@
               "url": "/uploads/products/product-1793921428074-fn9n3wx.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1793920052682-c92stj8.webp",
+          "/uploads/products/product-1793920052719-el2jhlf.webp",
+          "/uploads/products/product-1793920052726-oh1irnv.webp",
+          "/uploads/products/product-1793921428068-we4vwq2.webp",
+          "/uploads/products/product-1793921428074-fn9n3wx.webp",
+          "/uploads/products/product-1793921428078-1y7ic18.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Beige",
+          "Beige",
+          "Beige",
+          "Black",
+          "Black",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -2333,6 +2413,35 @@
               "url": "/uploads/products/product-1793850014893-1bm82jj.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1793850089488-4g3zli6.webp",
+          "/uploads/products/product-1793850089493-ko2e36b.webp",
+          "/uploads/products/product-1793850014893-1bm82jj.webp",
+          "/uploads/products/product-1793850089478-v8wuhmf.webp",
+          "/uploads/products/product-1793850089470-1ighr0p.webp",
+          "/uploads/products/product-1793850089498-xrc9snu.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Stone Beige",
+          "Black",
+          "Black",
+          "Stone Beige",
+          "Stone Beige",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -2540,6 +2649,41 @@
               "url": "/uploads/products/product-1793851872476-twalr4z.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1793849433125-uft7nux.webp",
+          "/uploads/products/product-1793849433095-udzn1xp.webp",
+          "/uploads/products/product-1793849433106-f65l49z.webp",
+          "/uploads/products/product-1793849509236-rvcsq3r.webp",
+          "/uploads/products/product-1793849509256-w1ddii7.webp",
+          "/uploads/products/product-1793849509267-qxfmkiv.webp",
+          "/uploads/products/product-1793851872466-xp4cf29.webp",
+          "/uploads/products/product-1793851872476-twalr4z.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Burgundy",
+          "Burgundy",
+          "Dark Grey",
+          "Dark Grey",
+          "Dark Grey",
+          "Brown",
+          "Brown"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -2721,6 +2865,38 @@
               "url": "/uploads/products/product-1793849027963-9f9ocxq.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1794107572657-2mpmol4.webp",
+          "/uploads/products/product-1794107652829-0a6el2j.webp",
+          "/uploads/products/product-1793849027963-9f9ocxq.webp",
+          "/uploads/products/product-1793851681607-6yuwtxz.webp",
+          "/uploads/products/product-1794107572666-je58abm.webp",
+          "/uploads/products/product-1794107572673-08wic1l.webp",
+          "/uploads/products/product-1793849027957-627cp1q.webp"
+        ],
+        "imagesMobile": [
+          "/uploads/products/mobile/product-mobile-1794107769386-5smbx58.webp",
+          "/uploads/products/mobile/product-mobile-1794107760157-x1sa8vw.webp",
+          "",
+          "",
+          "/uploads/products/mobile/product-mobile-1794107741054-g1rz8q0.webp",
+          "/uploads/products/mobile/product-mobile-1794107752459-44stzpi.webp",
+          ""
+        ],
+        "imageColors": [
+          "Army Green",
+          "Black",
+          "Black",
+          "Army Green",
+          "Army Green",
+          "Army Green",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -2868,6 +3044,29 @@
             "type": "image",
             "url": "/uploads/products/product-1793847782654-sfbh5m5.webp"
           }
+        },
+        "images": [
+          "/uploads/products/product-1793847770844-8h2g18r.webp",
+          "/uploads/products/product-1793847782654-sfbh5m5.webp",
+          "/uploads/products/product-1793847790794-73j0nzc.webp",
+          "/uploads/products/product-1793847812026-rfwh39x.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -3053,6 +3252,47 @@
               "url": "/uploads/products/product-1789949984346-egvs7j8.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1789949984283-o7k8wjf.webp",
+          "/uploads/products/product-1789949984303-lizof01.webp",
+          "/uploads/products/product-1789949984309-s52t8qo.webp",
+          "/uploads/products/product-1789949984311-avoecjs.webp",
+          "/uploads/products/product-1789949984322-kxe62jd.webp",
+          "/uploads/products/product-1789949984333-x52mdyc.webp",
+          "/uploads/products/product-1789949984346-egvs7j8.webp",
+          "/uploads/products/product-1789950269979-cy9txev.webp",
+          "/uploads/products/product-1789950269989-f4ee87y.webp",
+          "/uploads/products/product-1789950269995-8j2anhr.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Mint Green",
+          "Mint Green",
+          "Mint Green",
+          "Lavander",
+          "Lavander",
+          "White",
+          "White",
+          "White",
+          "White",
+          "White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -3262,6 +3502,47 @@
               "url": "/uploads/products/product-1789949984346-egvs7j8.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1789949984283-o7k8wjf.webp",
+          "/uploads/products/product-1789949984303-lizof01.webp",
+          "/uploads/products/product-1789949984309-s52t8qo.webp",
+          "/uploads/products/product-1789949984311-avoecjs.webp",
+          "/uploads/products/product-1789949984322-kxe62jd.webp",
+          "/uploads/products/product-1789949984333-x52mdyc.webp",
+          "/uploads/products/product-1789949984346-egvs7j8.webp",
+          "/uploads/products/product-1789950269979-cy9txev.webp",
+          "/uploads/products/product-1789950269989-f4ee87y.webp",
+          "/uploads/products/product-1789950269995-8j2anhr.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Mint Green",
+          "Mint Green",
+          "Mint Green",
+          "Lavander",
+          "Lavander",
+          "White",
+          "White",
+          "White",
+          "White",
+          "White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [],
+          "ar": []
         }
       },
       {
@@ -3517,6 +3798,54 @@
               "url": "/uploads/products/product-1794239366905-u7lfm0e.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1794239160902-icz2dft.webp",
+          "/uploads/products/product-1794239429553-20qg8ur.webp",
+          "/uploads/products/product-1780331776140-smvu856.webp",
+          "/uploads/products/product-1794239206374-hr1edfs.webp",
+          "/uploads/products/product-1794239366905-u7lfm0e.webp",
+          "/uploads/products/product-1780331702468-u1yr34e.webp",
+          "/uploads/products/product-1780331735990-zlsrvde.webp",
+          "/uploads/products/product-1794239254971-lufazdw.webp",
+          "/uploads/products/product-1794239869144-qdagvry.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Havana",
+          "Off White",
+          "Black",
+          "Havana",
+          "Black",
+          "Havana",
+          "Off White",
+          "Black",
+          "Off White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Crafted&nbsp;from&nbsp;100%&nbsp;cotton&nbsp;guipure&nbsp;lace</li><li>Handcrafted&nbsp;with&nbsp;intricate&nbsp;patterns&nbsp;inspired&nbsp;by&nbsp;Islamic&nbsp;and&nbsp;Andalusian&nbsp;art</li><li>Lightweight&nbsp;yet&nbsp;luxurious&nbsp;texture,&nbsp;breathable&nbsp;with&nbsp;delicate&nbsp;openwork&nbsp;details</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>مصنوع&nbsp;من&nbsp;دانتيل&nbsp;جيبور&nbsp;قطني&nbsp;100%</li></ul><p>•&nbsp;مصنوع&nbsp;يدويًا&nbsp;بنقوش&nbsp;مستوحاة&nbsp;من&nbsp;الفن&nbsp;الإسلامي&nbsp;والأندلسي</p><p>•&nbsp;نسيج&nbsp;خفيف&nbsp;وفاخر،&nbsp;يسمح&nbsp;بالتنفس&nbsp;مع&nbsp;تفاصيل&nbsp;دقيقة&nbsp;مفتوحة</p>"
+            }
+          ]
         }
       },
       {
@@ -3666,6 +3995,48 @@
               "url": "/uploads/products/product-1780871682500-p6gqbkx.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780871621969-xchkz4g.webp",
+          "/uploads/products/product-1780871873879-dqen2mk.webp",
+          "/uploads/products/product-1780871682500-p6gqbkx.webp",
+          "/uploads/products/product-1780332424913-xywxlj0.webp",
+          "/uploads/products/product-1780332437908-f6ov8qv.webp",
+          "/uploads/products/product-1780332452228-4ps5w9d.webp",
+          "/uploads/products/product-1780332447309-6loqe9z.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Versatile&nbsp;wrap&nbsp;design:&nbsp;wear&nbsp;it&nbsp;as&nbsp;a&nbsp;belted&nbsp;robe&nbsp;for&nbsp;a&nbsp;sophisticated&nbsp;silhouette&nbsp;or&nbsp;leave&nbsp;it&nbsp;open&nbsp;like&nbsp;an&nbsp;abaya&nbsp;for&nbsp;flowing&nbsp;grace</li><li>Full-length&nbsp;coverage&nbsp;ensures&nbsp;modesty&nbsp;with&nbsp;a&nbsp;modern&nbsp;twist</li><li>Designed&nbsp;for&nbsp;women&nbsp;who&nbsp;value&nbsp;quiet&nbsp;luxury&nbsp;and&nbsp;effortless&nbsp;elegance</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>تصميم&nbsp;متعدد&nbsp;الاستخدامات؛&nbsp;يمكن&nbsp;ارتداؤه&nbsp;مغلقًا&nbsp;بحزام&nbsp;لإطلالة&nbsp;راقية&nbsp;أو&nbsp;مفتوحًا&nbsp;كعباية&nbsp;بانسيابية&nbsp;أنيقة</li><li>طول&nbsp;كامل&nbsp;يمنح&nbsp;تغطية&nbsp;محتشمة&nbsp;بلمسة&nbsp;عصرية</li><li>صُمم&nbsp;للمرأة&nbsp;التي&nbsp;تقدر&nbsp;الفخامة&nbsp;الهادئة&nbsp;والأناقة&nbsp;السهلة</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -3879,6 +4250,54 @@
               "url": "/uploads/products/product-1780256302991-dertwny.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780256200721-m0swbqh.webp",
+          "/uploads/products/product-1780525169454-ph29jkt.webp",
+          "/uploads/products/product-1780256214559-v835uhu.webp",
+          "/uploads/products/product-1780256229164-f838smx.webp",
+          "/uploads/products/product-1780256277465-27pt9tv.webp",
+          "/uploads/products/product-1780256302991-dertwny.webp",
+          "/uploads/products/product-1780256315898-w8zz22s.webp",
+          "/uploads/products/product-1780256323262-1ywv726.webp",
+          "/uploads/products/product-1780256329344-oqe05s4.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black Stripe",
+          "Beige Stripe",
+          "Black Stripe",
+          "Black Stripe",
+          "Black Stripe",
+          "Beige Stripe",
+          "Beige Stripe",
+          "Beige Stripe",
+          "Beige Stripe"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Made&nbsp;from&nbsp;premium&nbsp;treated&nbsp;pure&nbsp;linen</li><li>Soft&nbsp;on&nbsp;the&nbsp;skin,&nbsp;non-irritating,&nbsp;breathable</li><li>Characterized&nbsp;by&nbsp;fine&nbsp;black&nbsp;pinstripes&nbsp;adding&nbsp;depth&nbsp;and&nbsp;a&nbsp;heritage-inspired&nbsp;pattern</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ]
         }
       },
       {
@@ -3909,7 +4328,7 @@
         "discountPrice": 952,
         "defaultMediaType": "image",
         "hoverMediaType": "image",
-        "stock": 11,
+        "stock": 9,
         "restockReservationsEnabled": false,
         "status": "ACTIVE",
         "isNewArrival": false,
@@ -3959,13 +4378,13 @@
           {
             "color": "Gray",
             "size": "One Size",
-            "stock": 1,
-            "outOfStock": false
+            "stock": 0,
+            "outOfStock": true
           },
           {
             "color": "Baby Blue",
             "size": "One Size",
-            "stock": 2,
+            "stock": 1,
             "outOfStock": false
           },
           {
@@ -3976,7 +4395,7 @@
           }
         ],
         "createdAt": "2026-09-12T22:01:30.342Z",
-        "updatedAt": "2026-11-23T15:44:58.551Z",
+        "updatedAt": "2026-11-25T03:06:30.567Z",
         "slug": {
           "en": "dahlia-set-end-of-season-sale",
           "ar": "dahlia-set-خصم-نهاية-الموسم"
@@ -4003,7 +4422,7 @@
         "deliveredBuyerCount": 5,
         "availability": {
           "variantsSource": "exact",
-          "totalQuantity": 11,
+          "totalQuantity": 9,
           "colors": [
             {
               "color": "Black",
@@ -4014,8 +4433,8 @@
             },
             {
               "color": "Gray",
-              "available": true,
-              "outOfStock": false,
+              "available": false,
+              "outOfStock": true,
               "hasImage": true,
               "imageUrl": "/uploads/products/product-1782502017903-95pa9qd.webp"
             },
@@ -4051,13 +4470,13 @@
             {
               "color": "Gray",
               "size": "One Size",
-              "stock": 1,
-              "outOfStock": false
+              "stock": 0,
+              "outOfStock": true
             },
             {
               "color": "Baby Blue",
               "size": "One Size",
-              "stock": 2,
+              "stock": 1,
               "outOfStock": false
             },
             {
@@ -4117,6 +4536,39 @@
               "url": "/uploads/products/product-1782502017903-95pa9qd.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1782502017903-95pa9qd.webp",
+          "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2092-medium-68d8680401ba2.webp",
+          "/uploads/products/product-1782501747438-uzek7o3.webp",
+          "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2049-medium-68d867ff7d9b3.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Gray",
+          "Baby Yellow",
+          "Black",
+          "Baby Blue"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Crinkle&nbsp;cotton:&nbsp;ultra-soft,&nbsp;breathable,&nbsp;and&nbsp;lightweight.&nbsp;Skirt&nbsp;is&nbsp;fully&nbsp;lined.</p><h3>Fit</h3><p>Top:&nbsp;Adjustable&nbsp;wrap&nbsp;design.&nbsp;Skirt:&nbsp;A-line&nbsp;silhouette&nbsp;for&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;in&nbsp;cold&nbsp;water&nbsp;or&nbsp;gentle&nbsp;machine&nbsp;cycle.&nbsp;Air&nbsp;dry&nbsp;only.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Crinkle&nbsp;cotton:&nbsp;ultra-soft,&nbsp;breathable,&nbsp;and&nbsp;lightweight.&nbsp;Skirt&nbsp;is&nbsp;fully&nbsp;lined.</p><h3>Fit</h3><p>Top:&nbsp;Adjustable&nbsp;wrap&nbsp;design.&nbsp;Skirt:&nbsp;A-line&nbsp;silhouette&nbsp;for&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;in&nbsp;cold&nbsp;water&nbsp;or&nbsp;gentle&nbsp;machine&nbsp;cycle.&nbsp;Air&nbsp;dry&nbsp;only.</p>"
+            }
+          ]
         }
       },
       {
@@ -4296,6 +4748,54 @@
               "url": "/uploads/products/product-1780254595983-1dc53wj.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780254558134-ljwd4xo.webp",
+          "/uploads/products/product-1780254551496-bd3beqv.webp",
+          "/uploads/products/product-1780254564304-6tjkj2c.webp",
+          "/uploads/products/product-1780254564295-njuhlwq.webp",
+          "/uploads/products/product-1780254587732-su9ujmb.webp",
+          "/uploads/products/product-1780254595983-1dc53wj.webp",
+          "/uploads/products/product-1780254603064-4k53wqu.webp",
+          "/uploads/products/product-1780254614891-3vfb1h8.webp",
+          "/uploads/products/product-1780254620537-8ef2gch.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Baby Yellow",
+          "Baby Yellow",
+          "Baby Yellow",
+          "Baby Yellow",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Wide&nbsp;flowing&nbsp;maxi&nbsp;silhouette</li><li>Voluminous&nbsp;gathered&nbsp;shape&nbsp;from&nbsp;below&nbsp;the&nbsp;bust</li><li>Cross-wrapped&nbsp;neckline&nbsp;and&nbsp;bodice&nbsp;in&nbsp;an&nbsp;X-shaped&nbsp;design</li><li>Dramatic&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;soft&nbsp;volume</li><li>Slim&nbsp;cuffs&nbsp;with&nbsp;matching&nbsp;ribbon&nbsp;bows</li><li>Gathered&nbsp;stitching&nbsp;detail&nbsp;below&nbsp;the&nbsp;bust</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Wide&nbsp;flowing&nbsp;maxi&nbsp;silhouette</li><li>Voluminous&nbsp;gathered&nbsp;shape&nbsp;from&nbsp;below&nbsp;the&nbsp;bust</li><li>Cross-wrapped&nbsp;neckline&nbsp;and&nbsp;bodice&nbsp;in&nbsp;an&nbsp;X-shaped&nbsp;design</li><li>Dramatic&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;soft&nbsp;volume</li><li>Slim&nbsp;cuffs&nbsp;with&nbsp;matching&nbsp;ribbon&nbsp;bows</li><li>Gathered&nbsp;stitching&nbsp;detail&nbsp;below&nbsp;the&nbsp;bust</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -4475,6 +4975,54 @@
               "url": "/uploads/products/product-1780255871371-ertsotb.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255820623-ys28b26.webp",
+          "/uploads/products/product-1780255791494-33yveu4.webp",
+          "/uploads/products/product-1780255809138-kgqe7fn.webp",
+          "/uploads/products/product-1780255802122-0oz750b.webp",
+          "/uploads/products/product-1780255815413-t44ijmp.webp",
+          "/uploads/products/product-1780255857902-10ppwyx.webp",
+          "/uploads/products/product-1780255871371-ertsotb.webp",
+          "/uploads/products/product-1780255880598-4plgfk0.webp",
+          "/uploads/products/product-1780255886128-x9c0wla.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Baby Blue",
+          "Baby Blue",
+          "Baby Blue",
+          "Baby Blue"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>One-piece&nbsp;flowing&nbsp;dress</li><li>Floral&nbsp;and&nbsp;leaf-shaped&nbsp;cutwork&nbsp;throughout&nbsp;the&nbsp;fabric</li><li>Wide&nbsp;relaxed&nbsp;silhouette</li><li>Decorative&nbsp;finished&nbsp;edges&nbsp;on&nbsp;sleeves,&nbsp;chest,&nbsp;and&nbsp;hem</li><li>Slightly&nbsp;short&nbsp;sleeves</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>One-piece&nbsp;flowing&nbsp;dress</li><li>Floral&nbsp;and&nbsp;leaf-shaped&nbsp;cutwork&nbsp;throughout&nbsp;the&nbsp;fabric</li><li>Wide&nbsp;relaxed&nbsp;silhouette</li><li>Decorative&nbsp;finished&nbsp;edges&nbsp;on&nbsp;sleeves,&nbsp;chest,&nbsp;and&nbsp;hem</li><li>Slightly&nbsp;short&nbsp;sleeves</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -4718,6 +5266,54 @@
               "url": "/uploads/products/product-1780255472940-tsemwdt.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255424276-xzk04hd.webp",
+          "/uploads/products/product-1780255430549-ah718gw.webp",
+          "/uploads/products/product-1780255430541-uhm3n5v.webp",
+          "/uploads/products/product-1780255467147-6v78o1k.webp",
+          "/uploads/products/product-1780255472940-tsemwdt.webp",
+          "/uploads/products/product-1780255479455-fbmu92v.webp",
+          "/uploads/products/product-1780255509065-swb1c26.webp",
+          "/uploads/products/product-1780255518871-jp1mv85.webp",
+          "/uploads/products/product-1780255522899-ymbujd0.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Mocha",
+          "Mocha",
+          "Forest Green",
+          "Forest Green",
+          "Forest Green",
+          "Black",
+          "Black",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Full&nbsp;front&nbsp;button&nbsp;closure</li><li>Side&nbsp;buttons&nbsp;at&nbsp;the&nbsp;lower&nbsp;sides&nbsp;for&nbsp;adjustable&nbsp;opening</li><li>Can&nbsp;be&nbsp;styled&nbsp;fully&nbsp;closed&nbsp;or&nbsp;slightly&nbsp;open&nbsp;from&nbsp;the&nbsp;sides</li><li>Gathered&nbsp;pleated&nbsp;detailing&nbsp;across&nbsp;the&nbsp;chest&nbsp;connected&nbsp;to&nbsp;dropped&nbsp;shoulders&nbsp;and&nbsp;back</li><li>Dramatic&nbsp;wide-flowing&nbsp;silhouette</li><li>Victorian-inspired&nbsp;puff&nbsp;sleeves</li><li>Wide&nbsp;shirt&nbsp;cuffs&nbsp;tied&nbsp;with&nbsp;matching&nbsp;fabric&nbsp;ribbons</li><li>Classic&nbsp;shirt&nbsp;collar</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Full&nbsp;front&nbsp;button&nbsp;closure</li><li>Side&nbsp;buttons&nbsp;at&nbsp;the&nbsp;lower&nbsp;sides&nbsp;for&nbsp;adjustable&nbsp;opening</li><li>Can&nbsp;be&nbsp;styled&nbsp;fully&nbsp;closed&nbsp;or&nbsp;slightly&nbsp;open&nbsp;from&nbsp;the&nbsp;sides</li><li>Gathered&nbsp;pleated&nbsp;detailing&nbsp;across&nbsp;the&nbsp;chest&nbsp;connected&nbsp;to&nbsp;dropped&nbsp;shoulders&nbsp;and&nbsp;back</li><li>Dramatic&nbsp;wide-flowing&nbsp;silhouette</li><li>Victorian-inspired&nbsp;puff&nbsp;sleeves</li><li>Wide&nbsp;shirt&nbsp;cuffs&nbsp;tied&nbsp;with&nbsp;matching&nbsp;fabric&nbsp;ribbons</li><li>Classic&nbsp;shirt&nbsp;collar</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -4906,6 +5502,57 @@
               "url": "/uploads/products/product-1780254984435-ulro1zz.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780254927611-lact5aw.webp",
+          "/uploads/products/product-1780254932990-6bfrr3o.webp",
+          "/uploads/products/product-1780254938579-m3kqy2z.webp",
+          "/uploads/products/product-1780254942033-ecw9bw2.webp",
+          "/uploads/products/product-1780254945615-2kle4oi.webp",
+          "/uploads/products/product-1780254979089-2q96aw4.webp",
+          "/uploads/products/product-1780254984435-ulro1zz.webp",
+          "/uploads/products/product-1780254994050-ywauesl.webp",
+          "/uploads/products/product-1780255001651-83dojc9.webp",
+          "/uploads/products/product-1780255004208-kj3xu8o.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Chocolate",
+          "Chocolate",
+          "Chocolate",
+          "Chocolate",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Handcrafted&nbsp;pleated&nbsp;detailing&nbsp;from&nbsp;chest&nbsp;to&nbsp;waist</li><li>Matching&nbsp;pleated&nbsp;detailing&nbsp;on&nbsp;the&nbsp;back</li><li>Wooden&nbsp;front&nbsp;buttons</li><li>Soft&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;shirt&nbsp;cuffs</li><li>Relaxed&nbsp;flowing&nbsp;fit</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Handcrafted&nbsp;pleated&nbsp;detailing&nbsp;from&nbsp;chest&nbsp;to&nbsp;waist</li><li>Matching&nbsp;pleated&nbsp;detailing&nbsp;on&nbsp;the&nbsp;back</li><li>Wooden&nbsp;front&nbsp;buttons</li><li>Soft&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;shirt&nbsp;cuffs</li><li>Relaxed&nbsp;flowing&nbsp;fit</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -5119,6 +5766,57 @@
               "url": "/uploads/products/product-1781390427939-drzznh7.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1781390434922-zkp126w.webp",
+          "/uploads/products/product-1781390259844-adh9x1t.webp",
+          "/uploads/products/product-1781390259849-ispj4f0.webp",
+          "/uploads/products/product-1781390259854-d699y6x.webp",
+          "/uploads/products/product-1781390285908-5g66pco.webp",
+          "/uploads/products/product-1781390285912-k6hs5ky.webp",
+          "/uploads/products/product-1781390285925-43gn4ax.webp",
+          "/uploads/products/product-1781390427936-2chwf43.webp",
+          "/uploads/products/product-1781390427939-drzznh7.webp",
+          "/uploads/products/product-1781390434917-pcniekq.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Havana",
+          "Havana",
+          "Havana",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Black",
+          "Black",
+          ""
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ]
         }
       },
       {
@@ -5329,6 +6027,33 @@
               "url": "/uploads/products/product-1781391609368-1pr9ixq.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1781391609368-1pr9ixq.webp",
+          "/uploads/products/product-1781391609399-40gvyj2.webp"
+        ],
+        "imagesMobile": [
+          "",
+          ""
+        ],
+        "imageColors": [
+          "White",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ]
         }
       },
       {
@@ -5436,7 +6161,7 @@
         "costingCollectionId": null,
         "costingProductClientId": null,
         "createdAt": "2026-06-13T22:39:29.518Z",
-        "updatedAt": "2026-09-21T00:12:41.214Z",
+        "updatedAt": "2026-11-25T03:08:40.343Z",
         "__v": 0,
         "sizeChartImage": "",
         "restockReservationsEnabled": false,
@@ -5542,6 +6267,57 @@
               "url": "/uploads/products/product-1781390427939-drzznh7.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1781390434922-zkp126w.webp",
+          "/uploads/products/product-1781390259844-adh9x1t.webp",
+          "/uploads/products/product-1781390259849-ispj4f0.webp",
+          "/uploads/products/product-1781390259854-d699y6x.webp",
+          "/uploads/products/product-1781390285908-5g66pco.webp",
+          "/uploads/products/product-1781390285912-k6hs5ky.webp",
+          "/uploads/products/product-1781390285925-43gn4ax.webp",
+          "/uploads/products/product-1781390427936-2chwf43.webp",
+          "/uploads/products/product-1781390427939-drzznh7.webp",
+          "/uploads/products/product-1781390434917-pcniekq.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Havana",
+          "Havana",
+          "Havana",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Black",
+          "Black",
+          ""
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ]
         }
       },
       {
@@ -5572,7 +6348,7 @@
         "price": 1650,
         "defaultMediaType": "image",
         "hoverMediaType": "image",
-        "stock": 8,
+        "stock": 10,
         "status": "ACTIVE",
         "isNewArrival": false,
         "sizes": [
@@ -5605,7 +6381,7 @@
           {
             "color": "Army Green",
             "size": "one size",
-            "stock": 8,
+            "stock": 10,
             "outOfStock": false
           },
           {
@@ -5645,7 +6421,7 @@
         "costingCollectionId": null,
         "costingProductClientId": null,
         "createdAt": "2026-05-31T20:07:01.337Z",
-        "updatedAt": "2026-11-09T08:57:53.026Z",
+        "updatedAt": "2026-11-25T03:17:06.278Z",
         "__v": 15,
         "sizeChartImage": "",
         "restockReservationsEnabled": false,
@@ -5655,7 +6431,7 @@
         "deliveredBuyerCount": 25,
         "availability": {
           "variantsSource": "exact",
-          "totalQuantity": 8,
+          "totalQuantity": 10,
           "colors": [
             {
               "color": "Washed Black",
@@ -5696,7 +6472,7 @@
             {
               "color": "Army Green",
               "size": "one size",
-              "stock": 8,
+              "stock": 10,
               "outOfStock": false
             },
             {
@@ -5749,6 +6525,57 @@
               "url": "/uploads/products/product-1780257939942-c37sym6.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780257809713-t69an5j.webp",
+          "/uploads/products/product-1780257835892-g9zmyj7.webp",
+          "/uploads/products/product-1780257854241-uoj1lnn.webp",
+          "/uploads/products/product-1780257858385-8gdxnc5.webp",
+          "/uploads/products/product-1780257890601-mfpj59r.webp",
+          "/uploads/products/product-1780257894612-k6kmoqb.webp",
+          "/uploads/products/product-1780257898571-iqwqg86.webp",
+          "/uploads/products/product-1780257935813-5eptux7.webp",
+          "/uploads/products/product-1780257939942-c37sym6.webp",
+          "/uploads/products/product-1780257944093-5kjblgc.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "/uploads/products/mobile/product-mobile-1780501345302-ypxd51h.webp",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Army Green",
+          "Army Green",
+          "Army Green",
+          "Dark Blue",
+          "Dark Blue",
+          "Dark Blue",
+          "Washed Black",
+          "Washed Black",
+          "Washed Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Skirt-inspired&nbsp;silhouette&nbsp;with&nbsp;hidden&nbsp;pant&nbsp;construction</li><li>Hidden&nbsp;elastics&nbsp;at&nbsp;the&nbsp;leg&nbsp;openings&nbsp;for&nbsp;flexibility&nbsp;and&nbsp;movement</li><li>Combines&nbsp;the&nbsp;modest&nbsp;appearance&nbsp;of&nbsp;a&nbsp;skirt&nbsp;with&nbsp;the&nbsp;practicality&nbsp;of&nbsp;pants</li><li>Front&nbsp;and&nbsp;back&nbsp;pockets</li><li>Decorative&nbsp;seam&nbsp;lines&nbsp;and&nbsp;stitched&nbsp;panel&nbsp;details&nbsp;throughout&nbsp;the&nbsp;piece</li><li>Wide&nbsp;relaxed&nbsp;fit&nbsp;suitable&nbsp;for&nbsp;movement&nbsp;and&nbsp;active&nbsp;days</li><li>Designed&nbsp;for&nbsp;daily&nbsp;errands,&nbsp;transportation,&nbsp;travel,&nbsp;and&nbsp;outdoor&nbsp;movement</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>تصميم&nbsp;يبدو&nbsp;كجيبة&nbsp;بالكامل&nbsp;لكن&nbsp;بتفصيلة&nbsp;بنطلون&nbsp;مخفية</li><li>استيكات&nbsp;مخفية&nbsp;عند&nbsp;فتحات&nbsp;الأرجل&nbsp;لتسهيل&nbsp;الحركة</li><li>يجمع&nbsp;بين&nbsp;شكل&nbsp;الجيبة&nbsp;المحتشم&nbsp;وراحة&nbsp;البنطلون&nbsp;العملية</li><li>جيوب&nbsp;أمامية&nbsp;وخلفية</li><li>قصّات&nbsp;وخياطات&nbsp;متعددة&nbsp;تضيف&nbsp;شكل&nbsp;وتفاصيل&nbsp;مميزة</li><li>قصة&nbsp;واسعة&nbsp;ومريحة&nbsp;للحركة&nbsp;اليومية</li><li>مناسب&nbsp;للمشاوير،&nbsp;والمواصلات،&nbsp;والسفر،&nbsp;والحركة&nbsp;الكثيرة</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -5903,6 +6730,45 @@
               "url": "/uploads/products/product-1780257416641-fx709ml.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780257397370-vhkgo18.webp",
+          "/uploads/products/product-1780257416641-fx709ml.webp",
+          "/uploads/products/product-1780257416648-7986btt.webp",
+          "/uploads/products/product-1780257416624-b3cmzpk.webp",
+          "/uploads/products/product-1780257416653-qoqdbv2.webp",
+          "/uploads/products/product-1780257416633-6pydtkw.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Midi-length&nbsp;oversized&nbsp;shirt</li><li>Full&nbsp;front&nbsp;wooden&nbsp;button&nbsp;closure</li><li>Side&nbsp;buttons&nbsp;for&nbsp;adjustable&nbsp;opening&nbsp;and&nbsp;styling</li><li>Two&nbsp;chest&nbsp;pockets</li><li>Structured&nbsp;cuffs&nbsp;and&nbsp;half-structured&nbsp;shirt&nbsp;collar</li><li>Dropped&nbsp;shoulder&nbsp;design</li><li>Wide&nbsp;relaxed&nbsp;silhouette</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>قميص&nbsp;ميدي&nbsp;واسع</li><li>أزرار&nbsp;خشبية&nbsp;أمامية&nbsp;بطول&nbsp;القطعة</li><li>أزرار&nbsp;جانبية&nbsp;للتحكم&nbsp;في&nbsp;الفتح&nbsp;والإغلاق</li><li>جيبان&nbsp;عند&nbsp;الصدر</li><li>إسورة&nbsp;ونصف&nbsp;ياقة&nbsp;قميص&nbsp;مقواتان</li><li>أكتاف&nbsp;ساقطة</li><li>قصة&nbsp;واسعة&nbsp;ومريحة</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -6116,6 +6982,57 @@
               "url": "/uploads/products/product-1780254984435-ulro1zz.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780254927611-lact5aw.webp",
+          "/uploads/products/product-1780254932990-6bfrr3o.webp",
+          "/uploads/products/product-1780254938579-m3kqy2z.webp",
+          "/uploads/products/product-1780254942033-ecw9bw2.webp",
+          "/uploads/products/product-1780254945615-2kle4oi.webp",
+          "/uploads/products/product-1780254979089-2q96aw4.webp",
+          "/uploads/products/product-1780254984435-ulro1zz.webp",
+          "/uploads/products/product-1780254994050-ywauesl.webp",
+          "/uploads/products/product-1780255001651-83dojc9.webp",
+          "/uploads/products/product-1780255004208-kj3xu8o.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Chocolate",
+          "Chocolate",
+          "Chocolate",
+          "Chocolate",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green",
+          "Light Olive Green"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Handcrafted&nbsp;pleated&nbsp;detailing&nbsp;from&nbsp;chest&nbsp;to&nbsp;waist</li><li>Matching&nbsp;pleated&nbsp;detailing&nbsp;on&nbsp;the&nbsp;back</li><li>Wooden&nbsp;front&nbsp;buttons</li><li>Soft&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;shirt&nbsp;cuffs</li><li>Relaxed&nbsp;flowing&nbsp;fit</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Handcrafted&nbsp;pleated&nbsp;detailing&nbsp;from&nbsp;chest&nbsp;to&nbsp;waist</li><li>Matching&nbsp;pleated&nbsp;detailing&nbsp;on&nbsp;the&nbsp;back</li><li>Wooden&nbsp;front&nbsp;buttons</li><li>Soft&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;shirt&nbsp;cuffs</li><li>Relaxed&nbsp;flowing&nbsp;fit</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -6371,6 +7288,54 @@
               "url": "/uploads/products/product-1780255472940-tsemwdt.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255424276-xzk04hd.webp",
+          "/uploads/products/product-1780255430549-ah718gw.webp",
+          "/uploads/products/product-1780255430541-uhm3n5v.webp",
+          "/uploads/products/product-1780255467147-6v78o1k.webp",
+          "/uploads/products/product-1780255472940-tsemwdt.webp",
+          "/uploads/products/product-1780255479455-fbmu92v.webp",
+          "/uploads/products/product-1780255509065-swb1c26.webp",
+          "/uploads/products/product-1780255518871-jp1mv85.webp",
+          "/uploads/products/product-1780255522899-ymbujd0.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Mocha",
+          "Mocha",
+          "Forest Green",
+          "Forest Green",
+          "Forest Green",
+          "Black",
+          "Black",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Full&nbsp;front&nbsp;button&nbsp;closure</li><li>Side&nbsp;buttons&nbsp;at&nbsp;the&nbsp;lower&nbsp;sides&nbsp;for&nbsp;adjustable&nbsp;opening</li><li>Can&nbsp;be&nbsp;styled&nbsp;fully&nbsp;closed&nbsp;or&nbsp;slightly&nbsp;open&nbsp;from&nbsp;the&nbsp;sides</li><li>Gathered&nbsp;pleated&nbsp;detailing&nbsp;across&nbsp;the&nbsp;chest&nbsp;connected&nbsp;to&nbsp;dropped&nbsp;shoulders&nbsp;and&nbsp;back</li><li>Dramatic&nbsp;wide-flowing&nbsp;silhouette</li><li>Victorian-inspired&nbsp;puff&nbsp;sleeves</li><li>Wide&nbsp;shirt&nbsp;cuffs&nbsp;tied&nbsp;with&nbsp;matching&nbsp;fabric&nbsp;ribbons</li><li>Classic&nbsp;shirt&nbsp;collar</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Full&nbsp;front&nbsp;button&nbsp;closure</li><li>Side&nbsp;buttons&nbsp;at&nbsp;the&nbsp;lower&nbsp;sides&nbsp;for&nbsp;adjustable&nbsp;opening</li><li>Can&nbsp;be&nbsp;styled&nbsp;fully&nbsp;closed&nbsp;or&nbsp;slightly&nbsp;open&nbsp;from&nbsp;the&nbsp;sides</li><li>Gathered&nbsp;pleated&nbsp;detailing&nbsp;across&nbsp;the&nbsp;chest&nbsp;connected&nbsp;to&nbsp;dropped&nbsp;shoulders&nbsp;and&nbsp;back</li><li>Dramatic&nbsp;wide-flowing&nbsp;silhouette</li><li>Victorian-inspired&nbsp;puff&nbsp;sleeves</li><li>Wide&nbsp;shirt&nbsp;cuffs&nbsp;tied&nbsp;with&nbsp;matching&nbsp;fabric&nbsp;ribbons</li><li>Classic&nbsp;shirt&nbsp;collar</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -6550,23 +7515,59 @@
               "url": "/uploads/products/product-1780255865550-x8cgr6y.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255820623-ys28b26.webp",
+          "/uploads/products/product-1780255791494-33yveu4.webp",
+          "/uploads/products/product-1780255809138-kgqe7fn.webp",
+          "/uploads/products/product-1780255802122-0oz750b.webp",
+          "/uploads/products/product-1780255815413-t44ijmp.webp",
+          "/uploads/products/product-1780255857902-10ppwyx.webp",
+          "/uploads/products/product-1780255865550-x8cgr6y.webp",
+          "/uploads/products/product-1780255871371-ertsotb.webp",
+          "/uploads/products/product-1780255880598-4plgfk0.webp",
+          "/uploads/products/product-1780255886128-x9c0wla.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Kiwi",
+          "Baby Blue",
+          "Baby Blue",
+          "Baby Blue",
+          "Baby Blue",
+          "Baby Blue"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>One-piece&nbsp;flowing&nbsp;dress</li><li>Floral&nbsp;and&nbsp;leaf-shaped&nbsp;cutwork&nbsp;throughout&nbsp;the&nbsp;fabric</li><li>Wide&nbsp;relaxed&nbsp;silhouette</li><li>Decorative&nbsp;finished&nbsp;edges&nbsp;on&nbsp;sleeves,&nbsp;chest,&nbsp;and&nbsp;hem</li><li>Slightly&nbsp;short&nbsp;sleeves</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>One-piece&nbsp;flowing&nbsp;dress</li><li>Floral&nbsp;and&nbsp;leaf-shaped&nbsp;cutwork&nbsp;throughout&nbsp;the&nbsp;fabric</li><li>Wide&nbsp;relaxed&nbsp;silhouette</li><li>Decorative&nbsp;finished&nbsp;edges&nbsp;on&nbsp;sleeves,&nbsp;chest,&nbsp;and&nbsp;hem</li><li>Slightly&nbsp;short&nbsp;sleeves</li></ul>"
+            }
+          ]
         }
-      }
-    ],
-    "pagination": {
-      "total": 36,
-      "page": 1,
-      "limit": 24,
-      "totalPages": 2
-    },
-    "appliedFilters": {
-      "sort": "newest",
-      "availability": "all"
-    }
-  },
-  "products_p2": {
-    "success": true,
-    "data": [
+      },
       {
         "_id": "6a1c5368069abfb6949ac04f",
         "tenantId": "6a1c241440c0d59da62094e5",
@@ -6591,7 +7592,7 @@
         "price": 2100,
         "defaultMediaType": "image",
         "hoverMediaType": "image",
-        "stock": 4,
+        "stock": 3,
         "status": "ACTIVE",
         "isNewArrival": false,
         "sizes": [
@@ -6645,8 +7646,8 @@
           {
             "color": "Black",
             "size": "S/M",
-            "stock": 1,
-            "outOfStock": false
+            "stock": 0,
+            "outOfStock": true
           },
           {
             "color": "Navy Blue",
@@ -6658,7 +7659,7 @@
             "color": "Black",
             "size": "L/XL",
             "stock": 0,
-            "outOfStock": false
+            "outOfStock": true
           },
           {
             "color": "Navy Blue",
@@ -6668,7 +7669,7 @@
           }
         ],
         "createdAt": "2026-05-31T15:27:36.797Z",
-        "updatedAt": "2026-11-12T00:39:00.003Z",
+        "updatedAt": "2026-11-25T16:16:17.609Z",
         "slug": {
           "en": "deniz-dress",
           "ar": "فستان-دينيز"
@@ -6689,12 +7690,12 @@
         "deliveredBuyerCount": 2,
         "availability": {
           "variantsSource": "exact",
-          "totalQuantity": 4,
+          "totalQuantity": 3,
           "colors": [
             {
               "color": "Black",
-              "available": true,
-              "outOfStock": false,
+              "available": false,
+              "outOfStock": true,
               "hasImage": true,
               "imageUrl": "/uploads/products/product-1780255216234-b7koj89.webp"
             },
@@ -6722,8 +7723,8 @@
             {
               "color": "Black",
               "size": "S/M",
-              "stock": 1,
-              "outOfStock": false
+              "stock": 0,
+              "outOfStock": true
             },
             {
               "color": "Navy Blue",
@@ -6735,7 +7736,7 @@
               "color": "Black",
               "size": "L/XL",
               "stock": 0,
-              "outOfStock": false
+              "outOfStock": true
             },
             {
               "color": "Navy Blue",
@@ -6778,6 +7779,57 @@
               "url": "/uploads/products/product-1780255216224-8jvum61.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780255216234-b7koj89.webp",
+          "/uploads/products/product-1780255216230-e9z5xiy.webp",
+          "/uploads/products/product-1780255216224-8jvum61.webp",
+          "/uploads/products/product-1780255216216-gmvfa06.webp",
+          "/uploads/products/product-1780255216207-l68x1qj.webp",
+          "/uploads/products/product-1780255288899-255wvks.webp",
+          "/uploads/products/product-1780255288895-wse59b7.webp",
+          "/uploads/products/product-1780255288887-jvwx5ou.webp",
+          "/uploads/products/product-1780255288881-d33n5q2.webp",
+          "/uploads/products/product-1780255288872-qpcfy0i.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Navy Blue",
+          "Navy Blue",
+          "Navy Blue",
+          "Navy Blue",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Premium&nbsp;heavyweight&nbsp;denim</li><li>Structured&nbsp;high-quality&nbsp;fabric&nbsp;with&nbsp;soft&nbsp;movement</li><li>Decorative&nbsp;lace&nbsp;trimming&nbsp;details</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Premium&nbsp;heavyweight&nbsp;denim</li><li>Structured&nbsp;high-quality&nbsp;fabric&nbsp;with&nbsp;soft&nbsp;movement</li><li>Decorative&nbsp;lace&nbsp;trimming&nbsp;details</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -6957,6 +8009,54 @@
               "url": "/uploads/products/product-1780254595983-1dc53wj.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780254558134-ljwd4xo.webp",
+          "/uploads/products/product-1780254551496-bd3beqv.webp",
+          "/uploads/products/product-1780254564304-6tjkj2c.webp",
+          "/uploads/products/product-1780254564295-njuhlwq.webp",
+          "/uploads/products/product-1780254587732-su9ujmb.webp",
+          "/uploads/products/product-1780254595983-1dc53wj.webp",
+          "/uploads/products/product-1780254603064-4k53wqu.webp",
+          "/uploads/products/product-1780254614891-3vfb1h8.webp",
+          "/uploads/products/product-1780254620537-8ef2gch.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Baby Yellow",
+          "Baby Yellow",
+          "Baby Yellow",
+          "Baby Yellow",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Wide&nbsp;flowing&nbsp;maxi&nbsp;silhouette</li><li>Voluminous&nbsp;gathered&nbsp;shape&nbsp;from&nbsp;below&nbsp;the&nbsp;bust</li><li>Cross-wrapped&nbsp;neckline&nbsp;and&nbsp;bodice&nbsp;in&nbsp;an&nbsp;X-shaped&nbsp;design</li><li>Dramatic&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;soft&nbsp;volume</li><li>Slim&nbsp;cuffs&nbsp;with&nbsp;matching&nbsp;ribbon&nbsp;bows</li><li>Gathered&nbsp;stitching&nbsp;detail&nbsp;below&nbsp;the&nbsp;bust</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Wide&nbsp;flowing&nbsp;maxi&nbsp;silhouette</li><li>Voluminous&nbsp;gathered&nbsp;shape&nbsp;from&nbsp;below&nbsp;the&nbsp;bust</li><li>Cross-wrapped&nbsp;neckline&nbsp;and&nbsp;bodice&nbsp;in&nbsp;an&nbsp;X-shaped&nbsp;design</li><li>Dramatic&nbsp;puff&nbsp;sleeves&nbsp;with&nbsp;soft&nbsp;volume</li><li>Slim&nbsp;cuffs&nbsp;with&nbsp;matching&nbsp;ribbon&nbsp;bows</li><li>Gathered&nbsp;stitching&nbsp;detail&nbsp;below&nbsp;the&nbsp;bust</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -7161,6 +8261,37 @@
               "url": "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2722 (Medium).webp"
             }
           }
+        },
+        "restockReservationsEnabled": false,
+        "images": [
+          "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2722 (Medium).webp",
+          "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2773 (Medium).webp",
+          "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2780 (Medium).webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Soft Beige",
+          "Pure White",
+          "Black"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>100%&nbsp;Pure&nbsp;Linen.&nbsp;The&nbsp;white&nbsp;color&nbsp;is&nbsp;fully&nbsp;lined&nbsp;for&nbsp;opacity.</p><h3>Fit</h3><p>Straight&nbsp;fit&nbsp;for&nbsp;a&nbsp;clean,&nbsp;modest&nbsp;silhouette.&nbsp;Half&nbsp;sleeves.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;or&nbsp;machine&nbsp;wash&nbsp;cold&nbsp;on&nbsp;gentle&nbsp;cycle.&nbsp;Air&nbsp;dry.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>100%&nbsp;Pure&nbsp;Linen.&nbsp;The&nbsp;white&nbsp;color&nbsp;is&nbsp;fully&nbsp;lined&nbsp;for&nbsp;opacity.</p><h3>Fit</h3><p>Straight&nbsp;fit&nbsp;for&nbsp;a&nbsp;clean,&nbsp;modest&nbsp;silhouette.&nbsp;Half&nbsp;sleeves.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;or&nbsp;machine&nbsp;wash&nbsp;cold&nbsp;on&nbsp;gentle&nbsp;cycle.&nbsp;Air&nbsp;dry.</p>"
+            }
+          ]
         }
       },
       {
@@ -7194,7 +8325,7 @@
         "price": 1700,
         "defaultMediaType": "image",
         "hoverMediaType": "image",
-        "stock": 12,
+        "stock": 9,
         "status": "ACTIVE",
         "isNewArrival": false,
         "sizes": [
@@ -7228,13 +8359,13 @@
           {
             "color": "Gray",
             "size": "One Size",
-            "stock": 2,
-            "outOfStock": false
+            "stock": 0,
+            "outOfStock": true
           },
           {
             "color": "Baby Blue",
             "size": "One Size",
-            "stock": 2,
+            "stock": 1,
             "outOfStock": false
           },
           {
@@ -7253,7 +8384,7 @@
         "weightUnit": "g",
         "__v": 1,
         "createdAt": "2026-05-31T12:15:52.667Z",
-        "updatedAt": "2026-10-25T21:37:04.009Z",
+        "updatedAt": "2026-11-25T03:07:37.087Z",
         "costingCollectionId": null,
         "costingProductClientId": null,
         "metaDescription": {
@@ -7285,7 +8416,7 @@
         "deliveredBuyerCount": 1,
         "availability": {
           "variantsSource": "exact",
-          "totalQuantity": 12,
+          "totalQuantity": 9,
           "colors": [
             {
               "color": "Black",
@@ -7296,8 +8427,8 @@
             },
             {
               "color": "Gray",
-              "available": true,
-              "outOfStock": false,
+              "available": false,
+              "outOfStock": true,
               "hasImage": true,
               "imageUrl": "/uploads/products/product-1782502017903-95pa9qd.webp"
             },
@@ -7333,13 +8464,13 @@
             {
               "color": "Gray",
               "size": "One Size",
-              "stock": 2,
-              "outOfStock": false
+              "stock": 0,
+              "outOfStock": true
             },
             {
               "color": "Baby Blue",
               "size": "One Size",
-              "stock": 2,
+              "stock": 1,
               "outOfStock": false
             },
             {
@@ -7399,6 +8530,39 @@
               "url": "/uploads/products/product-1782501747438-uzek7o3.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1782502017903-95pa9qd.webp",
+          "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2092-medium-68d8680401ba2.webp",
+          "/uploads/products/product-1782501747438-uzek7o3.webp",
+          "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2049-medium-68d867ff7d9b3.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Gray",
+          "Baby Yellow",
+          "Black",
+          "Baby Blue"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Crinkle&nbsp;cotton:&nbsp;ultra-soft,&nbsp;breathable,&nbsp;and&nbsp;lightweight.&nbsp;Skirt&nbsp;is&nbsp;fully&nbsp;lined.</p><h3>Fit</h3><p>Top:&nbsp;Adjustable&nbsp;wrap&nbsp;design.&nbsp;Skirt:&nbsp;A-line&nbsp;silhouette&nbsp;for&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;in&nbsp;cold&nbsp;water&nbsp;or&nbsp;gentle&nbsp;machine&nbsp;cycle.&nbsp;Air&nbsp;dry&nbsp;only.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Crinkle&nbsp;cotton:&nbsp;ultra-soft,&nbsp;breathable,&nbsp;and&nbsp;lightweight.&nbsp;Skirt&nbsp;is&nbsp;fully&nbsp;lined.</p><h3>Fit</h3><p>Top:&nbsp;Adjustable&nbsp;wrap&nbsp;design.&nbsp;Skirt:&nbsp;A-line&nbsp;silhouette&nbsp;for&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Hand&nbsp;wash&nbsp;in&nbsp;cold&nbsp;water&nbsp;or&nbsp;gentle&nbsp;machine&nbsp;cycle.&nbsp;Air&nbsp;dry&nbsp;only.</p>"
+            }
+          ]
         }
       },
       {
@@ -7635,6 +8799,39 @@
               "url": "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__5657376f-c5d9-4722-85ae-3fb2899e67b2-medium-68e15ae6516aa.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__5657376f-c5d9-4722-85ae-3fb2899e67b2-medium-68e15ae6516aa.webp",
+          "/uploads/products/product-1781363637317-q4d73l5.webp",
+          "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__img-5308-medium-68e15aeead33e.webp",
+          "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__dsc-0351-medium-68e15ae960f71.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Navy Blue",
+          "Black",
+          "Olive Green",
+          "Pure White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>100%&nbsp;Premium&nbsp;Cotton,&nbsp;structured&nbsp;and&nbsp;crisp&nbsp;for&nbsp;an&nbsp;elegant&nbsp;formal&nbsp;silhouette.</p><h3>Fit</h3><p>Versatile&nbsp;styling:&nbsp;tie&nbsp;straps&nbsp;at&nbsp;front&nbsp;or&nbsp;wrap&nbsp;through&nbsp;hidden&nbsp;slit.&nbsp;Midi&nbsp;length,&nbsp;full&nbsp;sleeves.</p><h3>Care</h3><p>Machine&nbsp;wash&nbsp;cold.&nbsp;Iron&nbsp;while&nbsp;damp&nbsp;for&nbsp;best&nbsp;results.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>100%&nbsp;Premium&nbsp;Cotton,&nbsp;structured&nbsp;and&nbsp;crisp&nbsp;for&nbsp;an&nbsp;elegant&nbsp;formal&nbsp;silhouette.</p><h3>Fit</h3><p>Versatile&nbsp;styling:&nbsp;tie&nbsp;straps&nbsp;at&nbsp;front&nbsp;or&nbsp;wrap&nbsp;through&nbsp;hidden&nbsp;slit.&nbsp;Midi&nbsp;length,&nbsp;full&nbsp;sleeves.</p><h3>Care</h3><p>Machine&nbsp;wash&nbsp;cold.&nbsp;Iron&nbsp;while&nbsp;damp&nbsp;for&nbsp;best&nbsp;results.</p>"
+            }
+          ]
         }
       },
       {
@@ -7848,6 +9045,54 @@
               "url": "/uploads/products/product-1780256302991-dertwny.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780256200721-m0swbqh.webp",
+          "/uploads/products/product-1780256214559-v835uhu.webp",
+          "/uploads/products/product-1780256229164-f838smx.webp",
+          "/uploads/products/product-1780256277465-27pt9tv.webp",
+          "/uploads/products/product-1780525169454-ph29jkt.webp",
+          "/uploads/products/product-1780256302991-dertwny.webp",
+          "/uploads/products/product-1780256315898-w8zz22s.webp",
+          "/uploads/products/product-1780256323262-1ywv726.webp",
+          "/uploads/products/product-1780256329344-oqe05s4.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black Stripe",
+          "Black Stripe",
+          "Black Stripe",
+          "Black Stripe",
+          "Beige Stripe",
+          "Beige Stripe",
+          "Beige Stripe",
+          "Beige Stripe",
+          "Beige Stripe"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Made&nbsp;from&nbsp;premium&nbsp;treated&nbsp;pure&nbsp;linen</li><li>Soft&nbsp;on&nbsp;the&nbsp;skin,&nbsp;non-irritating,&nbsp;breathable</li><li>Characterized&nbsp;by&nbsp;fine&nbsp;black&nbsp;pinstripes&nbsp;adding&nbsp;depth&nbsp;and&nbsp;a&nbsp;heritage-inspired&nbsp;pattern</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<p></p>"
+            }
+          ]
         }
       },
       {
@@ -7997,6 +9242,48 @@
               "url": "/uploads/products/product-1780871682500-p6gqbkx.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780871621969-xchkz4g.webp",
+          "/uploads/products/product-1780871873879-dqen2mk.webp",
+          "/uploads/products/product-1780871682500-p6gqbkx.webp",
+          "/uploads/products/product-1780332424913-xywxlj0.webp",
+          "/uploads/products/product-1780332437908-f6ov8qv.webp",
+          "/uploads/products/product-1780332452228-4ps5w9d.webp",
+          "/uploads/products/product-1780332447309-6loqe9z.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige",
+          "Beige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Versatile&nbsp;wrap&nbsp;design:&nbsp;wear&nbsp;it&nbsp;as&nbsp;a&nbsp;belted&nbsp;robe&nbsp;for&nbsp;a&nbsp;sophisticated&nbsp;silhouette&nbsp;or&nbsp;leave&nbsp;it&nbsp;open&nbsp;like&nbsp;an&nbsp;abaya&nbsp;for&nbsp;flowing&nbsp;grace</li><li>Full-length&nbsp;coverage&nbsp;ensures&nbsp;modesty&nbsp;with&nbsp;a&nbsp;modern&nbsp;twist</li><li>Designed&nbsp;for&nbsp;women&nbsp;who&nbsp;value&nbsp;quiet&nbsp;luxury&nbsp;and&nbsp;effortless&nbsp;elegance</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>تصميم&nbsp;متعدد&nbsp;الاستخدامات؛&nbsp;يمكن&nbsp;ارتداؤه&nbsp;مغلقًا&nbsp;بحزام&nbsp;لإطلالة&nbsp;راقية&nbsp;أو&nbsp;مفتوحًا&nbsp;كعباية&nbsp;بانسيابية&nbsp;أنيقة</li><li>طول&nbsp;كامل&nbsp;يمنح&nbsp;تغطية&nbsp;محتشمة&nbsp;بلمسة&nbsp;عصرية</li><li>صُمم&nbsp;للمرأة&nbsp;التي&nbsp;تقدر&nbsp;الفخامة&nbsp;الهادئة&nbsp;والأناقة&nbsp;السهلة</li></ul>"
+            }
+          ]
         }
       },
       {
@@ -8252,6 +9539,54 @@
               "url": "/uploads/products/product-1780331776140-smvu856.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/product-1780345999556-imjl5v9.webp",
+          "/uploads/products/product-1780331724338-m0k1g37.webp",
+          "/uploads/products/product-1780331695425-iuaxaa6.webp",
+          "/uploads/products/product-1780331761543-va3747r.webp",
+          "/uploads/products/product-1780331776140-smvu856.webp",
+          "/uploads/products/product-1780331702468-u1yr34e.webp",
+          "/uploads/products/product-1780331768253-jyaqajz.webp",
+          "/uploads/products/product-1780331731386-9n93tl9.webp",
+          "/uploads/products/product-1780331735990-zlsrvde.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Havana",
+          "Off White",
+          "Havana",
+          "Black",
+          "Black",
+          "Havana",
+          "Black",
+          "Off White",
+          "Off White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>Crafted&nbsp;from&nbsp;100%&nbsp;cotton&nbsp;guipure&nbsp;lace</li><li>Handcrafted&nbsp;with&nbsp;intricate&nbsp;patterns&nbsp;inspired&nbsp;by&nbsp;Islamic&nbsp;and&nbsp;Andalusian&nbsp;art</li><li>Lightweight&nbsp;yet&nbsp;luxurious&nbsp;texture,&nbsp;breathable&nbsp;with&nbsp;delicate&nbsp;openwork&nbsp;details</li></ul>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<ul><li>مصنوع&nbsp;من&nbsp;دانتيل&nbsp;جيبور&nbsp;قطني&nbsp;100%</li></ul><p>•&nbsp;مصنوع&nbsp;يدويًا&nbsp;بنقوش&nbsp;مستوحاة&nbsp;من&nbsp;الفن&nbsp;الإسلامي&nbsp;والأندلسي</p><p>•&nbsp;نسيج&nbsp;خفيف&nbsp;وفاخر،&nbsp;يسمح&nbsp;بالتنفس&nbsp;مع&nbsp;تفاصيل&nbsp;دقيقة&nbsp;مفتوحة</p>"
+            }
+          ]
         }
       },
       {
@@ -8463,6 +9798,66 @@
               "url": "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___3.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___4 (2).webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___6.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___5 (2).webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___3.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___1.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___3.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___4.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___7.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___1.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___3.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___4.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___5.webp",
+          "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___6.webp"
+        ],
+        "imagesMobile": [
+          "/uploads/products/mobile/product-mobile-1780400194255-da2jep8.webp",
+          "/uploads/products/mobile/product-mobile-1780400251331-6k1d3pg.webp",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Olive",
+          "Olive",
+          "Olive",
+          "Olive",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Brown",
+          "Brown",
+          "Brown",
+          "Brown",
+          "Brown"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Soft&nbsp;natural&nbsp;wool&nbsp;with&nbsp;a&nbsp;delicate&nbsp;texture&nbsp;that&nbsp;flows&nbsp;gracefully.</p><h3>Fit</h3><p>Tailored&nbsp;pleated&nbsp;dress&nbsp;with&nbsp;a&nbsp;draped&nbsp;wool&nbsp;shawl;&nbsp;formal&nbsp;yet&nbsp;fluid,&nbsp;allowing&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;wringing&nbsp;or&nbsp;ironing&nbsp;directly.</p><p>Store&nbsp;folded&nbsp;or&nbsp;on&nbsp;a&nbsp;padded&nbsp;hanger&nbsp;to&nbsp;preserve&nbsp;the&nbsp;shape.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Soft&nbsp;natural&nbsp;wool&nbsp;with&nbsp;a&nbsp;delicate&nbsp;texture&nbsp;that&nbsp;flows&nbsp;gracefully.</p><h3>Fit</h3><p>Tailored&nbsp;pleated&nbsp;dress&nbsp;with&nbsp;a&nbsp;draped&nbsp;wool&nbsp;shawl;&nbsp;formal&nbsp;yet&nbsp;fluid,&nbsp;allowing&nbsp;graceful&nbsp;movement.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;wringing&nbsp;or&nbsp;ironing&nbsp;directly.</p><p>Store&nbsp;folded&nbsp;or&nbsp;on&nbsp;a&nbsp;padded&nbsp;hanger&nbsp;to&nbsp;preserve&nbsp;the&nbsp;shape.</p>"
+            }
+          ]
         }
       },
       {
@@ -8672,6 +10067,96 @@
               "url": "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__2 (1).webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__1 (2).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__2_.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__3 (2).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__4 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__5 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__6 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__7 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__8.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__1.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__2.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__3.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__4.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__5.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__6(1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__7(1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__1 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__2 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__3 (1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__4(1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__5(1).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__5 (2).webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__6.webp",
+          "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__7.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Deep Grey",
+          "Olive Beige",
+          "Olive Beige",
+          "Olive Beige",
+          "Olive Beige",
+          "Olive Beige",
+          "Olive Beige",
+          "Olive Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige",
+          "Light Beige"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Natural&nbsp;brushed&nbsp;wool,&nbsp;thick&nbsp;and&nbsp;deeply&nbsp;warm.</p><h3>Fit</h3><p>Long&nbsp;shirt&nbsp;dress&nbsp;with&nbsp;puffy&nbsp;sleeves&nbsp;gathered&nbsp;at&nbsp;the&nbsp;wrists;&nbsp;versatile&nbsp;styling&nbsp;with&nbsp;large&nbsp;buttons&nbsp;along&nbsp;full&nbsp;length.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;exposure&nbsp;to&nbsp;direct&nbsp;sunlight&nbsp;for&nbsp;long&nbsp;periods.</p><p>Do&nbsp;not&nbsp;iron;&nbsp;use&nbsp;steam&nbsp;at&nbsp;a&nbsp;distance&nbsp;to&nbsp;refresh.</p><p>Store&nbsp;in&nbsp;a&nbsp;breathable&nbsp;cotton&nbsp;garment&nbsp;bag.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Natural&nbsp;brushed&nbsp;wool,&nbsp;thick&nbsp;and&nbsp;deeply&nbsp;warm.</p><h3>Fit</h3><p>Long&nbsp;shirt&nbsp;dress&nbsp;with&nbsp;puffy&nbsp;sleeves&nbsp;gathered&nbsp;at&nbsp;the&nbsp;wrists;&nbsp;versatile&nbsp;styling&nbsp;with&nbsp;large&nbsp;buttons&nbsp;along&nbsp;full&nbsp;length.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;exposure&nbsp;to&nbsp;direct&nbsp;sunlight&nbsp;for&nbsp;long&nbsp;periods.</p><p>Do&nbsp;not&nbsp;iron;&nbsp;use&nbsp;steam&nbsp;at&nbsp;a&nbsp;distance&nbsp;to&nbsp;refresh.</p><p>Store&nbsp;in&nbsp;a&nbsp;breathable&nbsp;cotton&nbsp;garment&nbsp;bag.</p>"
+            }
+          ]
         }
       },
       {
@@ -8884,6 +10369,102 @@
               "url": "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___2.webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__1.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__2 (2).webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__3 (2).webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__4.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__5.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__6.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__7 (2).webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__8.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__1.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__2.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__3.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__4.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__5.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__6.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___1.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___2.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___3.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___4.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___5.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___6.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___7.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___8.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___9.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___10.webp",
+          "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___11.webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "/uploads/products/mobile/product-mobile-1780399302080-6gdtjmr.webp",
+          "/uploads/products/mobile/product-mobile-1780399306384-pjvdw04.webp",
+          "/uploads/products/mobile/product-mobile-1780399339616-2ymc5s6.webp",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Greige",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White",
+          "Off White"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Ultra-soft&nbsp;natural&nbsp;wool,&nbsp;lined&nbsp;with&nbsp;a&nbsp;silky,&nbsp;fluid&nbsp;layer&nbsp;that&nbsp;enhances&nbsp;both&nbsp;warmth&nbsp;and&nbsp;movement.</p><h3>Fit</h3><p>Full-circle&nbsp;(cloche)&nbsp;silhouette&nbsp;with&nbsp;no&nbsp;belt;&nbsp;flows&nbsp;naturally&nbsp;around&nbsp;the&nbsp;body&nbsp;for&nbsp;a&nbsp;feminine&nbsp;and&nbsp;graceful&nbsp;drape.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;heat&nbsp;and&nbsp;direct&nbsp;sunlight.</p><p>Steam&nbsp;at&nbsp;a&nbsp;distance&nbsp;to&nbsp;refresh&nbsp;texture.</p><p>Store&nbsp;in&nbsp;a&nbsp;cool,&nbsp;dry&nbsp;place&nbsp;on&nbsp;a&nbsp;padded&nbsp;hanger.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Ultra-soft&nbsp;natural&nbsp;wool,&nbsp;lined&nbsp;with&nbsp;a&nbsp;silky,&nbsp;fluid&nbsp;layer&nbsp;that&nbsp;enhances&nbsp;both&nbsp;warmth&nbsp;and&nbsp;movement.</p><h3>Fit</h3><p>Full-circle&nbsp;(cloche)&nbsp;silhouette&nbsp;with&nbsp;no&nbsp;belt;&nbsp;flows&nbsp;naturally&nbsp;around&nbsp;the&nbsp;body&nbsp;for&nbsp;a&nbsp;feminine&nbsp;and&nbsp;graceful&nbsp;drape.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Avoid&nbsp;heat&nbsp;and&nbsp;direct&nbsp;sunlight.</p><p>Steam&nbsp;at&nbsp;a&nbsp;distance&nbsp;to&nbsp;refresh&nbsp;texture.</p><p>Store&nbsp;in&nbsp;a&nbsp;cool,&nbsp;dry&nbsp;place&nbsp;on&nbsp;a&nbsp;padded&nbsp;hanger.</p>"
+            }
+          ]
         }
       },
       {
@@ -9093,19 +10674,88 @@
               "url": "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__2 (1).webp"
             }
           }
+        },
+        "images": [
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__1.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__2.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__3.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__4.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__5.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__1.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__2.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__3.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__4.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__5.webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__1 (1).webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__2 (1).webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__3 (2).webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__4 (1).webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__6 (1).webp",
+          "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__7 (1).webp"
+        ],
+        "imagesMobile": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "imageColors": [
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Black",
+          "Chocolate Brown",
+          "Chocolate Brown",
+          "Chocolate Brown",
+          "Chocolate Brown",
+          "Chocolate Brown",
+          "Medium Grey",
+          "Medium Grey",
+          "Medium Grey",
+          "Medium Grey",
+          "Medium Grey",
+          "Medium Grey"
+        ],
+        "videos": [],
+        "formattedDetails": {
+          "en": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Pure&nbsp;natural&nbsp;wool&nbsp;lined&nbsp;with&nbsp;soft&nbsp;melton&nbsp;fabric&nbsp;—&nbsp;structured,&nbsp;warm,&nbsp;and&nbsp;beautifully&nbsp;weighty.</p><h3>Fit</h3><p>Minimalist&nbsp;cape&nbsp;silhouette;&nbsp;drapes&nbsp;naturally;&nbsp;versatile&nbsp;between&nbsp;casual&nbsp;and&nbsp;formal.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Do&nbsp;not&nbsp;wash&nbsp;or&nbsp;tumble&nbsp;dry.</p><p>Steam&nbsp;gently&nbsp;at&nbsp;low&nbsp;distance&nbsp;—&nbsp;never&nbsp;press&nbsp;directly.</p><p>Store&nbsp;folded&nbsp;or&nbsp;on&nbsp;a&nbsp;wide&nbsp;hanger&nbsp;to&nbsp;preserve&nbsp;its&nbsp;drape.</p>"
+            }
+          ],
+          "ar": [
+            {
+              "type": "paragraph",
+              "text": "<h3>Fabric</h3><p>Pure&nbsp;natural&nbsp;wool&nbsp;lined&nbsp;with&nbsp;soft&nbsp;melton&nbsp;fabric&nbsp;—&nbsp;structured,&nbsp;warm,&nbsp;and&nbsp;beautifully&nbsp;weighty.</p><h3>Fit</h3><p>Minimalist&nbsp;cape&nbsp;silhouette;&nbsp;drapes&nbsp;naturally;&nbsp;versatile&nbsp;between&nbsp;casual&nbsp;and&nbsp;formal.</p><h3>Care</h3><p>Dry&nbsp;clean&nbsp;only.</p><p>Do&nbsp;not&nbsp;wash&nbsp;or&nbsp;tumble&nbsp;dry.</p><p>Steam&nbsp;gently&nbsp;at&nbsp;low&nbsp;distance&nbsp;—&nbsp;never&nbsp;press&nbsp;directly.</p><p>Store&nbsp;folded&nbsp;or&nbsp;on&nbsp;a&nbsp;wide&nbsp;hanger&nbsp;to&nbsp;preserve&nbsp;its&nbsp;drape.</p>"
+            }
+          ]
         }
       }
     ],
     "pagination": {
       "total": 36,
-      "page": 2,
-      "limit": 24,
-      "totalPages": 2
-    },
-    "appliedFilters": {
-      "sort": "newest",
-      "availability": "all"
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
     }
+  },
+  "products_p2": {
+    "success": true,
+    "data": []
   },
   "page_privacy": {
     "success": true,

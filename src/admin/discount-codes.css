@@ -1,0 +1,4 @@
+.discount-codes .promo-admin-table { min-width: 875px; }
+.discount-codes .promo-admin-table td:nth-child(2) { white-space: nowrap; }
+.discount-codes .promo-admin-table td:nth-child(8) { white-space: nowrap; }
+.discount-code-dialog { width: min(440px, calc(100vw - 48px)); }
