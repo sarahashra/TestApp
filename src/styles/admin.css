@@ -192,6 +192,57 @@ button.admin-chip { cursor: pointer; }
 .admin-product-filters label { white-space: nowrap; }
 .admin-empty-state { margin: 24px 0; text-align: center; color: var(--admin-muted); }
 .admin-status { margin-bottom: 12px; }
+.product-save-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid #dfe9e2;
+  border-radius: 18px;
+  color: #17231c;
+  background: #fff;
+  box-shadow: 0 24px 80px #10271a38;
+  font: inherit;
+}
+.product-save-dialog::backdrop { background: #101b1580; backdrop-filter: blur(2px); }
+.product-save-dialog-content { display: grid; justify-items: center; padding: 32px; text-align: center; }
+.product-save-check {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  color: #157347;
+  background: #e7f4ec;
+}
+.product-save-check svg { width: 27px; height: 27px; }
+.product-save-check path { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; }
+.product-save-dialog h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+.product-save-dialog p { max-width: 330px; margin: 10px 0 18px; color: #58665d; line-height: 1.55; }
+.product-save-name {
+  width: 100%;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  color: #263a2d;
+  background: #f3f7f4;
+  font-size: 15px;
+}
+.product-save-done {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #176b43;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.product-save-done:hover { background: #105b38; }
+.product-save-done:focus-visible { outline: 3px solid #82c99e; outline-offset: 3px; }
 .admin-pixel-settings { display: grid; justify-items: start; gap: 8px; }
 .admin-pixel-settings h2 { margin: 0 0 4px; font-size: 1.05rem; }
 .admin-pixel-settings .admin-input { max-width: 360px; }

@@ -238,49 +238,86 @@ html[data-nisa-theme="dark"] #nisa-theme-toggle svg {
   }
 }
 
-/* Clear, always-visible Add to Cart button at the bottom of product cards */
-.product-card .product-card__quick-add {
+/* Add to Cart button: matches Quick View styling and appears only on card hover/focus */
+.product-card .product-card__quick-view {
+  inset-inline-start: 10px !important;
+  inset-inline-end: auto !important;
+  left: auto;
+  bottom: 12px !important;
+  width: max-content !important;
+  max-width: calc(50% - 14px) !important;
+  padding: 8px 14px !important;
+  transform: translateY(8px) !important;
+}
+
+.product-card:hover .product-card__quick-view,
+.product-card:focus-within .product-card__quick-view {
   opacity: 1 !important;
-  transform: none !important;
-  width: auto !important;
-  left: 10px;
-  right: 10px;
-  inset-inline: 10px !important;
-  bottom: 10px !important;
-  height: 38px !important;
-  padding: 0 14px !important;
-  border-radius: 999px !important;
-  gap: 7px;
+  transform: translateY(0) !important;
+}
+
+.product-card .product-card__quick-add {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: absolute;
+  inset-inline-start: auto !important;
+  inset-inline-end: 10px !important;
+  bottom: 12px !important;
+  z-index: 5;
+  width: max-content !important;
+  max-width: calc(50% - 14px) !important;
+  height: auto !important;
+  padding: 8px 14px !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  color: var(--color-text, #204566) !important;
+  background: var(--color-surface-overlay, rgba(255, 255, 255, 0.92)) !important;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: none !important;
   font-family: var(--font-body, "Noto Sans", system-ui, sans-serif);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  background: rgba(255, 250, 240, 0.95);
-  color: var(--site-main-text, #204566);
-  border: 1px solid var(--site-main-border, #d6e0ea);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  cursor: pointer;
+  transform: translateY(8px) !important;
+  transition: opacity 0.3s, transform 0.3s, background-color 0.2s, color 0.2s !important;
+}
+
+.product-card:hover .product-card__quick-add,
+.product-card:focus-within .product-card__quick-add {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+}
+
+.product-card .product-card__quick-add-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .product-card .product-card__quick-add::after {
-  content: "Add to Cart";
+  content: "Add to cart";
   white-space: nowrap;
 }
 
 html[lang^="ar"] .product-card .product-card__quick-add::after,
 [dir="rtl"] .product-card .product-card__quick-add::after {
-  content: "أضف إلى السلة";
-}
-
-.product-card .product-card__quick-add.product-card__quick-add--ready,
-.product-card .product-card__quick-add:hover {
-  background: var(--site-main-primary, #204566);
-  color: #fffaf0;
-  border-color: var(--site-main-primary, #204566);
+  content: "أضف للسلة";
 }
 
 .product-card .product-card__quick-add.product-card__quick-add--added {
   background: #2e7d32 !important;
-  border-color: #2e7d32 !important;
   color: #ffffff !important;
 }
 
@@ -293,26 +330,14 @@ html[lang^="ar"] .product-card .product-card__quick-add.product-card__quick-add-
   content: "تمت الإضافة ✓";
 }
 
-html[data-nisa-theme="dark"] .product-card .product-card__quick-add {
-  background: rgba(24, 37, 54, 0.94);
-  color: #e8eef5;
-  border-color: #2a3d54;
-}
-
-html[data-nisa-theme="dark"] .product-card .product-card__quick-add.product-card__quick-add--ready,
-html[data-nisa-theme="dark"] .product-card .product-card__quick-add:hover {
-  background: #2f5c85;
-  color: #fffaf0;
-  border-color: #3f72a1;
-}
-
 @media (max-width: 480px) {
+  .product-card .product-card__quick-view {
+    display: none !important;
+  }
+
   .product-card .product-card__quick-add {
-    inset-inline: 8px !important;
-    bottom: 8px !important;
-    height: 34px !important;
-    padding: 0 10px !important;
-    font-size: 0.72rem;
-    gap: 5px;
+    max-width: calc(100% - 20px) !important;
+    padding: 7px 12px !important;
+    font-size: 0.7rem !important;
   }
 }

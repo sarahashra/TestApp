@@ -1,0 +1,66 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run build
+          npm prune --omit=dev
+
+      - name: Stage built bundle
+        run: |
+          mkdir -p .deploy
+          cp -r dist server package.json package-lock.json node_modules .deploy/
+          rm -f .deploy/server/data/*.db*
+
+      - name: Setup SSH deployment key
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Transfer built files and restart HTTP server if needed
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          TARGET: ${{ secrets.DEPLOY_PATH }}
+          RESTART_CMD: ${{ secrets.DEPLOY_RESTART_CMD }}
+        run: |
+          SSH_OPTS="-p ${PORT} -o StrictHostKeyChecking=accept-new"
+          ssh ${SSH_OPTS} "${USER}@${HOST}" "mkdir -p '${TARGET}'"
+
+          CHANGES=$(rsync -az --delete --itemize-changes \
+            --exclude='.env' \
+            --exclude='public/uploads/' \
+            --exclude='server/data/*.db*' \
+            -e "ssh ${SSH_OPTS}" \
+            .deploy/ "${USER}@${HOST}:${TARGET}/")
+
+          echo "${CHANGES}"
+
+          if [ -n "${RESTART_CMD}" ] && echo "${CHANGES}" | grep -qE '^[^ ]+ +(server/|package\.json|package-lock\.json|node_modules/)'; then
+            echo "Backend or dependencies changed; restarting HTTP server..."
+            ssh ${SSH_OPTS} "${USER}@${HOST}" "${RESTART_CMD}"
+          fi

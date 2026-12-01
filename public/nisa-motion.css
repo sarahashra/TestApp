@@ -202,10 +202,6 @@ html[data-nisa-theme="dark"] .nisa-star--alt {
   transform: scale(1.06) !important;
 }
 
-.product-card:hover .product-card__quick-view {
-  bottom: 56px !important;
-}
-
 /* Tactile grow-and-return press feedback on all buttons */
 @keyframes nisa-btn-press {
   0% {

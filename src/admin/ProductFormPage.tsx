@@ -8,11 +8,62 @@ interface Props {
   categories: Category[];
   saving?: boolean;
   error?: string;
+  apiFetch: (url: string, options?: RequestInit) => Promise<{
+    success: boolean;
+    data?: { id?: string; url?: string };
+    message?: string;
+  }>;
   onCancel: () => void;
   onSave: (payload: Record<string, unknown>) => Promise<void>;
 }
 
 const SUGGESTED_SIZES = ['One Size', 'S/M', 'L/XL', 'S', 'M', 'L', 'XL'];
+const mediaChunk = 600 * 1024;
+const maxProductImageBytes = 5 * 1024 * 1024;
+const supportedImageTypes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp']);
+
+async function encodeBase64(blob: Blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let value = '';
+  for (let index = 0; index < bytes.length; index += 16384) {
+    value += String.fromCharCode(...bytes.subarray(index, index + 16384));
+  }
+  return btoa(value);
+}
+
+async function uploadProductImage(
+  file: File,
+  apiFetch: Props['apiFetch'],
+  lang: 'en' | 'ar'
+) {
+  if (!supportedImageTypes.has(file.type)) {
+    throw new Error(lang === 'ar' ? 'اختر صورة PNG أو JPG أو GIF أو WebP.' : 'Choose a PNG, JPG, GIF, or WebP image.');
+  }
+  if (file.size === 0 || file.size > maxProductImageBytes) {
+    throw new Error(lang === 'ar' ? 'الحد الأقصى لحجم الصورة 5 ميجابايت.' : 'Each image must be 5 MB or smaller.');
+  }
+
+  const mime = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+  const total = Math.ceil(file.size / mediaChunk);
+  let id = '';
+  let url = '';
+  for (let index = 0; index < total; index++) {
+    const chunk = await encodeBase64(file.slice(index * mediaChunk, (index + 1) * mediaChunk));
+    const result = await apiFetch('/api/admin/settings/media', {
+      method: 'POST',
+      body: JSON.stringify({ id, mime, total, index, chunk }),
+    });
+    if (!result.success || !result.data?.id) {
+      throw new Error(result.message || (lang === 'ar' ? 'تعذر رفع الصورة.' : 'Could not upload the image.'));
+    }
+    id = result.data.id;
+    if (index === total - 1) {
+      if (!result.data.url) throw new Error(lang === 'ar' ? 'لم يكتمل رفع الصورة.' : 'The image upload did not finish.');
+      url = result.data.url;
+    }
+  }
+  return url;
+}
 
 const COPY = {
   en: {
@@ -101,7 +152,7 @@ const COPY = {
   },
 } as const;
 
-export function ProductFormPage({ product, categories, saving, error, onCancel, onSave }: Props) {
+export function ProductFormPage({ product, categories, saving, error, apiFetch, onCancel, onSave }: Props) {
   const [lang, setLang] = useState<'en' | 'ar'>(() =>
     localStorage.getItem('nisa_admin_language') === 'ar' ? 'ar' : 'en'
   );
@@ -113,13 +164,15 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
   const [assignColor, setAssignColor] = useState('');
   const [filterColor, setFilterColor] = useState('');
   const [dropActive, setDropActive] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDraft(product);
-  }, [product]);
+  }, [product.id]);
 
   useEffect(() => {
     const shell = document.querySelector('.admin-shell');
@@ -172,9 +225,66 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
     updateImages(next, nextColors);
   };
 
+  const uploadImages = async (files: File[]) => {
+    const supported = files.filter((file) => supportedImageTypes.has(file.type));
+    if (!supported.length) {
+      setUploadError(lang === 'ar' ? 'اختر صور PNG أو JPG أو GIF أو WebP.' : 'Choose PNG, JPG, GIF, or WebP images.');
+      return;
+    }
+
+    setUploadingImages(true);
+    setUploadError('');
+    const uploaded: string[] = [];
+    try {
+      for (const file of supported) {
+        uploaded.push(await uploadProductImage(file, apiFetch, lang));
+      }
+    } catch (uploadFailure) {
+      setUploadError(uploadFailure instanceof Error
+        ? uploadFailure.message
+        : (lang === 'ar' ? 'تعذر رفع الصورة.' : 'Could not upload the image.'));
+    } finally {
+      if (uploaded.length) {
+        updateImages(
+          [...images, ...uploaded],
+          [...imageColors, ...uploaded.map(() => assignColor)]
+        );
+      }
+      setUploadingImages(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleanImages = images.map((u) => u.trim()).filter(Boolean);
+    const pendingImages = [...new Set(
+      [...cleanImages, draft.defaultImage || '', draft.hoverImage || '']
+        .filter((url) => url.startsWith('data:image/'))
+    )];
+    const uploadedImageUrls = new Map<string, string>();
+    if (pendingImages.length) {
+      setUploadingImages(true);
+      setUploadError('');
+      try {
+        for (const dataUrl of pendingImages) {
+          const response = await fetch(dataUrl);
+          if (!response.ok) throw new Error('Could not read an existing product image.');
+          const blob = await response.blob();
+          const file = new File([blob], 'product-image', { type: blob.type });
+          uploadedImageUrls.set(dataUrl, await uploadProductImage(file, apiFetch, lang));
+        }
+      } catch (uploadFailure) {
+        setUploadError(uploadFailure instanceof Error
+          ? uploadFailure.message
+          : (lang === 'ar' ? 'تعذر رفع الصورة.' : 'Could not upload the image.'));
+        return;
+      } finally {
+        setUploadingImages(false);
+      }
+    }
+    const storedImages = cleanImages.map((url) => uploadedImageUrls.get(url) || url);
+    if (uploadedImageUrls.size) updateImages(storedImages, imageColors);
+    const storedImage = (url: string) => uploadedImageUrls.get(url) || url;
     const payload: Record<string, unknown> = {
       name: draft.name,
       slug: draft.slug,
@@ -191,14 +301,14 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
       stock: draft.variants?.length ? undefined : Number(draft.stock || 0),
       status: draft.status || 'ACTIVE',
       isNewArrival: Boolean(draft.isNewArrival),
-      defaultImage: draft.defaultImage || cleanImages[0] || '',
-      hoverImage: draft.hoverImage || cleanImages[1] || '',
-      images: cleanImages,
+      defaultImage: storedImage(draft.defaultImage || cleanImages[0] || ''),
+      hoverImage: storedImage(draft.hoverImage || cleanImages[1] || ''),
+      images: storedImages,
       imageColors,
       videos,
-      vendor: draft.vendor || 'Nisa',
+      vendor: draft.vendor ?? '',
       costPerItem: draft.costPerItem ?? null,
-      sizes: sizes.length ? sizes : ['One Size'],
+      sizes,
       colors,
       variants: draft.variants,
     };
@@ -230,7 +340,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 id="pf-name-en"
                 required
                 value={draft.name?.en || ''}
-                onChange={(e) => setDraft({ ...draft, name: { en: e.target.value, ar: draft.name?.ar || '' } })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, name: { en: e.target.value, ar: prev.name?.ar || '' } }))}
               />
             </div>
             <div className="product-form-field">
@@ -239,7 +349,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 id="pf-name-ar"
                 dir="rtl"
                 value={draft.name?.ar || ''}
-                onChange={(e) => setDraft({ ...draft, name: { en: draft.name?.en || '', ar: e.target.value } })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, name: { en: prev.name?.en || '', ar: e.target.value } }))}
               />
             </div>
 
@@ -268,10 +378,17 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                         style={{ width: 'auto' }}
                         checked={checked}
                         onChange={() => {
-                          const next = checked
-                            ? currentCategoryIds.filter((id) => id !== c.id)
-                            : [...currentCategoryIds, c.id];
-                          setDraft({ ...draft, categoryIds: next, categoryId: next[0] || '' });
+                          setDraft((prev) => {
+                            const selectedIds = prev.categoryIds?.length
+                              ? prev.categoryIds
+                              : prev.categoryId
+                                ? [prev.categoryId]
+                                : [];
+                            const next = selectedIds.includes(c.id)
+                              ? selectedIds.filter((id) => id !== c.id)
+                              : [...selectedIds, c.id];
+                            return { ...prev, categoryIds: next, categoryId: next[0] || '' };
+                          });
                         }}
                       />
                       <span>{lang === 'ar' ? c.name.ar || c.name.en : c.name.en}</span>
@@ -286,7 +403,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               <select
                 id="pf-status"
                 value={draft.status || 'ACTIVE'}
-                onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, status: e.target.value }))}
               >
                 <option value="ACTIVE">ACTIVE</option>
                 <option value="DRAFT">DRAFT</option>
@@ -300,7 +417,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                   type="checkbox"
                   style={{ width: 'auto' }}
                   checked={Boolean(draft.isNewArrival)}
-                  onChange={(e) => setDraft({ ...draft, isNewArrival: e.target.checked })}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, isNewArrival: e.target.checked }))}
                 />
                 <span>{t.newArrival}</span>
               </label>
@@ -313,7 +430,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="ltr"
                 minHeight={110}
                 value={draft.description?.en || ''}
-                onChange={(html) => setDraft({ ...draft, description: { en: html, ar: draft.description?.ar || '' } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, description: { en: html, ar: prev.description?.ar || '' } }))}
               />
             </div>
             <div className="product-form-field">
@@ -323,7 +440,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="rtl"
                 minHeight={110}
                 value={draft.description?.ar || ''}
-                onChange={(html) => setDraft({ ...draft, description: { en: draft.description?.en || '', ar: html } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, description: { en: prev.description?.en || '', ar: html } }))}
               />
             </div>
 
@@ -334,7 +451,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="ltr"
                 minHeight={95}
                 value={draft.details?.en || ''}
-                onChange={(html) => setDraft({ ...draft, details: { en: html, ar: draft.details?.ar || '' } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, details: { en: html, ar: prev.details?.ar || '' } }))}
               />
             </div>
             <div className="product-form-field">
@@ -344,7 +461,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="rtl"
                 minHeight={95}
                 value={draft.details?.ar || ''}
-                onChange={(html) => setDraft({ ...draft, details: { en: draft.details?.en || '', ar: html } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, details: { en: prev.details?.en || '', ar: html } }))}
               />
             </div>
 
@@ -355,7 +472,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="ltr"
                 minHeight={85}
                 value={draft.washingTips?.en || ''}
-                onChange={(html) => setDraft({ ...draft, washingTips: { en: html, ar: draft.washingTips?.ar || '' } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, washingTips: { en: html, ar: prev.washingTips?.ar || '' } }))}
               />
             </div>
             <div className="product-form-field">
@@ -365,7 +482,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 dir="rtl"
                 minHeight={85}
                 value={draft.washingTips?.ar || ''}
-                onChange={(html) => setDraft({ ...draft, washingTips: { en: draft.washingTips?.en || '', ar: html } })}
+                onChange={(html) => setDraft((prev) => ({ ...prev, washingTips: { en: prev.washingTips?.en || '', ar: html } }))}
               />
             </div>
           </div>
@@ -380,7 +497,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               <input
                 id="pf-slug-en"
                 value={draft.slug?.en || ''}
-                onChange={(e) => setDraft({ ...draft, slug: { en: e.target.value, ar: draft.slug?.ar || '' } })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, slug: { en: e.target.value, ar: prev.slug?.ar || '' } }))}
               />
             </div>
             <div className="product-form-field">
@@ -389,7 +506,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 id="pf-slug-ar"
                 dir="rtl"
                 value={draft.slug?.ar || ''}
-                onChange={(e) => setDraft({ ...draft, slug: { en: draft.slug?.en || '', ar: e.target.value } })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, slug: { en: prev.slug?.en || '', ar: e.target.value } }))}
               />
             </div>
           </div>
@@ -406,8 +523,8 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 type="number"
                 required
                 min={0}
-                value={draft.price ?? 0}
-                onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })}
+                value={draft.price ?? ''}
+                onChange={(e) => setDraft((prev) => ({ ...prev, price: Number(e.target.value) }))}
               />
             </div>
             <div className="product-form-field">
@@ -418,7 +535,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 min={0}
                 value={draft.discountPrice ?? ''}
                 onChange={(e) =>
-                  setDraft({ ...draft, discountPrice: e.target.value === '' ? null : Number(e.target.value) })
+                  setDraft((prev) => ({ ...prev, discountPrice: e.target.value === '' ? null : Number(e.target.value) }))
                 }
               />
             </div>
@@ -426,8 +543,8 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               <label htmlFor="pf-vendor">Vendor</label>
               <input
                 id="pf-vendor"
-                value={draft.vendor ?? 'Nisa'}
-                onChange={(e) => setDraft({ ...draft, vendor: e.target.value })}
+                value={draft.vendor ?? ''}
+                onChange={(e) => setDraft((prev) => ({ ...prev, vendor: e.target.value }))}
               />
             </div>
             <div className="product-form-field">
@@ -439,7 +556,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 step="0.01"
                 value={draft.costPerItem ?? ''}
                 onChange={(e) =>
-                  setDraft({ ...draft, costPerItem: e.target.value === '' ? null : Number(e.target.value) })
+                  setDraft((prev) => ({ ...prev, costPerItem: e.target.value === '' ? null : Number(e.target.value) }))
                 }
               />
             </div>
@@ -457,9 +574,9 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                 type="number"
                 required
                 min={0}
-                value={draft.stock ?? 0}
+                value={draft.stock ?? ''}
                 readOnly={Boolean(draft.variants?.length)}
-                onChange={(e) => setDraft({ ...draft, stock: Number(e.target.value) })}
+                onChange={(e) => setDraft((prev) => ({ ...prev, stock: Number(e.target.value) }))}
               />
             </div>
           </div>
@@ -477,10 +594,12 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                       value={variant.stock}
                       onChange={(e) => {
                         const stock = Number(e.target.value);
-                        const variants = draft.variants?.map((row, i) =>
-                          i === index ? { ...row, stock, outOfStock: stock <= 0 } : row
-                        );
-                        setDraft({ ...draft, variants });
+                        setDraft((prev) => ({
+                          ...prev,
+                          variants: prev.variants?.map((row, i) =>
+                            i === index ? { ...row, stock, outOfStock: stock <= 0 } : row
+                          ),
+                        }));
                       }}
                     />
                   </div>
@@ -508,7 +627,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                   onClick={() => {
                     const val = newSize.trim();
                     if (!val || sizes.includes(val)) return;
-                    setDraft({ ...draft, sizes: [...sizes, val] });
+                    setDraft((prev) => ({ ...prev, sizes: [...(prev.sizes ?? []), val] }));
                     setNewSize('');
                   }}
                 >
@@ -522,7 +641,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                     <button
                       type="button"
                       className="product-form-tag-remove"
-                      onClick={() => setDraft({ ...draft, sizes: sizes.filter((x) => x !== s) })}
+                      onClick={() => setDraft((prev) => ({ ...prev, sizes: (prev.sizes ?? []).filter((x) => x !== s) }))}
                     >
                       ×
                     </button>
@@ -535,7 +654,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                     key={s}
                     type="button"
                     className="product-form-suggested-tag-button"
-                    onClick={() => setDraft({ ...draft, sizes: [...sizes, s] })}
+                    onClick={() => setDraft((prev) => ({ ...prev, sizes: [...(prev.sizes ?? []), s] }))}
                   >
                     + {s}
                   </button>
@@ -557,10 +676,10 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                   onClick={() => {
                     const val = newColor.trim();
                     if (!val || colors.some((c) => c.color.toLowerCase() === val.toLowerCase())) return;
-                    setDraft({
-                      ...draft,
-                      colors: [...colors, { color: val, available: true, outOfStock: false, imageUrl: '' }],
-                    });
+                    setDraft((prev) => ({
+                      ...prev,
+                      colors: [...(prev.colors ?? []), { color: val, available: true, outOfStock: false, imageUrl: '' }],
+                    }));
                     setNewColor('');
                   }}
                 >
@@ -574,7 +693,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                     <button
                       type="button"
                       className="product-form-tag-remove"
-                      onClick={() => setDraft({ ...draft, colors: colors.filter((x) => x.color !== c.color) })}
+                      onClick={() => setDraft((prev) => ({ ...prev, colors: (prev.colors ?? []).filter((x) => x.color !== c.color) }))}
                     >
                       ×
                     </button>
@@ -624,24 +743,8 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               e.preventDefault();
               setDropActive(false);
               const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/'));
-              if (!files.length) return;
-              Promise.all(
-                files.map(
-                  (file) =>
-                    new Promise<string>((resolve) => {
-                      const reader = new FileReader();
-                      reader.onload = () => resolve(String(reader.result || ''));
-                      reader.readAsDataURL(file);
-                    })
-                )
-              ).then((urls) => {
-                const valid = urls.filter(Boolean);
-                if (!valid.length) return;
-                updateImages(
-                  [...images, ...valid],
-                  [...imageColors, ...valid.map(() => assignColor)]
-                );
-              });
+              if (!files.length || uploadingImages) return;
+              void uploadImages(files);
             }}
           >
             <input
@@ -649,35 +752,23 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               type="file"
               accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
               multiple
+              disabled={uploadingImages}
               onChange={(e) => {
                 const files = Array.from(e.target.files ?? []);
                 e.target.value = '';
-                if (!files.length) return;
-                Promise.all(
-                  files.map(
-                    (file) =>
-                      new Promise<string>((resolve) => {
-                        const reader = new FileReader();
-                        reader.onload = () => resolve(String(reader.result || ''));
-                        reader.readAsDataURL(file);
-                      })
-                  )
-                ).then((urls) => {
-                  const valid = urls.filter(Boolean);
-                  if (!valid.length) return;
-                  updateImages(
-                    [...images, ...valid],
-                    [...imageColors, ...valid.map(() => assignColor)]
-                  );
-                });
+                if (!files.length || uploadingImages) return;
+                void uploadImages(files);
               }}
             />
             <p className="product-form-upload-text">
-              {lang === 'ar' ? 'اضغط لرفع الصور أو اسحبها هنا' : 'Click to upload images'}
+              {uploadingImages
+                ? (lang === 'ar' ? 'جاري رفع الصور…' : 'Uploading images…')
+                : (lang === 'ar' ? 'اضغط لرفع الصور أو اسحبها هنا' : 'Click to upload images')}
             </p>
-            <p className="product-form-upload-hint">PNG, JPG, GIF, WebP</p>
+            <p className="product-form-upload-hint">PNG, JPG, GIF, WebP · Max 5 MB each</p>
             {images.length > 0 && <p className="product-form-upload-hint" style={{ marginTop: 6 }}>{images.length} image(s)</p>}
           </div>
+          {uploadError && <p role="alert" style={{ color: '#b91c1c' }}>{uploadError}</p>}
 
           <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="product-form-upload-hint" style={{ margin: 0 }}>
@@ -753,7 +844,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                         onChange={(e) => {
                           const nextColors = [...imageColors];
                           nextColors[idx] = e.target.value;
-                          setDraft({ ...draft, imageColors: nextColors });
+                          setDraft((prev) => ({ ...prev, imageColors: nextColors }));
                         }}
                       >
                         <option value="">All</option>
@@ -790,7 +881,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                       key={`def-${url}-${idx}`}
                       type="button"
                       className={`product-form-card-image-tile ${draft.defaultImage === url ? 'product-form-card-image-tile--selected' : ''}`}
-                      onClick={() => setDraft({ ...draft, defaultImage: url })}
+                      onClick={() => setDraft((prev) => ({ ...prev, defaultImage: url }))}
                     >
                       <img src={url} alt="" />
                       <span className="product-form-card-image-tile__badge">#{idx + 1}</span>
@@ -806,7 +897,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                       key={`hov-${url}-${idx}`}
                       type="button"
                       className={`product-form-card-image-tile ${draft.hoverImage === url ? 'product-form-card-image-tile--selected' : ''}`}
-                      onClick={() => setDraft({ ...draft, hoverImage: url })}
+                      onClick={() => setDraft((prev) => ({ ...prev, hoverImage: url }))}
                     >
                       <img src={url} alt="" />
                       <span className="product-form-card-image-tile__badge">#{idx + 1}</span>
@@ -829,16 +920,18 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
                   style={{ flex: 1 }}
                   value={v}
                   onChange={(e) => {
-                    const next = [...videos];
-                    next[idx] = e.target.value;
-                    setDraft({ ...draft, videos: next });
+                    setDraft((prev) => {
+                      const next = [...(prev.videos ?? [])];
+                      next[idx] = e.target.value;
+                      return { ...prev, videos: next };
+                    });
                   }}
                 />
                 <button
                   type="button"
                   className="admin-icon-button"
                   style={{ width: 32, height: 32, color: '#dc2626' }}
-                  onClick={() => setDraft({ ...draft, videos: videos.filter((_, i) => i !== idx) })}
+                  onClick={() => setDraft((prev) => ({ ...prev, videos: (prev.videos ?? []).filter((_, i) => i !== idx) }))}
                 >
                   <X size={15} />
                 </button>
@@ -859,7 +952,7 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
               onClick={() => {
                 const val = newVideoUrl.trim();
                 if (!val) return;
-                setDraft({ ...draft, videos: [...videos, val] });
+                setDraft((prev) => ({ ...prev, videos: [...(prev.videos ?? []), val] }));
                 setNewVideoUrl('');
               }}
             >
@@ -871,10 +964,10 @@ export function ProductFormPage({ product, categories, saving, error, onCancel, 
 
         {/* Actions */}
         <div className="product-form-actions">
-          <button type="submit" className="button primary" disabled={saving}>
-            {saving ? t.saving : isEdit ? t.save : t.create}
+          <button type="submit" className="button primary" disabled={saving || uploadingImages}>
+            {uploadingImages ? (lang === 'ar' ? 'جاري رفع الصور…' : 'Uploading images…') : saving ? t.saving : isEdit ? t.save : t.create}
           </button>
-          <button type="button" className="button secondary" disabled={saving} onClick={onCancel}>
+          <button type="button" className="button secondary" disabled={saving || uploadingImages} onClick={onCancel}>
             {t.cancel}
           </button>
         </div>

@@ -124,7 +124,7 @@ export function createSqliteStore() {
         slugEn,
         slugAr,
         b.name.en,
-        b.name.ar || b.name.en,
+        b.name.ar || '',
         b.description?.en || '',
         b.description?.ar || '',
         b.details?.en || '',

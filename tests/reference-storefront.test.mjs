@@ -22,6 +22,8 @@ import {registerOrderAdmin} from '../server/order-admin.mjs';
 import {registerAdminRoles} from '../server/admin-roles.mjs';
 import {registerPromoModals} from '../server/promo-modals.mjs';
 import {registerProductFeedback} from '../server/product-feedback.mjs';
+import {registerSettingsMedia} from '../server/settings-media.mjs';
+import {createMemoryStore} from '../server/memory-store.mjs';
 import {defaultLoyalty, loyaltyAccount, recordLoyaltyReferral, registerLoyalty, rewardCompletedOrder} from '../server/loyalty.mjs';
 
 const data = parseSnapshotData();
@@ -63,7 +65,7 @@ const store = {
   },
 };
 const app = express();
-app.use(express.json());
+app.use(express.json({limit:'5mb'}));
 function requireTestAdmin(req, res, next) {
   if (req.get('Authorization') !== 'Bearer test-admin') return res.sendStatus(401);
   req.admin = { id: 1, name: 'Test Admin', email: 'owner@example.test', role: 'super_admin' };
@@ -118,6 +120,7 @@ const getTestCustomer = registerCustomerAuth(app, {
   },
 });
 registerProductFeedback(app, store, requireTestAdmin, getTestCustomer);
+registerSettingsMedia(app, store, requireTestAdmin);
 registerAiChats(app, store, requireTestAdmin, getTestCustomer);
 app.use('/api',createReferenceStorefront({store, requireAdmin(req, res, next) {
   if (req.get('Authorization') === 'Bearer test-admin') return next();
@@ -130,6 +133,67 @@ async function request(path, body) {
   const response = await fetch(base+path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
   return {status:response.status,json:await response.json()};
 }
+
+test('new and edited products keep empty Arabic names and the selected category', () => {
+  const state = {
+    settingsMap: {},
+    categories: [
+      { id: 'category-one', slug: 'category-one', name_en: 'Category One', name_ar: '', status: 'visible', sort_order: 0 },
+      { id: 'category-two', slug: 'category-two', name_en: 'Category Two', name_ar: '', status: 'visible', sort_order: 1 },
+    ],
+    products: [],
+    pages: [],
+    feedbacks: [],
+    orders: [],
+    subscribers: [],
+    adminUsers: [],
+    adminSessions: [],
+  };
+  const productStore = createMemoryStore({ state, save() {} });
+  const created = productStore.createProduct({
+    name: { en: 'Initial Product', ar: '' },
+    categoryId: 'category-one',
+    price: 500,
+    stock: 4,
+    sizes: [],
+  });
+  assert.equal(created.name.ar, '');
+  assert.equal(created.categoryId, 'category-one');
+  assert.deepEqual(created.sizes, []);
+
+  const updated = productStore.updateProduct(created.id, {
+    name: { en: 'Edited Product', ar: '' },
+    categoryId: 'category-two',
+  });
+  assert.equal(updated.name.en, 'Edited Product');
+  assert.equal(updated.name.ar, '');
+  assert.equal(updated.categoryId, 'category-two');
+  assert.equal(updated.categoryName.en, 'Category Two');
+});
+
+test('product media uploads accept large image chunks without embedding them in product saves', async t => {
+  const image = Buffer.alloc(300 * 1024);
+  image.set(Buffer.from('89504e470d0a1a0a', 'hex'));
+  const response = await fetch(base + '/admin/settings/media', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer test-admin', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mime: 'image/png',
+      total: 1,
+      index: 0,
+      chunk: image.toString('base64'),
+    }),
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  const id = result.data.id;
+  t.after(() => settings.delete('settingsMedia:' + id));
+  assert.match(result.data.url, new RegExp('^/api/store/settings-media/' + id + '$'));
+
+  const uploaded = await fetch(base + '/store/settings-media/' + id);
+  assert.equal(uploaded.status, 200);
+  assert.equal(Number(uploaded.headers.get('content-length')), image.length);
+});
 
 test('product feedback imports without duplication and publishes verified reviews to the storefront', async t => {
   const order = { id: 'feedback-test-order', customer_email: 'customer@example.test', status: 'delivered',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { AdminShell, adminPaths, getAdminTab, getAdminModule, orderFilters, type AdminTab } from './AdminShell';
 import { PromoModalSettings } from './PromoModalSettings';
 import { ProductFeedback } from './ProductFeedback';
@@ -98,6 +98,24 @@ interface AdminAppProps {
 
 const TOKEN_KEY = 'nisa_admin_token';
 
+function emptyProductDraft(): Partial<Product> {
+  return {
+    name: { en: '', ar: '' },
+    slug: { en: '', ar: '' },
+    description: { en: '', ar: '' },
+    details: { en: '', ar: '' },
+    washingTips: { en: '', ar: '' },
+    categoryId: '',
+    categoryIds: [],
+    status: 'ACTIVE',
+    isNewArrival: false,
+    images: [],
+    sizes: [],
+    colors: [],
+    variants: [],
+  };
+}
+
 export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
   const [token, setToken] = useState<string>(() => localStorage.getItem(TOKEN_KEY) || '');
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -131,31 +149,27 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
   const [savingProduct, setSavingProduct] = useState(false);
   const [productError, setProductError] = useState('');
+  const [productSaveResult, setProductSaveResult] = useState<{
+    kind: 'created' | 'updated';
+    name: string;
+  } | null>(null);
+  const productSaveDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = productSaveDialogRef.current;
+    if (productSaveResult && dialog && !dialog.open) dialog.showModal();
+  }, [productSaveResult]);
+
   useEffect(() => {
     if (window.location.pathname.replace(/\/$/, '') === '/admin/products/new' && !editingProduct) {
-      setEditingProduct({
-        name: { en: '', ar: '' },
-        description: { en: '', ar: '' },
-        details: { en: '', ar: '' },
-        washingTips: { en: '', ar: '' },
-        categoryId: categories[0]?.id || '',
-        categoryIds: categories[0]?.id ? [categories[0].id] : [],
-        price: 1800,
-        discountPrice: null,
-        stock: 10,
-        status: 'ACTIVE',
-        isNewArrival: true,
-        defaultImage: '/uploads/products/product-1793920052682-c92stj8.webp',
-        hoverImage: '',
-        images: ['/uploads/products/product-1793920052682-c92stj8.webp'],
-        sizes: ['S/M', 'L/XL'],
-      });
+      setEditingProduct(emptyProductDraft());
       return;
     }
     const match = window.location.pathname.match(/^\/admin\/products\/([\w-]+)\/edit$/);
     const product = match && products.find(row => row.id === match[1]);
-    if (product) setEditingProduct(product);
-  }, [products, categories]);
+    if (product) {
+      setEditingProduct(current => current?.id === product.id ? current : product);
+    }
+  }, [products]);
   const [statusBanner, setStatusBanner] = useState('');
 
   const apiFetch = useCallback(
@@ -293,14 +307,24 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
         { method: isEdit ? 'PUT' : 'POST', body: JSON.stringify({ ...payload, variantStock: variantStock?.length ? variantStock : undefined }) }
       );
       if (res.success) {
+        const savedName = payload.name && typeof payload.name === 'object'
+          ? payload.name as { en?: unknown; ar?: unknown }
+          : {};
+        const displayName = [savedName.en, savedName.ar]
+          .find(name => typeof name === 'string' && name.trim());
         setEditingProduct(null);
         if (window.location.pathname !== '/admin/products') window.history.replaceState(null, '', '/admin/products');
-        setStatusBanner(isEdit ? 'Product updated.' : 'Product created.');
+        setProductSaveResult({
+          kind: isEdit ? 'updated' : 'created',
+          name: typeof displayName === 'string' ? displayName : 'Product',
+        });
         await loadAllAdminData();
         onDataMutated();
       } else {
         setProductError(res.message || 'Could not save the product.');
       }
+    } catch (error) {
+      setProductError(error instanceof Error ? error.message : 'Could not save the product.');
     } finally {
       setSavingProduct(false);
     }
@@ -373,6 +397,51 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
     <AdminShell tab={tab} user={user} metrics={metrics} counts={sidebarCounts} overduePendingOrders={stats?.overduePendingOrders}
       onNavigate={navigate} onLogout={handleLogout} onGoStorefront={onGoStorefront}>
       {statusBanner && <div className="admin-status" role="status"><span className="admin-pill delivered">{statusBanner}</span></div>}
+      <dialog
+        ref={productSaveDialogRef}
+        className="product-save-dialog"
+        dir={localStorage.getItem('nisa_admin_language') === 'ar' ? 'rtl' : 'ltr'}
+        lang={localStorage.getItem('nisa_admin_language') === 'ar' ? 'ar' : 'en'}
+        aria-labelledby="product-save-title"
+        aria-describedby="product-save-message"
+        onClose={() => setProductSaveResult(null)}
+      >
+        {productSaveResult && (() => {
+          const isArabic = localStorage.getItem('nisa_admin_language') === 'ar';
+          const isCreated = productSaveResult.kind === 'created';
+          return (
+            <div className="product-save-dialog-content">
+              <span className="product-save-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="m6 12.5 4 4 8-9" />
+                </svg>
+              </span>
+              <h2 id="product-save-title">
+                {isArabic
+                  ? (isCreated ? 'تمت إضافة المنتج' : 'تم حفظ التعديلات')
+                  : (isCreated ? 'Product added' : 'Changes saved')}
+              </h2>
+              <p id="product-save-message">
+                {isArabic
+                  ? (isCreated
+                    ? 'تمت إضافة المنتج إلى قائمة المنتجات بنجاح.'
+                    : 'تم حفظ التعديلات على المنتج بنجاح.')
+                  : (isCreated
+                    ? 'This product has been added to your catalogue.'
+                    : 'Your latest product changes have been saved.')}
+              </p>
+              <strong className="product-save-name">{productSaveResult.name}</strong>
+              <button
+                type="button"
+                className="product-save-done"
+                onClick={() => productSaveDialogRef.current?.close()}
+              >
+                {isArabic ? 'تم' : 'Done'}
+              </button>
+            </div>
+          );
+        })()}
+      </dialog>
       {pageTitles[tab] && <h1 className="admin-page-title">{pageTitles[tab]}</h1>}
       {isDirectorySection(tab) && <AdminDirectory key={tab} section={tab} apiFetch={apiFetch} />}
       {tab === 'departments' && <Departments apiFetch={apiFetch} />}
@@ -422,6 +491,7 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
             categories={categories}
             saving={savingProduct}
             error={productError}
+            apiFetch={apiFetch}
             onCancel={() => {
               setEditingProduct(null);
               setProductError('');
@@ -438,23 +508,7 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
             apiFetch={apiFetch}
             onNewProduct={() => {
               setProductError('');
-              setEditingProduct({
-                name: { en: '', ar: '' },
-                description: { en: '', ar: '' },
-                details: { en: '', ar: '' },
-                washingTips: { en: '', ar: '' },
-                categoryId: categories[0]?.id || '',
-                categoryIds: categories[0]?.id ? [categories[0].id] : [],
-                price: 1800,
-                discountPrice: null,
-                stock: 10,
-                status: 'ACTIVE',
-                isNewArrival: true,
-                defaultImage: '/uploads/products/product-1793920052682-c92stj8.webp',
-                hoverImage: '',
-                images: ['/uploads/products/product-1793920052682-c92stj8.webp'],
-                sizes: ['S/M', 'L/XL'],
-              });
+              setEditingProduct(emptyProductDraft());
               window.history.pushState(null, '', '/admin/products/new');
               window.scrollTo(0, 0);
             }}

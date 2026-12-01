@@ -152,7 +152,7 @@ export function createMemoryStore({ state = initState(), save = persist, adminUs
         slug_en: slugEn,
         slug_ar: b.slug?.ar || slugEn,
         name_en: b.name.en,
-        name_ar: b.name.ar || b.name.en,
+        name_ar: b.name.ar || '',
         description_en: b.description?.en || '',
         description_ar: b.description?.ar || '',
         details_en: b.details?.en || '',
