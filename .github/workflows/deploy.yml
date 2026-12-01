@@ -12,7 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
+    environment: DEPLOY_HOST
 
     steps:
       - name: Checkout repository
