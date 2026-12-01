@@ -107,6 +107,14 @@ jobs:
               APP_PORT=$(grep -E '^(NISA_API_PORT|PORT)=' .env 2>/dev/null | head -n 1 | cut -d= -f2 | tr -d '"' | tr -d "'" || true)
               APP_PORT="${APP_PORT:-8081}"
 
+              if command -v ufw >/dev/null 2>&1; then
+                if [ "$(id -u)" -eq 0 ]; then
+                  ufw allow "${APP_PORT}/tcp" >/dev/null 2>&1 || true
+                elif command -v sudo >/dev/null 2>&1; then
+                  sudo -n ufw allow "${APP_PORT}/tcp" >/dev/null 2>&1 || true
+                fi
+              fi
+
               nohup node --env-file-if-exists=.env server/index.mjs > /tmp/nisa-server.log 2>&1 < /dev/null &
               NEW_PID=$!
               echo "${NEW_PID}" > .nisa.pid
