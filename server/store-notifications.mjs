@@ -6,22 +6,24 @@ const validEmail = value => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s
 const recipients = (config, event) => config.email || (event === 'newOrders' ? config.legacyEmail : '') ||
   process.env.STORE_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL;
 
-async function email(to, subject, text) {
+export async function sendTransactionalEmail(to, subject, text, env = process.env) {
   if (!validEmail(to)) throw new Error('Enter a notification email address.');
-  const from = process.env.NOTIFICATION_FROM || process.env.SMTP_FROM || process.env.SMTP_USER;
-  if (process.env.SMTP_HOST && from) {
-    const port = Number(process.env.SMTP_PORT || 587);
-    const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465,
-      ...(process.env.SMTP_USER && { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }),
+  const from = env.NOTIFICATION_FROM || env.SMTP_FROM || env.SMTP_USER;
+  if (env.SMTP_HOST && from) {
+    const port = Number(env.SMTP_PORT || 587);
+    const transport = nodemailer.createTransport({ host: env.SMTP_HOST, port, secure: port === 465,
+      ...(env.SMTP_USER && { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } }),
       connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
     await transport.sendMail({ from, to, subject, text });
-  } else if (process.env.RESEND_API_KEY && (from || process.env.LOYALTY_FROM)) {
+  } else if (env.RESEND_API_KEY && (from || env.LOYALTY_FROM)) {
     const response = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(7000),
-      headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: from || process.env.LOYALTY_FROM, to: [to], subject, text }) });
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: from || env.LOYALTY_FROM, to: [to], subject, text }) });
     if (!response.ok) throw new Error('The email provider could not send the message.');
   } else throw new Error('Configure SMTP or Resend on the server to send email.');
 }
+
+const email = (to, subject, text) => sendTransactionalEmail(to, subject, text);
 
 async function whatsapp(config, text) {
   const phone = config.whatsappNumber || process.env.CALLMEBOT_PHONE;

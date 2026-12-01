@@ -293,7 +293,7 @@ export function StoresAdmin({ apiFetch }: Props) {
                       type="text"
                       required
                       maxLength={63}
-                      pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?"
+                      pattern="[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*"
                       value={editing.subdomain}
                       onChange={(e) =>
                         setEditing({ ...editing, subdomain: e.target.value.replace(/\s/g, '').toLowerCase() })
@@ -389,6 +389,7 @@ export function StoresAdmin({ apiFetch }: Props) {
                   className="admin-input"
                   type="date"
                   value={editing.start}
+                  max={editing.end || undefined}
                   onChange={(e) => setEditing({ ...editing, start: e.target.value })}
                 />
               </div>
@@ -402,6 +403,7 @@ export function StoresAdmin({ apiFetch }: Props) {
                   className="admin-input"
                   type="date"
                   value={editing.end}
+                  min={editing.start || undefined}
                   onChange={(e) => setEditing({ ...editing, end: e.target.value })}
                 />
                 <p className="settings-hint">{t.endHint}</p>

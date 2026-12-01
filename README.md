@@ -13,9 +13,11 @@ npm run dev
 
 * Storefront: `http://127.0.0.1:5173/en` (Arabic: `/ar`)
 * Admin Panel: `http://localhost:5173/admin` (default credentials: `admin@nisamodestwear.local` / `nisa-admin-2026`)
-* Express API: `http://localhost:8080/api/health`
+* Express API: `http://localhost:8081/api/health`
 
-Guest browsing, product variants, search/filtering, wishlist, shopping bag, newsletter subscriptions and cash-on-delivery orders use local data. Customer account authentication, verification/reset emails, Google sign-in and AI chat require their own service integration; the original site's customer database and private service credentials are not copied. Production Google Analytics/Meta tracking IDs are removed, and the original service worker is disabled to prevent it caching a different deployment.
+If needed, set `NISA_API_PORT` in `.env`; both the API server and Vite proxy use this port. The default is `8081`.
+
+Guest browsing, product variants, search/filtering, wishlist, shopping bag, newsletter subscriptions and cash-on-delivery orders use local data. Customer email/password accounts are stored locally with scrypt password hashes and require an email provider for verification and password reset. Google sign-in and AI chat also require their own service integration; the original site's customer database and private service credentials are not copied. Production Google Analytics/Meta tracking IDs are removed, and the original service worker is disabled to prevent it caching a different deployment.
 
 Validation:
 
@@ -38,6 +40,14 @@ The older collector is retained for the original React storefront data format:
 npm run collect
 ```
 
+## Customer email/password accounts
+
+Set `CUSTOMER_SESSION_SECRET` to a random secret of at least 32 characters and configure either SMTP or Resend for verification and password-reset emails. `npm run dev` defaults `STOREFRONT_URL` to `http://127.0.0.1:5173`; set it explicitly if using another local host or port. Production must set `STOREFRONT_URL` to its public storefront origin. Email signup, verification, sign-in, verification resend, and password reset use the storefront's existing account pages. Verification links expire after 24 hours; password reset links expire after one hour. Passwords must be at least 6 characters and are never stored in plaintext.
+
+For SMTP, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` (if required), `SMTP_PASS` (if required), and `SMTP_FROM`. `NOTIFICATION_FROM` may also be used as the sender. Alternatively, configure `RESEND_API_KEY` and `NEWSLETTER_FROM` (or `LOYALTY_FROM`) for Resend. Do not commit credentials or secrets.
+
+The local API returns `503` for signup/sign-in/reset when `CUSTOMER_SESSION_SECRET` is missing or too short. Signup also requires a working email provider; configure one before creating customer accounts.
+
 ## Google Sign-In for customers
 
 In Google Auth Platform, create a **Web application** OAuth client. Add the exact storefront origins under **Authorized JavaScript origins**. For a local server on port 5187, Google recommends adding both `http://localhost` and `http://localhost:5187`. Open the site at `http://localhost:5187` and add your HTTPS storefront domain separately for production. Use origins without page paths.
@@ -48,9 +58,9 @@ Set these variables in a local `.env` file or in the Vercel project's environmen
 | --- | --- |
 | `GOOGLE_CLIENT_ID` | The Web application client ID ending in `.apps.googleusercontent.com`. |
 | `GOOGLE_SIGN_IN_ORIGINS` | Comma-separated origins registered for this client, such as `http://localhost:5187`. |
-| `CUSTOMER_SESSION_SECRET` | A separate random secret of at least 32 characters. |
+| `CUSTOMER_SESSION_SECRET` | A random secret of at least 32 characters, also used to sign customer sessions. |
 
-Restart the local server or redeploy. The Google button is enabled on matching origins. The server verifies Google's ID token and issues a customer session cookie. Email/password accounts and account services such as saved addresses require separate integrations.
+Restart the local server or redeploy. The Google button is enabled on matching origins. The server verifies Google's ID token and issues the same secure customer session cookie used for email/password accounts. Account services such as saved addresses require separate integrations.
 
 ## Newsletter announcements
 
@@ -94,3 +104,10 @@ This project is pre-configured via `netlify.toml`, `public/_redirects`, and `net
 
 > **Note on Netlify serverless persistence:** Locally (`npm run dev` / `npm start`), data is stored persistently in SQLite (`server/data/nisa.db`). On Netlify Functions, the API uses `server/memory-store.mjs` seeded from `server/data/collected-snapshot.json` and writes mutations to `/tmp/nisa-netlify-store.json` (which persists across warm function invocations and resets on cold starts). For durable cloud database writes across cold starts, swap `createMemoryStore()` in `netlify/functions/api.mjs` for an external database such as Turso/LibSQL or Neon Postgres.
 "# TestApp" 
+"# fff" 
+"# fff" 
+"# asrah" 
+"# tetsjh" 
+"# tetsjh" 
+"# fff" 
+"# nisa-modest-wear" 

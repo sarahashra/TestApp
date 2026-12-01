@@ -241,7 +241,7 @@ export function OverviewDashboard({
     let active = true;
     Promise.allSettled([
       apiFetch('/api/admin/ai-chats'),
-      apiFetch('/api/admin/feedback'),
+      apiFetch('/api/admin/feedbacks'),
     ]).then(([aiRes, fbRes]) => {
       if (!active) return;
       const aiChats =

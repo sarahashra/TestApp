@@ -83,7 +83,7 @@ export function CostCalculator({ apiFetch }: { apiFetch: Fetch }) {
           onChange={event => updateLine(index, { name: event.target.value })} /></label>
         <label>Units<input className="admin-input" required type="number" min={1} max={100000} value={line.units}
           onChange={event => updateLine(index, { units: Number(event.target.value) })} /></label>
-        <label>Cost per unit (EGP)<input className="admin-input" required type="number" min={0} step="0.01" value={line.cost}
+        <label>Cost per unit (EGP)<input className="admin-input" required type="number" min={0} max={10000000} step="0.01" value={line.cost}
           onChange={event => updateLine(index, { cost: Number(event.target.value) })} /></label>
         <button className="admin-btn" type="button" disabled={draft.items.length === 1 || busy}
           onClick={() => setDraft({ ...draft, items: draft.items.filter((_, i) => i !== index) })}>Remove</button>
@@ -112,4 +112,3 @@ export function CostCalculator({ apiFetch }: { apiFetch: Fetch }) {
       </tbody></table></div>
   </>;
 }
-

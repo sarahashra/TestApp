@@ -42,7 +42,7 @@ export function registerAdminDirectory(app, store, requireAdmin) {
     return [
       ...[...admins, ...read(managedAdminsKey).map(({ id, name, email }) => ({ id, name, email, role: 'admin' }))]
         .map(admin => ({ ...admin, id: 'admin:' + admin.id, type: 'Admin' })),
-      ...read('customerDirectory').map(user => ({ ...user, type: 'Customer' })),
+      ...read('customerDirectory').map(({ salt, passwordHash, ...user }) => ({ ...user, type: 'Customer' })),
     ].map(user => ({
       ...user, departmentIds: assignments[user.id] ?? [],
       departments: departments.filter(row => assignments[user.id]?.includes(row.id)).map(row => row.name).join(', '),

@@ -30,6 +30,7 @@ const settings = new Map(Object.entries(data.settingsMap));
 const createdOrders = [];
 const emailBatches = [];
 const loyaltyEmails = [];
+const customerAuthEmails = [];
 const directoryOrders = [{ id:'directory-order', order_number:'NISA-DIR', customer_name:'Directory Test', customer_email:'directory@example.test',
   customer_phone:'01000000000', total:100, status:'delivered', created_at:'2026-11-20T12:00:00.000Z' }];
 const store = {
@@ -106,6 +107,10 @@ const getTestCustomer = registerCustomerAuth(app, {
     GOOGLE_CLIENT_ID: googleClientId,
     GOOGLE_SIGN_IN_ORIGINS: googleOrigin,
     CUSTOMER_SESSION_SECRET: 'local-test-only-secret-with-enough-characters',
+    STOREFRONT_URL: 'https://storefront.example.test',
+  },
+  async sendEmail(to, subject, text) {
+    customerAuthEmails.push({to, subject, text});
   },
   async verifyGoogle({idToken, audience}) {
     if (idToken !== 'valid-test-token' || audience !== googleClientId) throw new Error('Invalid test token');
@@ -646,6 +651,7 @@ test('Google sign-in checks the origin and establishes a customer-only session',
   const login = (origin, credential) => fetch(base + '/auth/google-sign-in', {
     method:'POST', headers:{Origin:origin, 'Content-Type':'application/json'}, body:JSON.stringify({credential}),
   });
+
   assert.equal((await login('https://other.example.test', 'valid-test-token')).status, 403);
   assert.equal((await login(googleOrigin, 'invalid')).status, 401);
   const response = await login(googleOrigin, 'valid-test-token');
@@ -669,6 +675,86 @@ test('Google sign-in checks the origin and establishes a customer-only session',
   assert.equal((await fetch(base + '/store/profile', {headers:{Cookie:cookie + 'x'}})).status, 401);
   const logout = await fetch(base + '/auth/sign-out', {method:'POST', headers:{Origin:googleOrigin, Cookie:cookie}});
   assert.match(logout.headers.get('set-cookie'), /^nisa_customer_session=;/);
+});
+
+test('customer email auth verifies accounts, signs in, and resets passwords safely', async t => {
+  const email = `email-auth-${Date.now()}@example.test`;
+  const oldCustomers = settings.get('customerDirectory');
+  const oldChallenges = settings.get('customerAuthChallenges');
+  t.after(() => {
+    if (oldCustomers === undefined) settings.delete('customerDirectory');
+    else settings.set('customerDirectory', oldCustomers);
+    if (oldChallenges === undefined) settings.delete('customerAuthChallenges');
+    else settings.set('customerAuthChallenges', oldChallenges);
+    customerAuthEmails.length = 0;
+  });
+
+  const origin = new URL(base).origin;
+  const auth = (path, body, requestOrigin = origin) => fetch(base + path, {
+    method: 'POST',
+    headers: { Origin: requestOrigin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const preflight = await fetch(base + '/auth/sign-in', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://storefront.example.test',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://storefront.example.test');
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+  const blockedPreflight = await fetch(base + '/auth/sign-in', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://attacker.example.test',
+      'Access-Control-Request-Method': 'POST',
+    },
+  });
+  assert.equal(blockedPreflight.status, 403);
+
+  const availability = await auth('/auth/check-email', { email }, 'https://storefront.example.test');
+  assert.equal(availability.status, 200);
+  assert.equal((await availability.json()).data.available, true);
+  assert.equal((await auth('/auth/check-email', { email }, 'https://attacker.example.test')).status, 403);
+
+  const signup = await auth('/auth/sign-up', { name: 'Email Test', email, password: 'first-pass-123' });
+  assert.equal(signup.status, 201);
+  assert.deepEqual((await signup.json()).data, { verificationRequired: true, email });
+  assert.equal(customerAuthEmails.length, 1);
+  const verificationUrl = customerAuthEmails[0].text.match(/https:\/\/storefront\.example\.test\/en\/account\/verify-email\?token=[^\s]+/)[0];
+  const verificationToken = new URL(verificationUrl).searchParams.get('token');
+
+  const unverified = await auth('/auth/sign-in', { email, password: 'first-pass-123' });
+  assert.equal(unverified.status, 403);
+  assert.equal((await unverified.json()).code, 'errors.auth.email_not_verified');
+  const verified = await auth('/auth/verify-email', { token: verificationToken });
+  assert.equal(verified.status, 200);
+  assert.equal((await auth('/auth/verify-email', { token: verificationToken })).status, 400);
+
+  const login = await auth('/auth/sign-in', { email, password: 'first-pass-123' });
+  assert.equal(login.status, 200);
+  const loginBody = await login.json();
+  assert.ok(loginBody.data.token);
+  assert.equal(loginBody.data.user.email, email);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  assert.match(login.headers.get('set-cookie'), /HttpOnly/);
+  const profile = await fetch(base + '/store/profile', { headers: { Cookie: cookie } });
+  assert.equal((await profile.json()).data.user.email, email);
+
+  const forgot = await auth('/auth/forgot-password', { email });
+  assert.equal(forgot.status, 200);
+  const resetUrl = customerAuthEmails.at(-1).text.match(/https:\/\/storefront\.example\.test\/en\/account\/reset-password\?token=[^\s]+/)[0];
+  const resetToken = new URL(resetUrl).searchParams.get('token');
+  const reset = await auth('/auth/reset-password', {
+    token: resetToken, password: 'second-pass-456', confirmPassword: 'second-pass-456',
+  });
+  assert.equal(reset.status, 200);
+  assert.equal((await auth('/auth/sign-in', { email, password: 'first-pass-123' })).status, 401);
+  assert.equal((await auth('/auth/sign-in', { email, password: 'second-pass-456' })).status, 200);
+  assert.equal((await auth('/auth/sign-in', { email, password: 'second-pass-456' }, 'https://attacker.example.test')).status, 403);
 });
 
 test('home preserves original hero, section configuration, product color strings and local links',async () => {

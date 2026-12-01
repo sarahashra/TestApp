@@ -34,6 +34,7 @@ const COPY = {
     uniqueSessions: 'Unique sessions',
     topPage: 'Most visited page',
     rangeLabel: 'Range',
+    day: 'day',
     days: 'days',
     promptTitle: 'App update prompt (refresh)',
     promptSubtitle: 'How often customers saw the storefront modal asking them to refresh for a new version. Counts use the same browser session as live traffic.',
@@ -60,6 +61,7 @@ const COPY = {
     uniqueSessions: 'الجلسات الفريدة',
     topPage: 'أكثر صفحة زيارة',
     rangeLabel: 'النطاق',
+    day: 'يوم',
     days: 'أيام',
     promptTitle: 'تنبيه تحديث التطبيق (إعادة التحميل)',
     promptSubtitle: 'عدد مرات ظهور نافذة التحديث للعملاء في المتجر باستخدام نفس جلسة التتبع المباشر.',
@@ -272,7 +274,7 @@ export function TrafficAnalytics({ apiFetch }: Props) {
         <div className="card stat-card stat-card--amber" style={{ padding: 16 }}>
           <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.rangeLabel}</h3>
           <p className="card-value" style={{ margin: '6px 0 0', fontSize: 18 }}>
-            {days} {t.days}
+            {days} {days === 1 ? t.day : t.days}
           </p>
         </div>
       </div>
