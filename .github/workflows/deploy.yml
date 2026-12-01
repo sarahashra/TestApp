@@ -12,6 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Checkout repository
@@ -34,6 +35,22 @@ jobs:
           mkdir -p .deploy
           cp -r dist server package.json package-lock.json node_modules .deploy/
           rm -f .deploy/server/data/*.db*
+
+      - name: Verify deployment secrets
+        env:
+          HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+          HAS_HOST: ${{ secrets.DEPLOY_HOST != '' }}
+          HAS_USER: ${{ secrets.DEPLOY_USER != '' }}
+          HAS_PATH: ${{ secrets.DEPLOY_PATH != '' }}
+        run: |
+          echo "DEPLOY_SSH_KEY: $([ "$HAS_KEY" = "true" ] && echo set || echo MISSING)"
+          echo "DEPLOY_HOST: $([ "$HAS_HOST" = "true" ] && echo set || echo MISSING)"
+          echo "DEPLOY_USER: $([ "$HAS_USER" = "true" ] && echo set || echo MISSING)"
+          echo "DEPLOY_PATH: $([ "$HAS_PATH" = "true" ] && echo set || echo MISSING)"
+          if [ "$HAS_KEY" != "true" ] || [ "$HAS_HOST" != "true" ] || [ "$HAS_USER" != "true" ] || [ "$HAS_PATH" != "true" ]; then
+            echo "::error::One or more required Actions secrets (DEPLOY_SSH_KEY, DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH) are missing from repository or 'production' environment secrets."
+            exit 1
+          fi
 
       - name: Setup SSH deployment key
         uses: webfactory/ssh-agent@v0.10.0
