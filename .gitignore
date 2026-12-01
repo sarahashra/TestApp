@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.netlify/
+.vercel/
+.env*
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+tsconfig.tsbuildinfo
+.DS_Store

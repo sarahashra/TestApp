@@ -1,0 +1,9 @@
+.color-chip::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: 0 0 0.8rem;
+  border: 1px solid rgb(0 0 0 / 20%);
+  border-radius: 50%;
+  background: var(--catalog-swatch);
+}

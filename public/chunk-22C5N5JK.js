@@ -1,0 +1,1 @@
+function n(e,r){if(!e||typeof e!="object")return"";let t=e[r]??e.en??e.ar;return typeof t=="string"?t:""}function i(e,r){if(!e)return"";if(typeof e=="string")return e;let t=e[r]??e.en??e.ar;return typeof t=="string"?t:""}export{n as a,i as b};
