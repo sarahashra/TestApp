@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أرشيف واجهات نيسا</title>
+<style>
+  :root {color-scheme: light; --ink:#172335; --muted:#516478; --line:#dbe4ee; --paper:#fff; --ground:#f3f6fa; --blue:#2255b8}
+  *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--ink);background:var(--ground);line-height:1.65} a{color:var(--blue)}
+  header{background:#121c2d;color:#fff;padding:40px max(24px,calc((100% - 1180px)/2));border-bottom:5px solid #4b76f1} header p{color:#ccd7e9;max-width:76ch;margin:8px 0} h1,h2,h3{line-height:1.35;margin:0} h1{font-size:clamp(2rem,4vw,3rem)}
+  main{max-width:1240px;padding:24px;margin:auto} .jump{display:flex;gap:14px;align-items:center;flex-wrap:wrap} .jump a{background:#e0ebff;border:1px solid #c7d9ff;border-radius:8px;padding:7px 12px;text-decoration:none;color:#133f91;font-weight:bold}
+  .guide-search{display:block;margin:20px 0 0;max-width:500px} input{display:block;width:100%;margin-top:5px;background:#fff;border:1px solid #9cacc0;border-radius:8px;padding:9px 12px;font:inherit} .section{margin-top:32px;scroll-margin-top:20px} .section>p{color:var(--muted);margin:6px 0 16px} .sidebar-pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px;align-items:start} .sidebar-pics img{width:100%;border-radius:10px;display:block} .section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start} .group{grid-column:1/-1;color:var(--muted);font-size:1rem;padding-top:9px}
+  details{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0} summary{cursor:pointer;padding:12px 16px;overflow-wrap:anywhere} summary strong{font-size:1.05rem} .source{display:inline-block;font-size:.73rem;margin-inline-start:8px;border-radius:20px;padding:1px 8px;color:#324866;background:#eef2f7} .captured{background:#dcf4e9;color:#14523c} .card{padding:0 16px 16px} code{display:block;direction:ltr;text-align:left;color:#33465f;background:#f7f9fc;padding:6px 8px;border-radius:5px;overflow-wrap:anywhere;margin:4px 0 12px;font-size:.78rem} .shot{display:block;margin:12px 0} .shot img{width:100%;max-height:560px;object-fit:contain;object-position:right top;display:block;border:1px solid var(--line);border-radius:8px} dl{margin:0} .action{padding:8px 0;border-bottom:1px solid #edf1f6} dt{font-weight:bold} dd{margin:0;color:var(--muted)} .captured-list{margin-top:13px;background:#f7f9fc} .captured-list summary{font-size:.9rem} .captured-list ul{margin:0 0 14px;padding-inline-start:30px;padding-inline-end:12px;overflow-wrap:anywhere} .captured-list h4{margin:0 16px 5px;color:#344963} .note{font-size:.88rem;margin-top:10px;color:var(--muted)} footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--muted)} [hidden]{display:none!important}
+  @media(max-width:760px){main{padding:16px}.section-grid{grid-template-columns:1fr}.sidebar-pics{grid-template-columns:repeat(2,minmax(0,1fr))}} @media print{header{background:#fff;color:#000;padding:0} header p{color:#000} input,.jump{display:none} main{padding:0}.section-grid{display:block} details{break-inside:avoid;margin-bottom:6px}}
+</style>
+<script defer src="captured-data.js"></script>
+</head>
+<body>
+<header>
+  <h1>أرشيف واجهات نيسا</h1>
+  <p>مرجع محلي للأدمن والمتجر. افتحي أي صفحة من الدليل لمشاهدة اللقطة المتاحة، ومسار الصفحة، ووظيفة الأزرار والاختيارات.</p>
+  <p>الصور والدليل يشتغلوا من المجلد بعد فك الضغط، حتى لو المواقع الأصلية قفلت. الأزرار هنا بتفتح تفاصيل التوثيق فقط.</p>
+</header>
+<main>
+  <nav class="jump" aria-label="أقسام الدليل"><a href="#admin">لوحة الأدمن</a><a href="#store">المتجر</a><a href="#sources">مصادر التوثيق</a></nav>
+  <label class="guide-search" for="search">ابحثي باسم الصفحة أو الزرار<input id="search" type="search" placeholder="Orders، Settings، جوجل، كود الخصم"></label>
+  <p id="no-results" hidden role="status">مفيش صفحات مطابقة للبحث.</p>
+  <section class="section" id="admin">
+    <h2>لوحة الأدمن</h2>
+    <p>القائمة الأصلية بتبدأ من Overview، وفيها مجموعات Store وPeople وContent. الأربع صور بتبيّن القائمة أثناء التمرير؛ اضغطي على أي صورة لفتحها كاملة.</p>
+    <div class="sidebar-pics" id="sidebar-pics"></div>
+    <div class="section-grid" id="admin-pages"></div>
+  </section>
+  <section class="section" id="store">
+    <h2>المتجر</h2>
+    <p>لقطات من متجر نيسا الأصلي لرحلة الزائر من الرئيسية لحد الدفع، مع نسختي الرئيسية بالعربي والإنجليزي، وعرض الموبايل.</p>
+    <div class="section-grid" id="store-pages"></div>
+  </section>
+  <footer id="sources">
+    <h2>مصادر التوثيق</h2>
+    <p><strong>لقطة من الأصل</strong> تعني إن الصور اتاخدت من الواجهة الأصلية أو من الصور اللي قدمتيها. <strong>عناصر من الأصل</strong> تعني إن أسماء العناصر اتسجلت من الصفحة الأصلية. <strong>وصف مرجعي</strong> مبني على مراجعات سابقة وعلى وظائف النسخة المحلية. بعض الشاشات رجّعت رسالة صلاحيات أثناء الحفظ، وده ظاهر في مصدر كل صفحة.</p>
+    <p>قوائم الحقول واسماء الأعمدة محفوظة كملفات <a href="admin-controls.json">عناصر الأدمن</a> و<a href="storefront-controls.json">عناصر المتجر</a>. الأرشيف فيه مرجع للتصميم ومسارات الاستخدام. إعادة تشغيل البيع أو الإدارة تحتاج كود التطبيق وقاعدة البيانات وإعدادات الربط.</p>
+  </footer>
+</main>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const adminOrigin = 'https://admin.nisamodestwear.com';
+    const orders = [
+      ['All orders','','يعرض قائمة كل الطلبات.'], ['Pending','/pending','يعرض الطلبات المنتظرة.'],
+      ['Confirmed','/confirmed','يعرض الطلبات المؤكدة.'], ['Shipped','/shipped','يعرض الطلبات المشحونة.'],
+      ['Delivered','/delivered','يعرض الطلبات اللي اتسلّمت.'], ['Cancelled','/cancelled','يعرض الطلبات الملغية.'],
+      ['Refunded','/refunded','يعرض الطلبات المستردة.']
+    ];
+    const orderActions = [
+      ['Search / Filters','تصفية القائمة حسب الحالة أو التاريخ أو البحث عن الطلب.'],
+      ['Order details','يفتح تفاصيل المنتجات والتوصيل والدفع، مع الإجراءات المتاحة حسب حالة الطلب.'],
+      ['Select rows / Bulk actions','يحدد مجموعة طلبات لتنفيذ إجراء جماعي متاح.'],
+      ['Export','يحفظ القائمة لفتحها في Excel.']
+    ];
+    const sidebar = [
+      ['sidebar-original-overview.png','رأس القائمة وOverview وStores وبداية Store'],
+      ['sidebar-original-orders.png','المخزون والطلبات وحالات الطلب وRefunds'],
+      ['sidebar-original-people.png','People والعملاء والمستخدمون والأدوار والمشتركون'],
+      ['sidebar-original-content.png','Content والتقييمات والشحن والخصومات والإعدادات']
+    ];
+    const groups = [
+      ['Overview',[
+        ['Overview','/admin',[
+          ['Live activity / KPIs','يعرض الزوار الحاليين والطلبات والإيرادات والمدفوعات والمنتجات منخفضة المخزون.'],
+          ['Load GA data','يحمّل بيانات Analytics باستخدام GA4 Property ID.'],
+          ['All statuses / Search / Export','تصفية جدول الطلبات الأخيرة والبحث فيه وتصديره.'],
+          ['Add hidden quantity','يزوّد الكمية المخفية للصنف اللي محتاج متابعة.']]],
+        ['Reports','/admin/reports',[
+          ['Start date / End date','يحدد الفترة المعروضة.'], ['Sales','تقرير المبيعات والإيراد.'], ['Orders','تقرير الطلبات وحالاتها.'], ['Products','تقرير أداء المنتجات.'], ['Customers','تقرير العملاء.'], ['Cost Tracking','تتبّع التكاليف.']]],
+        ['Traffic analytics','/admin/analytics',[
+          ['Last 24h / Last 7 days / Last 30 days / Last 90 days','يغيّر الفترة الزمنية.'], ['Search / Export','البحث في السجلات وتصديرها.'], ['…','قائمة الإجراءات الإضافية.']]],
+        ['User issues','/admin/monitoring/user-issues',[
+          ['Endpoint contains / User ID / HTTP status','تصفية المشاكل حسب المسار والمستخدم وكود الاستجابة.'], ['From / To / Source','تحديد الفترة ومصدر الطلب Storefront أو Admin.'], ['Apply / Prev / Next','تطبيق الفلاتر والتنقل.']]],
+        ['Admin activities','/admin/monitoring/admin-activities',[
+          ['Actor user id / Path / Method / Action','البحث عن أنشطة المستخدم والإجراء ومسار الطلب.'], ['From / To / Apply filters','تحديد الفترة وتطبيق البحث.'], ['Select all visible rows / Prev / Next','تحديد الصفوف الظاهرة والتنقل.']]],
+        ['Cost Calculator','/admin/cost-calculator',[
+          ['New','يفتح حاسبة تكلفة جديدة.'], ['Search','يبحث عن حساب تكلفة محفوظ.'], ['Export CSV / Export JSON','ينزّل الحسابات بصيغة CSV أو JSON.'], ['Import','يستورد الحسابات من ملف.']]]
+      ]],
+      ['Stores',[
+        ['Stores','/admin/tenants',[
+          ['Search / All statuses','تصفية المتاجر بالبحث أو Active أو Suspended أو Trial.'], ['Export / Import','تصدير واستيراد بيانات المتاجر.'], ['إجراءات الصف','تفتح خيارات المتجر المختار.']]]
+      ]],
+      ['Store',[
+        ['Products','/admin/products',[
+          ['Search / Filters / Sort','بحث وفلاتر الحالة والفئة والمخزون والمورّد والسعر والتخفيض، وترتيب المنتجات.'], ['Download template / Upload Excel / Export','تنزيل قالب المنتجات، رفع Excel، وتصدير نتائج الفلاتر.'], ['Add product / Product actions','إنشاء منتج أو إدارة منتج موجود وبياناته ومتغيراته.']]],
+        ['Categories','/admin/categories',[
+          ['Add category','يفتح نموذج إضافة فئة.'], ['Search / Select all visible rows','يبحث في الفئات ويحدد المعروض.'], ['Import / Export','يستورد ويصدّر قائمة الفئات في Excel.']]],
+        ['Inventory ▾','/admin/inventory',[
+          ['All inventory','يفتح كل المخزون.'], ['Low stock','يفتح الأصناف منخفضة المخزون.','/admin/inventory/low-stock'], ['Out of stock','يفتح الأصناف النافدة.','/admin/inventory/out-of-stock'], ['Search / Export','بحث وتصدير المخزون المعروض.']], '/admin/inventory'],
+        ['Low stock','/admin/inventory/low-stock',[
+          ['Search / Export','البحث عن صنف أو تصدير نتائج المخزون المنخفض.'], ['Quantity','عرض وتعديل كمية متغير المنتج حسب الصلاحية.']]],
+        ['Out of stock','/admin/inventory/out-of-stock',[
+          ['Search / Export','البحث عن صنف أو تصدير نتائج المنتجات النافدة.'], ['Quantity','إعادة إتاحة الكمية على مستوى اللون والمقاس عند توريدها.']]],
+        ['Restock requests','/admin/restock-subscriptions',[
+          ['Search / Filters','البحث والتصفية حسب المنتج ومتغيره وحالة الإشعار.'], ['Notify / Row actions','متابعة طلبات التنبيه عند عودة المنتج للمخزون وإجراءات الطلب الفردي.']]],
+        ['Orders ▾',null,orders.map(([name,path,description]) => [name,description,'/admin/orders'+path])],
+        ...orders.map(([name,path,description]) => [name,'/admin/orders'+path,[['حالة الطلبات',description],...orderActions]]),
+        ['Refunds','/admin/refunds',[
+          ['Search / Status','تصفية طلبات الاسترداد.'], ['Refund details / Actions','يعرض الطلب والمبلغ والسبب، ويتيح متابعة حالة الاسترداد حسب الصلاحية.']]]
+      ]],
+      ['People',[
+        ['Customers','/admin/customers',[
+          ['Search / Filters','البحث في العملاء وتصفية القائمة.'], ['Customer details','يفتح بيانات العميل وطلباته وإجراءات المتابعة.']]],
+        ['Users','/admin/users',[
+          ['Add user / Invite','يفتح نموذج إضافة مستخدم مع بيانات الحساب والدور والقسم.'], ['Search / Row actions','البحث وتعديل حساب المستخدم أو صلاحياته حسب الوصول.']]],
+        ['Departments','/admin/departments',[
+          ['Add department / Edit','إضافة قسم وتهيئة اسمه وأدواره وتعديله.'], ['Search / Import / Export','البحث وإدارة استيراد وتصدير الأقسام.'], ['Delete','إزالة القسم بعد التأكيد حسب الصلاحية.']]],
+        ['Roles & permissions','/admin/roles',[
+          ['Add role / Edit','يفتح محرر الدور مع مجموعات الأذونات لكل قسم.'], ['Permission checkboxes','يمنح أو يزيل الإذن المحدد للدور.'], ['Save / Delete','يحفظ تغييرات الدور أو يزيله بعد التأكيد حسب الصلاحية.']]],
+        ['Subscribers','/admin/subscribers',[
+          ['Search / Export','بحث المشتركين وتصدير القائمة.'], ['Newsletter actions','متابعة الاشتراكات وإدارة رسائل الإعلان حسب الصلاحية.']]]
+      ]],
+      ['Content',[
+        ['Contact','/admin/contact',[
+          ['Inbox / Status','عرض رسائل التواصل وفرز المقروء وغير المقروء.'], ['Open message / Row actions','يفتح محتوى الرسالة لإدارتها.']]],
+        ['Loyalty','/admin/loyalty',[
+          ['Submissions','فلترة المشاركات بالحالة والتحقق والتقييم. Approve وReject للمراجعة، Save notes لحفظ الملاحظات، وCopy code لنسخ كود المكافأة.'], ['Invitations','اختيار العملاء أو تحديد الجميع، Generate links لإنشاء الدعوات، وCopy link لنسخ رابط الدعوة.'], ['Customers / Adjust points','مراجعة رصيد العميل وزيادته أو خصمه.'], ['Transactions','عرض حركة النقاط.'], ['Reward settings / Save settings','مكافآت التقييم والطلبات المكتملة والشراء المتكرر والإحالات.'], ['Referrals','عرض الإحالات والمكافآت المرتبطة بيها.']]],
+        ['Feedback','/admin/feedback',[
+          ['Search / Filters','البحث والتصفية بالحالة والمنتج والتقييم.'], ['Add feedback / Edit','فتح تفاصيل المنتج والتقييم والمحتوى والصورة.'], ['Approve / Hide / Delete','مراجعة ظهور التقييم في المتجر أو إزالته.'], ['Import / Export','إدارة التقييمات من خلال ملف.']]],
+        ['AI Chats','/admin/ai-chats',[
+          ['Search / Prev / Next','البحث في الجلسات والتنقل بين الصفحات.'], ['Customer question & word insights','يعرض الأسئلة والكلمات الأكثر تكرارًا.'], ['View conversation','يفتح سجل المحادثة وتفاصيلها.'], ['Attach image / Send reply','إرفاق صورة وإرسال رد أثناء الاتصال.'], ['End chat / Delete session','إنهاء المحادثة أو حذف الجلسة بعد التأكيد.']]],
+        ['Cities','/admin/cities',[
+          ['Add city / Edit','إدارة الاسم والمنطقة ورسوم التوصيل للمدينة.'], ['Search / Row actions','البحث وإدارة المدن المتاحة في الدفع.']]],
+        ['Shipping methods','/admin/shipping-methods',[
+          ['Add shipping method / Edit','إدارة اسم طريقة الشحن والتكلفة والتفعيل.'], ['Row actions','تعديل أو تعطيل أو حذف الطريقة حسب الوصول.']]],
+        ['Discount codes','/admin/discount-codes',[
+          ['Add discount code / Edit','يفتح محرر Code وType. الخيارات Percent (%) أو Fixed (EGP)، والقيمة والحد الأدنى للطلب وبداية ونهاية الصلاحية وعدد الاستخدامات.'], ['Enabled / Create / Update / Cancel','تفعيل الكود أو حفظ التعديلات أو الرجوع.'], ['Search / Filters','البحث بالأكواد وتصفية حالتها.'], ['Export / Import','إدارة الأكواد بالملفات.'], ['Enable / Disable / Delete selected / Clear selection','تفعيل أو تعطيل أو حذف الأكواد المحددة، أو إلغاء التحديد.']]],
+        ['Promo modal','/admin/promotions',[
+          ['Add promotion / Edit','فتح نموذج العنوان والرسالة والزر بالعربي والإنجليزي، ورابط الزر.'], ['Upload image / Remove image / Optional colors','رفع الصورة أو إزالتها، وتحديد ألوان الخلفية والنص واللون المميز.'], ['Starts at / Ends at / Delay before open / Priority','توقيت الحملة والتأخير قبل ظهورها والأولوية.'], ['Show again','مرة للزائر أو يوميًا أو مرة في جلسة المتصفح أو في كل زيارة.'], ['Active on storefront / Create / Update / Cancel','تغيير التفعيل وحفظ النموذج أو الرجوع.'], ['Import / Enable / Disable / Delete selected / Clear selection','إدارة العروض وتحديدها وتفعيلها أو تعطيلها أو حذفها.']]],
+        ['Settings','/admin/settings',[
+          ['General','هوية المتجر، العملة، اللوجو، الأيقونة، الدفع، أكواد الخصم وعرض الترحيب.'], ['Search appearance','عناوين نتائج البحث، أوصاف الصفحات، صورة المشاركة، ومعاينة الرابط.'], ['Inventory & alerts / Notifications','حدود المخزون، إشعارات البريد والواتساب وتذكير الطلبات المنتظرة.'], ['Coming soon / Under construction','يغيّر حالة واجهة المتجر ورسالتها.'], ['Analytics & tracking','إعدادات GA4.'], ['Home page','يفتح إعدادات الرئيسية.','/admin/settings/home'], ['Content pages','يفتح محرر صفحات المحتوى.','/admin/settings/content-pages'], ['AI Assistant','يفتح إعدادات المساعد.','/admin/settings/ai'], ['JSON backup / Restore / Save','نسخة إعدادات لكل تبويب، واستيرادها وحفظ التغييرات.'], ['Meta Pixel / Meta Catalog','في النسخة المحلية تحت الإعدادات. Pixel ID وتتبع الأحداث، ورابط ملف المنتجات للكاتلوج.']]],
+        ['Settings · Home page','/admin/settings/home',[
+          ['Announcement bar / Seasonal floating icons','عرض شريط الإعلان وأيقونات الموسم.'], ['Hero blocks / Add / Remove / Reorder','تحكم في ترتيب السلايدز، الصور والفيديو وصور الموبايل والأزرار.'], ['Promotional banner / Products below banner','تغيير البانر واختيار المنتجات تحته وترتيبها.'], ['Best Sellers / Customer feedback','تشغيل الأقسام وتحديد عدد العناصر.'], ['Our collection','إدارة كروت المجموعات والروابط والوسائط وعرضها أثناء مرور المؤشر.']]],
+        ['Settings · Content pages','/admin/settings/content-pages',[
+          ['Page tabs','اختيار صفحة تحرير المحتوى.'], ['English / Arabic','تبديل لغة الحقول.'], ['Page title / Content / Save','تعديل العناوين والنصوص بالعربي والإنجليزي وحفظها.']]],
+        ['Settings · AI Assistant','/admin/settings/ai',[
+          ['Enable / Rewrite questions','تشغيل المساعد وإعداد معالجة سؤال العميل قبل البحث.'], ['Primary / Fallback providers','اختيار مزودي الذكاء الاصطناعي وإعداد الموديل والـBase URL.'], ['API keys / Auto-close','حقول اتصال المزود ومدة إغلاق المحادثات الخاملة.'], ['Assistant name / Team agent / Greeting','ضبط الأسماء ورسالة الترحيب.'], ['Custom instructions / Suggested questions','تحرير تعليمات المساعد وإجابات المقاسات والفحص والأسئلة المقترحة.']]]
+      ]],
+      ['عناصر عامة',[
+        ['قائمة الأدمن والإشعارات',null,[['Open navigation menu','يفتح القائمة الجانبية.'], ['Open notifications','يفتح الإشعارات.'], ['Pending orders','اختصار للطلبات المنتظرة.','/admin/orders/pending'],['Low stock','اختصار للمخزون المنخفض.','/admin/inventory/low-stock'],['Out of stock','اختصار للمنتجات النافدة.','/admin/inventory/out-of-stock'],['Restock requests','اختصار لطلبات التنبيه.','/admin/restock-subscriptions'],['Active products','اختصار للمنتجات النشطة.','/admin/products'],['English / العربية','يبدّل لغة الأدمن.'], ['Log out','ينهي جلسة الأدمن.']]]
+      ]]
+    ];
+    const storeActions = [
+      [['القائمة / البحث','فتح أقسام المتجر أو البحث عن المنتجات.'],['الحساب / المفضلة / السلة','تسجيل الدخول أو فتح المنتجات المحفوظة أو السلة.'],['Previous slide / Next slide / Slide 1–3','تغيير صورة العرض الرئيسية.'],['تسوّقي المجموعة','يفتح الكتالوج.']],
+      [['الفلاتر','يفتح البحث والفئة والألوان والمقاس وباقي معايير التصفية.'],['الترتيب','الأكثر مبيعًا أو الأحدث أو حسب السعر أو الاسم.'],['مسح الكل','يزيل الفلاتر المطبقة.'],['قلب المنتج / أضف إلى السلة','يحفظ المنتج في المفضلة أو يختار متغيره لإضافته للسلة.']],
+      [['Previous / Next / الصور المصغرة','يقلب صور المنتج أو يختار صورة بعينها.'],['المقاس / الألوان','يختار المتغير ويعرض صوره وتوفره.'],['+ / − / أضف إلى السلة','يحدد الكمية ويضيف الاختيار للسلة.'],['أضف إلى المفضلة','يحفظ المنتج.'],['اكتب تقييمك / النجوم','يفتح نموذج التقييم أو يفلتر التقييمات بدرجة النجوم.']],
+      [['Increase / Decrease / Remove item','يغيّر الكمية أو يحذف المنتج.'],['تعليمات خاصة للطلب','يضيف ملاحظة للطلب.'],['إتمام الطلب','يفتح صفحة الدفع.']],
+      [['التواصل / التوصيل','حقول البريد والاسم والعنوان والهاتف والمدينة مع اختيار الموقع الحالي والخريطة.'],['طريقة الشحن / الدفع / عنوان الفواتير','يحدد خيارات الشحن المتاحة ووسيلة الدفع وعنوان الفوترة.'],['كود الخصم / تطبيق','يحاول تطبيق الكود على السلة.'],['إتمام الطلب','يرسل الطلب بعد إدخال البيانات المطلوبة.'],['الدردشة','تفتح المساعد من المتجر.']],
+      [['Continue with Google','يفتح تسجيل الدخول بحساب جوجل.'],['Email / Password / Log in','يدخل بالحساب عن طريق البريد وكلمة السر.'],['Forgot password?','يفتح استعادة كلمة المرور.']],
+      [['Language / العربية','يبدّل لغة المتجر.'],['Menu / Search / Account / Wishlist / Cart','يتنقل بين القائمة، البحث، الحساب، المفضلة والسلة.'],['Shop full collection','يفتح الكتالوج.']],
+      [['القائمة / البحث / تسجيل الدخول / المفضلة / السلة','اختصارات الهيدر للموبايل.'],['الصور والسلايدز','عرض بانر المتجر بالتمرير على شاشة صغيرة.']],
+      [['المجموعات','يفتح فئات المتجر.'],['البحث / الحساب','يفتح البحث أو الحساب.'],['السياسات','يفتح روابط الشحن والاستبدال والاسترجاع.'],['English','يبدّل إلى الإنجليزية.']]
+    ];
+    const {admin,store} = window.nisaCaptured;
+    const adminByRoute = new Map(admin.map(item => [item.href,item]));
+    const routeCards = new Map();
+    const cards = [];
+    const make = (tag,value,classes) => {
+      const node = document.createElement(tag);
+      if (value) node.textContent = value;
+      if (classes) node.className = classes;
+      return node;
+    };
+    function imageLink(path,label) {
+      const link = make('a');
+      link.href = path;
+      const picture = make('img');
+      picture.src = path;
+      picture.alt = label;
+      picture.loading = 'lazy';
+      link.append(picture);
+      return link;
+    }
+    for (const [file,label] of sidebar) document.getElementById('sidebar-pics').append(imageLink(file,label));
+    function list(parent,title,items) {
+      if (!items.length) return;
+      parent.append(make('h4',title));
+      const ul = make('ul');
+      for (const item of [...new Set(items)]) ul.append(make('li',item));
+      parent.append(ul);
+    }
+    function addCard(parent,{title,route,lookup,image,actions,capture,group,style}) {
+      const entry = make('details');
+      entry.id = 'page-'+(cards.length+1);
+      if (lookup) routeCards.set(lookup,entry);
+      const header = make('summary');
+      const hasDetails = Boolean(capture?.controls?.length || capture?.headings?.length);
+      const source = image ? 'لقطة من الأصل' : hasDetails ? 'عناصر من الأصل' : style || 'وصف مرجعي';
+      header.append(make('strong',title),make('span',source,'source'+(image || hasDetails ? ' captured' : '')));
+      const content = make('div',null,'card');
+      if (route) content.append(make('code',route));
+      if (image) {
+        const shot = imageLink(image,'لقطة من الواجهة الأصلية — '+title);
+        shot.className = 'shot';
+        content.append(shot);
+      }
+      const dl = make('dl');
+      for (const [label,explanation,target] of actions) {
+        const row = make('div',null,'action');
+        const name = make('dt');
+        if (target) {
+          const link = make('a',label);
+          link.href = '#admin';
+          link.addEventListener('click',(event) => {
+            const next = routeCards.get(target);
+            if (!next) return;
+            event.preventDefault();
+            if (next.hidden) {
+              const search = document.getElementById('search');
+              search.value = '';
+              search.dispatchEvent(new Event('input'));
+            }
+            next.open = true;
+            next.scrollIntoView({block:'start'});
+            history.replaceState(null,'','#'+next.id);
+          });
+          name.append(link);
+        } else name.textContent = label;
+        row.append(name,make('dd',explanation));
+        dl.append(row);
+      }
+      content.append(dl);
+      if (hasDetails) {
+        const original = make('details',null,'captured-list');
+        original.append(make('summary','العناصر اللي اتسجلت من الأصل'));
+        list(original,'عناوين الصفحة',capture.headings || []);
+        list(original,'الأزرار والحقول', (capture.controls || []).map(item => item.options?.length ? `${item.label} — ${item.options.join(' / ')}` : item.label));
+        list(original,'أعمدة الجداول',(capture.columns || []).map(columns => columns.join(' / ')));
+        if (capture.headingStyle) {
+          const s = capture.headingStyle;
+          list(original,'تنسيق العنوان',[[s.font,s.size,s.color].filter(Boolean).join(' · ')]);
+        }
+        content.append(original);
+      } else if (!image && route) {
+        content.append(make('p','الصورة الكاملة للصفحة غير متاحة في الحفظ الحالي.','note'));
+      }
+      entry.append(header,content);
+      parent.append(entry);
+      cards.push({entry,group});
+    }
+    const adminContainer = document.getElementById('admin-pages');
+    for (const [name,entries] of groups) {
+      const group = make('h3',name,'group');
+      adminContainer.append(group);
+      for (const [title,route,actions,captureRoute] of entries) {
+        const capture = adminByRoute.get(captureRoute || route);
+        addCard(adminContainer,{title,route:route ? adminOrigin+route : '',lookup:route,image:capture?.image,actions,capture,group,style:route ? '' : 'القائمة الأصلية'});
+      }
+    }
+    const storeContainer = document.getElementById('store-pages');
+    for (const [index,capture] of store.entries()) {
+      addCard(storeContainer,{title:capture.label,route:capture.href,image:capture.image,actions:storeActions[index] || [],capture});
+    }
+    const search = document.getElementById('search');
+    search.addEventListener('input',() => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      for (const {entry} of cards) entry.hidden = !words.every(word => entry.textContent.toLowerCase().includes(word));
+      for (const group of adminContainer.querySelectorAll('h3.group')) group.hidden = !cards.some(item => item.group === group && !item.entry.hidden);
+      document.getElementById('no-results').hidden = cards.some(item => !item.entry.hidden);
+    });
+    const linked = document.getElementById(location.hash.slice(1));
+    if (linked?.tagName === 'DETAILS') linked.open = true;
+  });
+</script>
+</body>
+</html>

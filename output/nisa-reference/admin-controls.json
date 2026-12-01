@@ -1,0 +1,865 @@
+[
+  {
+    "label": "Overview",
+    "href": "/admin",
+    "columns": [
+      [
+        "Session",
+        "Type",
+        "Current page",
+        "Recent pages",
+        "Last seen"
+      ],
+      [
+        "Order",
+        "Date",
+        "Days",
+        "Customer",
+        "Email",
+        "Phone",
+        "Status",
+        "Payment",
+        "Total",
+        "Update"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "action",
+        "label": "Load GA data"
+      },
+      {
+        "kind": "text",
+        "label": "GA4 Property ID"
+      },
+      {
+        "kind": "select-one",
+        "label": "All statuses Pending Confirmed Shipped Delivered Cancelled Refunded",
+        "options": [
+          "All statuses",
+          "Pending",
+          "Confirmed",
+          "Shipped",
+          "Delivered",
+          "Cancelled",
+          "Refunded"
+        ]
+      },
+      {
+        "kind": "search",
+        "label": "Search"
+      },
+      {
+        "kind": "action",
+        "label": "Export"
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Deniz Dress- END OF SEASON SALE · Navy Blue / L/XL",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Actions",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Elif cape · Medium Grey / One Size",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Deniz Dress- END OF SEASON SALE · Navy Blue / S/M",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for melike coat · L/XL",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Ivory Coat · Black / One Size",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Deniz Skirt-Pants · Army Green / one size",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Cotton Inner slip dress · White / S/M",
+        "row": true
+      },
+      {
+        "kind": "action",
+        "label": "Add hidden quantity for Cotton Inner slip dress · Black / S/M",
+        "row": true
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "20px"
+    },
+    "headings": [
+      "Welcome back",
+      "USERS ONLINE NOW",
+      "TOTAL",
+      "GUESTS",
+      "SIGNED IN",
+      "MOST VISITED PAGE",
+      "Active users per page",
+      "TOTAL ORDERS",
+      "ORDERS TODAY",
+      "REVENUE",
+      "AVG. ORDER VALUE",
+      "PENDING ORDERS",
+      "TOTAL CUSTOMERS",
+      "TOTAL PRODUCTS",
+      "LOW STOCK",
+      "Payments",
+      "PAYMENTS COLLECTED",
+      "PENDING PAYMENTS",
+      "PAID ORDERS",
+      "Revenue comparison",
+      "Order status breakdown",
+      "Orders per day (last 30)",
+      "Revenue per day",
+      "Best selling",
+      "Attention needed",
+      "Google Analytics (beginner view)",
+      "Recent orders"
+    ]
+  },
+  {
+    "label": "Reports",
+    "href": "/admin/reports",
+    "columns": [],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "date",
+        "label": "Start date"
+      },
+      {
+        "kind": "date",
+        "label": "End date"
+      },
+      {
+        "kind": "action",
+        "label": "Sales"
+      },
+      {
+        "kind": "action",
+        "label": "Orders"
+      },
+      {
+        "kind": "action",
+        "label": "Products"
+      },
+      {
+        "kind": "action",
+        "label": "Customers"
+      },
+      {
+        "kind": "action",
+        "label": "Cost Tracking"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Reports & Analytics"
+    ]
+  },
+  {
+    "label": "Traffic analytics",
+    "href": "/admin/analytics",
+    "columns": [],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "action",
+        "label": "…"
+      },
+      {
+        "kind": "action",
+        "label": "Last 24h"
+      },
+      {
+        "kind": "action",
+        "label": "Last 7 days"
+      },
+      {
+        "kind": "action",
+        "label": "Last 30 days"
+      },
+      {
+        "kind": "action",
+        "label": "Last 90 days"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "action",
+        "label": "Export"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Traffic analytics",
+      "TOTAL PAGE VIEWS",
+      "UNIQUE SESSIONS",
+      "MOST VISITED PAGE",
+      "RANGE",
+      "APP UPDATE PROMPT (REFRESH)",
+      "TIMES SHOWN",
+      "SESSIONS (AT LEAST ONCE)",
+      "VIEWS PER DAY",
+      "TOP PAGES"
+    ],
+    "image": "admin-analytics.jpg"
+  },
+  {
+    "label": "User issues",
+    "href": "/admin/monitoring/user-issues",
+    "columns": [
+      [
+        "API / PATH",
+        "MESSAGE",
+        "STATUS",
+        "USER",
+        "LAST SEEN",
+        "COUNT",
+        "SOURCE"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "text",
+        "label": "Endpoint contains"
+      },
+      {
+        "kind": "text",
+        "label": "User ID"
+      },
+      {
+        "kind": "text",
+        "label": "HTTP status"
+      },
+      {
+        "kind": "datetime-local",
+        "label": "From"
+      },
+      {
+        "kind": "datetime-local",
+        "label": "To"
+      },
+      {
+        "kind": "select-one",
+        "label": "SourceAll sourcesStorefrontAdmin",
+        "options": [
+          "All sources",
+          "Storefront",
+          "Admin"
+        ]
+      },
+      {
+        "kind": "action",
+        "label": "Apply"
+      },
+      {
+        "kind": "action",
+        "label": "Prev"
+      },
+      {
+        "kind": "action",
+        "label": "Next"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "User issues (frontend)"
+    ]
+  },
+  {
+    "label": "Admin activities",
+    "href": "/admin/monitoring/admin-activities",
+    "columns": [
+      [
+        "WHEN",
+        "NAME",
+        "ACTOR",
+        "SUMMARY",
+        "ACTION",
+        "METHOD",
+        "PATH",
+        "TARGET",
+        "STATUS",
+        "ACTIONS"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "text",
+        "label": "Actor user id"
+      },
+      {
+        "kind": "text",
+        "label": "Path"
+      },
+      {
+        "kind": "select-one",
+        "label": "MethodAllGETPOSTPUTPATCHDELETE",
+        "options": [
+          "All",
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ]
+      },
+      {
+        "kind": "select-one",
+        "label": "ActionAllViewCreateUpdateDeleteLoginLogoutCustom",
+        "options": [
+          "All",
+          "View",
+          "Create",
+          "Update",
+          "Delete",
+          "Login",
+          "Logout",
+          "Custom"
+        ]
+      },
+      {
+        "kind": "datetime-local",
+        "label": "From"
+      },
+      {
+        "kind": "datetime-local",
+        "label": "To"
+      },
+      {
+        "kind": "action",
+        "label": "Apply filters"
+      },
+      {
+        "kind": "checkbox",
+        "label": "Select all visible rows"
+      },
+      {
+        "kind": "action",
+        "label": "Prev"
+      },
+      {
+        "kind": "action",
+        "label": "Next"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Admin activities"
+    ]
+  },
+  {
+    "label": "Cost Calculator",
+    "href": "/admin/cost-calculator",
+    "columns": [
+      [
+        "COLLECTION NAME",
+        "PRODUCTS",
+        "UNITS",
+        "LAST SAVED",
+        "ACTIONS"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "action",
+        "label": "New"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "action",
+        "label": "Export CSV"
+      },
+      {
+        "kind": "action",
+        "label": "Export JSON"
+      },
+      {
+        "kind": "file",
+        "label": "Import"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Cost calculator collections"
+    ],
+    "image": "admin-cost-calculator.jpg"
+  },
+  {
+    "label": "Stores",
+    "href": "/admin/tenants",
+    "columns": [],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "select-one",
+        "label": "All statuses Active Suspended Trial",
+        "options": [
+          "All statuses",
+          "Active",
+          "Suspended",
+          "Trial"
+        ]
+      },
+      {
+        "kind": "action",
+        "label": "Export"
+      },
+      {
+        "kind": "file",
+        "label": "Import"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Stores",
+      "NO STORES YET"
+    ],
+    "image": "admin-tenants.jpg"
+  },
+  {
+    "label": "Products",
+    "href": "/admin/products",
+    "columns": [],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "action",
+        "label": "Download template"
+      },
+      {
+        "kind": "action",
+        "label": "Exports every product matching the current filters (up to 10,000). Columns match the import template; use nameAr / descriptionAr for Arabic. Re-import creates new product"
+      },
+      {
+        "kind": "file",
+        "label": "Choose File"
+      },
+      {
+        "kind": "action",
+        "label": "Upload Excel"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "select-one",
+        "label": "All statuses Active Inactive Draft",
+        "options": [
+          "All statuses",
+          "Active",
+          "Inactive",
+          "Draft"
+        ]
+      },
+      {
+        "kind": "select-one",
+        "label": "All categories",
+        "options": [
+          "All categories"
+        ]
+      },
+      {
+        "kind": "select-one",
+        "label": "Availability",
+        "options": [
+          "All",
+          "In stock",
+          "Out of stock"
+        ]
+      },
+      {
+        "kind": "checkbox",
+        "label": "New arrivals only"
+      },
+      {
+        "kind": "select-one",
+        "label": "Sort",
+        "options": [
+          "All",
+          "Newest",
+          "Price: Low to High",
+          "Price: High to Low",
+          "Name A–Z",
+          "Name Z–A",
+          "Best selling",
+          "Least selling"
+        ]
+      },
+      {
+        "kind": "select-one",
+        "label": "By rating",
+        "options": [
+          "Any rating",
+          "4+ stars",
+          "3+ stars",
+          "2+ stars"
+        ]
+      },
+      {
+        "kind": "number",
+        "label": "Min price"
+      },
+      {
+        "kind": "number",
+        "label": "Max price"
+      },
+      {
+        "kind": "text",
+        "label": "Vendor"
+      },
+      {
+        "kind": "checkbox",
+        "label": "On sale only"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Products",
+      "IMPORT FROM EXCEL",
+      "NO PRODUCTS FOUND"
+    ],
+    "image": "admin-products.jpg"
+  },
+  {
+    "label": "Categories",
+    "href": "/admin/categories",
+    "columns": [
+      [
+        "NAME",
+        "Storefront",
+        "Coming soon shows the category dimmed on the storefront.",
+        "ACTIONS"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "action",
+        "label": "Add category"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "action",
+        "label": "Exports the filtered list as .xlsx (includes row id for reference). Import still uses CSV from this page."
+      },
+      {
+        "kind": "file",
+        "label": "Import"
+      },
+      {
+        "kind": "checkbox",
+        "label": "Select all visible rows"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Categories"
+    ],
+    "image": "admin-categories.jpg"
+  },
+  {
+    "label": "All inventory",
+    "href": "/admin/inventory",
+    "columns": [
+      [
+        "IMAGE",
+        "PRODUCT",
+        "COLOR / SIZE",
+        "STOCK",
+        "UPDATE"
+      ],
+      [
+        "IMAGE",
+        "PRODUCT",
+        "COLOR / SIZE",
+        "STOCK",
+        "UPDATE"
+      ]
+    ],
+    "controls": [
+      {
+        "kind": "action",
+        "label": "Open navigation menu"
+      },
+      {
+        "kind": "action",
+        "label": "Open notifications"
+      },
+      {
+        "kind": "action",
+        "label": "English"
+      },
+      {
+        "kind": "action",
+        "label": "العربية"
+      },
+      {
+        "kind": "text",
+        "label": "Search"
+      },
+      {
+        "kind": "action",
+        "label": "Export"
+      }
+    ],
+    "headingStyle": {
+      "color": "rgb(15, 23, 42)",
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "size": "24px"
+    },
+    "headings": [
+      "Inventory",
+      "LOW STOCK (1 – 5)",
+      "OUT OF STOCK"
+    ],
+    "image": "admin-inventory.jpg"
+  },
+  {
+    "label": "Low stock",
+    "href": "/admin/inventory/low-stock",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Out of stock",
+    "href": "/admin/inventory/out-of-stock",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Restock requests",
+    "href": "/admin/restock-subscriptions",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Refunds",
+    "href": "/admin/refunds",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Customers",
+    "href": "/admin/customers",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Users",
+    "href": "/admin/users",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Departments",
+    "href": "/admin/departments",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Roles & permissions",
+    "href": "/admin/roles",
+    "error": "Page did not open"
+  },
+  {
+    "label": "Subscribers",
+    "href": "/admin/subscribers",
+    "error": "Page did not open"
+  }
+]
