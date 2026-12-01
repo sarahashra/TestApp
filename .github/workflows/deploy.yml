@@ -70,6 +70,7 @@ jobs:
 
           CHANGES=$(rsync -az --delete --itemize-changes \
             --exclude='.env' \
+            --exclude='.nisa.pid' \
             --exclude='public/uploads/' \
             --exclude='server/data/*.db*' \
             -e "ssh ${SSH_OPTS}" \
@@ -77,7 +78,48 @@ jobs:
 
           echo "${CHANGES}"
 
-          if [ -n "${RESTART_CMD}" ] && echo "${CHANGES}" | grep -qE '^[^ ]+ +(server/|package\.json|package-lock\.json|node_modules/)'; then
-            echo "Backend or dependencies changed; restarting HTTP server..."
-            ssh ${SSH_OPTS} "${USER}@${HOST}" "${RESTART_CMD}"
+          if [ -n "${RESTART_CMD}" ]; then
+            if echo "${CHANGES}" | grep -qE '^[^ ]+ +(server/|package\.json|package-lock\.json|node_modules/)'; then
+              echo "Backend or dependencies changed; restarting HTTP server..."
+              ssh ${SSH_OPTS} "${USER}@${HOST}" "${RESTART_CMD}"
+            fi
+          else
+            echo "Ensuring HTTP server is running (minimal nohup mode)..."
+            ssh ${SSH_OPTS} "${USER}@${HOST}" "bash -s" -- "${TARGET}" <<'EOF'
+              set -e
+              TARGET="$1"
+              export PATH="$HOME/.nvm/versions/node/$(ls -1 $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:/usr/local/bin:$PATH"
+              cd "${TARGET}"
+
+              if [ -f .nisa.pid ]; then
+                OLD_PID=$(cat .nisa.pid 2>/dev/null || true)
+                if [ -n "${OLD_PID}" ] && kill -0 "${OLD_PID}" 2>/dev/null; then
+                  kill "${OLD_PID}" 2>/dev/null || true
+                  sleep 1
+                  kill -9 "${OLD_PID}" 2>/dev/null || true
+                fi
+              fi
+
+              if [ ! -f .env ] || ! grep -q '^NISA_LISTEN_HOST=' .env; then
+                export NISA_LISTEN_HOST=0.0.0.0
+              fi
+
+              APP_PORT=$(grep -E '^(NISA_API_PORT|PORT)=' .env 2>/dev/null | head -n 1 | cut -d= -f2 | tr -d '"' | tr -d "'" || true)
+              APP_PORT="${APP_PORT:-8081}"
+
+              nohup node --env-file-if-exists=.env server/index.mjs > /tmp/nisa-server.log 2>&1 < /dev/null &
+              NEW_PID=$!
+              echo "${NEW_PID}" > .nisa.pid
+
+              sleep 2
+              if ! kill -0 "${NEW_PID}" 2>/dev/null; then
+                echo "::error::Server failed to stay running. Log output:"
+                cat /tmp/nisa-server.log || true
+                exit 1
+              fi
+
+              echo "Server running (PID ${NEW_PID}) on port ${APP_PORT}"
+              curl -fsS "http://127.0.0.1:${APP_PORT}/api/health" && echo ""
+              df -h "${TARGET}" | tail -n 2
+          EOF
           fi
