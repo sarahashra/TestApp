@@ -132,12 +132,12 @@ jobs:
             podman run -d \
               --name nisa-app \
               --restart unless-stopped \
-              -p "\${APP_PORT}:8081" \
+              --network=host \
               -v nisa-data:/app/data \
               -v nisa-uploads:/app/public/uploads \
               --env-file "\${TARGET}/.env" \
               -e NISA_LISTEN_HOST=0.0.0.0 \
-              -e NISA_API_PORT=8081 \
+              -e NISA_API_PORT="\${APP_PORT}" \
               -e NISA_DB_PATH=/app/data/nisa.db \
               "\${IMAGE_REF}"
 
