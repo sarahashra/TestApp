@@ -6,10 +6,12 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
-const DB_PATH = path.join(DATA_DIR, 'nisa.db');
+const DB_PATH = process.env.NISA_DB_PATH
+  ? path.resolve(process.env.NISA_DB_PATH)
+  : path.join(DATA_DIR, 'nisa.db');
 const SNAPSHOT_PATH = path.join(DATA_DIR, 'collected-snapshot.json');
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 export const db = new DatabaseSync(DB_PATH);
 
