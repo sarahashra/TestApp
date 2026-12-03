@@ -1,0 +1,52 @@
+# Deploy Nisa with DuckDNS and Google sign-in
+
+This guide uses the existing GitHub Actions workflow and **Podman**, not Docker Compose. The workflow builds the Dockerfile, publishes an image to GHCR, and deploys the app and Caddy to the host. DuckDNS is already configured to point `nisamodestwear.duckdns.org` at `104.168.6.232`, and the HTTPS origin is registered in the Google OAuth client.
+
+## 1. Prepare the host
+
+Connect to the host with SSH using the account that will run the deployment. It needs Podman, curl, Python 3, permission to create `/opt/nisa`, and the ability to bind ports 80 and 443. The same account must run the setup and GitHub Actions deployment: Podman volumes are scoped to that account. The firewall and hosting provider must allow inbound TCP ports 80 and 443; ensure no other service already uses them. Caddy obtains and renews a certificate once DNS and ports are reachable.
+
+Run this block on the **server**. It preserves unrelated environment settings and existing session secrets. It does not move any existing database or uploads.
+
+```bash
+set -eu
+command -v podman >/dev/null && command -v curl >/dev/null && command -v python3 >/dev/null
+mkdir -p /opt/nisa
+umask 077
+python3 - <<'PY'
+from pathlib import Path
+import secrets
+
+path = Path('/opt/nisa/.env')
+lines = path.read_text().splitlines() if path.exists() else []
+values = {
+    'GOOGLE_CLIENT_ID': '692266626858-h8ea12kithc42b6hlp8tuk2pk72mvb8b.apps.googleusercontent.com',
+    'GOOGLE_SIGN_IN_ORIGINS': 'https://nisamodestwear.duckdns.org',
+    'STOREFRONT_URL': 'https://nisamodestwear.duckdns.org',
+}
+for key in ('CUSTOMER_SESSION_SECRET', 'ADMIN_SESSION_SECRET'):
+    if not any(line.startswith(key + '=') and line.split('=', 1)[1].strip() for line in lines):
+        values[key] = secrets.token_hex(32)
+lines = [line for line in lines if not any(line.startswith(key + '=') for key in values)]
+lines.extend(f'{key}={value}' for key, value in values.items())
+path.write_text('\n'.join(lines) + '\n')
+path.chmod(0o600)
+PY
+podman volume exists nisa-data || podman volume create nisa-data >/dev/null
+podman volume exists nisa-uploads || podman volume create nisa-uploads >/dev/null
+echo 'Host configuration prepared. Configure GitHub secrets and run the workflow next.'
+```
+
+If an earlier deployment uses a different Podman account, data directory, or volumes, migrate its SQLite database and uploads into these volumes before deploying. Back up the database and uploads first; otherwise the new app can start with an empty store. Do not replace existing session secrets unnecessarily, as doing so invalidates sessions.
+
+## 2. Configure GitHub Actions
+
+In the repository, open **Settings → Environments → DEPLOY_HOST**, or use repository-level **Settings → Secrets and variables → Actions**. Add `DEPLOY_HOST` (`104.168.6.232`), `DEPLOY_USER` (the host account used above), and `DEPLOY_SSH_KEY` (its private deployment key). Optionally set `DEPLOY_PORT` and `DEPLOY_PATH`; their defaults are `22` and `/opt/nisa`. The SSH public key must already be authorized on the host. If you change `DEPLOY_PATH`, place the `.env` there instead.
+
+Push these changes to `main` or run **Actions → Deploy → Run workflow** after the changes reach the branch. The workflow uses GHCR and deploys by immutable image digest. The deploy account must be able to bind privileged ports and run containers that persist after logout; rootless Podman may require host-specific configuration such as lingering and permission to bind ports 80/443. Check any existing service on those ports before deploying.
+
+## 3. Verify
+
+Open [the storefront](https://nisamodestwear.duckdns.org/en), then try **Sign in with Google** using the Google account added as a test user. Google Auth Platform currently shows **Testing**, so other accounts must be added as test users or the app published before wider use. Changes to Google origins can take time to propagate. You can inspect [OAuth audience settings](https://console.cloud.google.com/auth/audience?project=cosmic-tenure-516516-r4).
+
+If HTTPS is unavailable, inspect the **Deploy** workflow logs and, on the server, `podman logs nisa-caddy` and `podman logs nisa-app`. Confirm DNS points to the server and ports 80 and 443 are reachable. Do not disable certificate checks. Database and uploads are stored in `nisa-data` and `nisa-uploads`; back them up regularly.

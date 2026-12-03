@@ -108,22 +108,34 @@ jobs:
             fi
 
             mkdir -p "\${TARGET}"
-            touch "\${TARGET}/.env"
+            if [ ! -f "\${TARGET}/.env" ]; then
+              echo "::error::Create \${TARGET}/.env using the deployment guide before deploying."
+              exit 1
+            fi
+            for key in GOOGLE_CLIENT_ID GOOGLE_SIGN_IN_ORIGINS CUSTOMER_SESSION_SECRET STOREFRONT_URL; do
+              if ! grep -qE "^\${key}=.+" "\${TARGET}/.env"; then
+                echo "::error::Missing \${key} in \${TARGET}/.env"
+                exit 1
+              fi
+            done
 
             APP_PORT=\$(grep -E '^(NISA_API_PORT|PORT)=' "\${TARGET}/.env" 2>/dev/null | head -n 1 | cut -d= -f2 | tr -d '"' | tr -d "'" || true)
             APP_PORT="\${APP_PORT:-8081}"
 
             if command -v ufw >/dev/null 2>&1; then
               if [ "\$(id -u)" -eq 0 ]; then
-                ufw allow "\${APP_PORT}/tcp" >/dev/null 2>&1 || true
+                ufw allow 80/tcp >/dev/null 2>&1 || true
+                ufw allow 443/tcp >/dev/null 2>&1 || true
               elif command -v sudo >/dev/null 2>&1; then
-                sudo -n ufw allow "\${APP_PORT}/tcp" >/dev/null 2>&1 || true
+                sudo -n ufw allow 80/tcp >/dev/null 2>&1 || true
+                sudo -n ufw allow 443/tcp >/dev/null 2>&1 || true
               fi
             fi
 
             printf '%s' "${GHCR_TOKEN}" | podman login ghcr.io -u "\${GHCR_USER}" --password-stdin
             IMAGE_REPO="\${IMAGE_REF%%@*}"
             podman pull "\${IMAGE_REF}"
+            podman pull docker.io/library/caddy:2
 
             podman volume exists nisa-data >/dev/null 2>&1 || podman volume create nisa-data >/dev/null
             podman volume exists nisa-uploads >/dev/null 2>&1 || podman volume create nisa-uploads >/dev/null
@@ -136,7 +148,7 @@ jobs:
               -v nisa-data:/app/data \
               -v nisa-uploads:/app/public/uploads \
               --env-file "\${TARGET}/.env" \
-              -e NISA_LISTEN_HOST=0.0.0.0 \
+              -e NISA_LISTEN_HOST=127.0.0.1 \
               -e NISA_API_PORT="\${APP_PORT}" \
               -e NISA_DB_PATH=/app/data/nisa.db \
               "\${IMAGE_REF}"
@@ -144,6 +156,26 @@ jobs:
             for i in \$(seq 1 20); do
               if curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" >/dev/null 2>&1; then
                 echo "Container nisa-app healthy on port \${APP_PORT}"
+                podman volume exists nisa-caddy-data >/dev/null 2>&1 || podman volume create nisa-caddy-data >/dev/null
+                podman volume exists nisa-caddy-config >/dev/null 2>&1 || podman volume create nisa-caddy-config >/dev/null
+                podman rm -f nisa-caddy >/dev/null 2>&1 || true
+                podman run -d --name nisa-caddy --restart unless-stopped --network=host \
+                  -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
+                  docker.io/library/caddy:2 caddy reverse-proxy \
+                  --from https://nisamodestwear.duckdns.org --to "127.0.0.1:\${APP_PORT}"
+                HTTPS_READY=false
+                for attempt in \$(seq 1 30); do
+                  if curl --resolve nisamodestwear.duckdns.org:443:127.0.0.1 -fsS https://nisamodestwear.duckdns.org/api/health >/dev/null; then
+                    HTTPS_READY=true
+                    break
+                  fi
+                  sleep 2
+                done
+                if [ "\${HTTPS_READY}" != true ]; then
+                  echo "::error::HTTPS health check failed; inspect nisa-caddy logs, DNS and ports 80/443."
+                  podman logs --tail 50 nisa-caddy || true
+                  exit 1
+                fi
                 curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" && echo ""
                 NEW_IMAGE_ID=\$(podman inspect --format '{{.Image}}' nisa-app 2>/dev/null || true)
                 for id in \$(podman images --format '{{.ID}}' "\${IMAGE_REPO}" 2>/dev/null | sort -u); do
