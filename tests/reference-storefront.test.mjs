@@ -228,7 +228,7 @@ test('product feedback imports without duplication and publishes verified review
   assert.deepEqual(await eligibility(), { reason: 'ok', canWrite: true, verifiedPurchase: false });
   const unverified = await fetch(base + product, { method: 'POST',
     headers: { Cookie: cookie, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ customerName: 'Test customer', message: 'Nice fabric', rating: 5 }) });
+    body: JSON.stringify({ customerName: 'Test customer', message: 'جم', rating: 5 }) });
   assert.equal(unverified.status, 201);
   const unverifiedId = (await unverified.json()).data.id;
   assert.equal((await list()).find(row => row.id === unverifiedId).verifiedPurchase, false);

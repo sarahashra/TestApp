@@ -433,7 +433,11 @@ html[data-nisa-theme="dark"] #nisa-scroll-top {
 
 @media (prefers-reduced-motion: reduce) {
   #nisa-bg-stars {
-    display: none !important;
+    display: block;
+  }
+  .nisa-bg-star {
+    animation: none !important;
+    opacity: 0.5;
   }
   #nisa-scroll-progress {
     display: none !important;

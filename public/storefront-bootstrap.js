@@ -102,7 +102,7 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
     }
 
     // 0b. Floating background stars (like original seasonal layer)
-    if (!reducedMotion && !document.getElementById('nisa-bg-stars') && !document.querySelector('.seasonal-floating-layer')) {
+    if (!document.getElementById('nisa-bg-stars')) {
       const layer = document.createElement('div');
       layer.id = 'nisa-bg-stars';
       layer.setAttribute('aria-hidden', 'true');
@@ -110,14 +110,15 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
       for (let i = 0; i < starCount; i++) {
         const el = document.createElement('span');
         el.className = i % 3 === 0 ? 'nisa-bg-star nisa-bg-star--dot' : 'nisa-bg-star';
-        const size = i % 3 === 0 ? 4 + (i % 3) : 6 + (i % 5);
+        const size = i % 3 === 0 ? 5 + (i % 3) : 8 + (i % 5);
         el.style.width = `${size}px`;
         el.style.height = `${size}px`;
         el.style.left = `${((i * 100) / starCount + (i % 3) * 2.5) % 98}%`;
+        if (reducedMotion) el.style.top = `${(i * 37) % 95}%`;
         el.style.setProperty('--nisa-fall-dur', `${15 + (i % 7) * 2.4}s`);
         el.style.setProperty('--nisa-fall-delay', `${-((i * 1.9) % 18).toFixed(1)}s`);
         el.style.setProperty('--nisa-drift', `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5)}px`);
-        el.style.setProperty('--nisa-star-opacity', (0.38 + (i % 4) * 0.1).toFixed(2));
+        el.style.setProperty('--nisa-star-opacity', (0.55 + (i % 4) * 0.1).toFixed(2));
         layer.appendChild(el);
       }
       document.body.appendChild(layer);

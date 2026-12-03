@@ -76,7 +76,7 @@ function validatedFeedback(input, product, previous) {
   const title = clean(input.title ?? previous?.title);
   const { rating, approved, displayOrder } = input;
   if (!product) throw new Error('Select a product.');
-  if (!customerName || customerName.length > 160 || !message || message.length > 3000 || title.length > 160) {
+  if (!customerName || customerName.length > 160 || message.length < 2 || message.length > 3000 || title.length > 160) {
     throw new Error('Enter a customer name and message.');
   }
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('Choose a rating from 1 to 5.');
