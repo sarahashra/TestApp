@@ -224,6 +224,16 @@ test('product feedback imports without duplication and publishes verified review
     body: JSON.stringify({ credential: 'valid-test-token' }) });
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const eligibility = async () => (await (await fetch(base + product + '/eligibility', { headers: { Cookie: cookie } })).json()).data;
+  order.status = 'pending';
+  assert.deepEqual(await eligibility(), { reason: 'ok', canWrite: true, verifiedPurchase: false });
+  const unverified = await fetch(base + product, { method: 'POST',
+    headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ customerName: 'Test customer', message: 'Nice fabric', rating: 5 }) });
+  assert.equal(unverified.status, 201);
+  const unverifiedId = (await unverified.json()).data.id;
+  assert.equal((await list()).find(row => row.id === unverifiedId).verifiedPurchase, false);
+  assert.equal((await write('/' + unverifiedId, 'DELETE')).status, 200);
+  order.status = 'delivered';
   assert.equal((await eligibility()).canWrite, true);
   const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j4ZkAAAAASUVORK5CYII=', 'base64');
   const form = new FormData();

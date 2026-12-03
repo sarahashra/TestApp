@@ -26,3 +26,6 @@ button.auth-google-retry::after {
 button.auth-google-retry:hover {
   background: #f8faff;
 }
+
+/* Hide storefront purchase counts and the footer credit. */
+app-bought-proof, .footer-credit { display: none !important; }

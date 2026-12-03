@@ -206,25 +206,25 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
     const user = getCustomer(req);
     if (!user) return { reason: 'login_required' };
     const product = store.getProductByIdOrSlug(req.params.id);
+    if (!product) return { reason: 'product_not_found' };
     const delivered = product && store.listOrders().some(order => order.status === 'delivered' &&
       nameKey(order.customer_email) === nameKey(user.email) && order.items?.some(item => item.productId === product.id));
-    if (!delivered) return { reason: 'purchase_required' };
     const feedback = list();
     const duplicate = feedback.some(row => row.reviewerId === user.id && row.productId === product.id);
-    return { user, product, feedback, reason: duplicate ? 'already_reviewed' : 'ok' };
+    return { user, product, feedback, verifiedPurchase: delivered, reason: duplicate ? 'already_reviewed' : 'ok' };
   }
 
   app.get(productPath + '/eligibility', (req, res) => {
-    const { reason } = eligibility(req);
+    const { reason, verifiedPurchase = false } = eligibility(req);
     res.set('Cache-Control', 'no-store');
-    return success(res, { reason, canWrite: reason === 'ok', verifiedPurchase: ['ok', 'already_reviewed'].includes(reason) });
+    return success(res, { reason, canWrite: reason === 'ok', verifiedPurchase });
   });
 
   function canSubmit(result, res) {
     if (result.reason === 'ok') return true;
     const errors = {
       login_required: ['Sign in to write a review.', 401, 'errors.feedback.login_required'],
-      purchase_required: ['A delivered purchase is required.', 403, 'errors.feedback.not_eligible'],
+      product_not_found: ['Product not found.', 404, 'errors.feedback.not_eligible'],
       already_reviewed: ['You already reviewed this product.', 409, 'errors.feedback.duplicate'],
     };
     fail(res, ...errors[result.reason]);
@@ -248,7 +248,7 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
   app.post(productPath, async (req, res) => {
     const result = eligibility(req);
     if (!canSubmit(result, res)) return;
-    const { user, product, feedback } = result;
+    const { user, product, feedback, verifiedPurchase } = result;
     const input = req.body ?? {};
     if (input.image && !clean(input.image).startsWith('data:')) {
       return fail(res, 'Upload a photo from your device.', 400, 'errors.upload.no_image');
@@ -259,7 +259,7 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
     } catch (error) {
       return fail(res, error.message);
     }
-    save([...feedback, { ...row, verifiedPurchase: true, reviewerId: user.id }]);
+    save([...feedback, { ...row, verifiedPurchase, reviewerId: user.id }]);
     await notifyStore(store, 'feedback', 'A new product review is waiting for approval in Nisa Admin.');
     return success(res, { id: row.id }, 201);
   });
