@@ -57,7 +57,7 @@ export function createApp({ store, serveStatic = true }) {
   });
 
   if (serveStatic) {
-    app.use('/uploads', express.static(path.join(PUBLIC_DIR, 'uploads')));
+    app.use('/uploads', express.static(path.join(PUBLIC_DIR, 'uploads'), { maxAge: '1h' }));
   }
 
   function requireAdmin(req, res, next) {

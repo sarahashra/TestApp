@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react(), {
     name: 'nisa-admin-entry',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.startsWith('/uploads/')) res.setHeader('Cache-Control', 'public, max-age=3600');
         if (/^\/admin(?:\/|\?|$)/.test(req.url || '')) req.url = '/admin.html';
         next();
       });
