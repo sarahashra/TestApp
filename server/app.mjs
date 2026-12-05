@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
 import { slugify } from './seed-helpers.mjs';
@@ -46,6 +47,7 @@ try {
 
 export function createApp({ store, serveStatic = true }) {
   const app = express();
+  app.use(compression());
   app.use(express.json({ limit: '5mb' }));
 
   // Normalize Netlify Function invocation prefix if passed through
