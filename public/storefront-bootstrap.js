@@ -1,3 +1,14 @@
+// Retire the original storefront worker if this page is still controlled by it.
+// Do not reload: the next navigation will use the current network assets.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(registrations => Promise.all(
+    registrations.filter(registration => {
+      const worker = registration.active || registration.waiting || registration.installing;
+      return worker && new URL(worker.scriptURL).pathname === '/ngsw-worker.js';
+    }).map(registration => registration.unregister())
+  )).catch(() => {});
+}
+
 // Read the current local catalog after edits rather than an older browser cache.
 try {
   localStorage.removeItem('nisa.cache.storeHome.v1');
