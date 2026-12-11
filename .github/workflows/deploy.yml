@@ -158,24 +158,28 @@ jobs:
                 echo "Container nisa-app healthy on port \${APP_PORT}"
                 podman volume exists nisa-caddy-data >/dev/null 2>&1 || podman volume create nisa-caddy-data >/dev/null
                 podman volume exists nisa-caddy-config >/dev/null 2>&1 || podman volume create nisa-caddy-config >/dev/null
+                printf '%s\n' 'nisamodestwear.com, www.nisamodestwear.com, nisamodestwear.duckdns.org {' "    reverse_proxy 127.0.0.1:\${APP_PORT}" '}' > "\${TARGET}/Caddyfile"
+                podman run --rm -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" docker.io/library/caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
                 podman rm -f nisa-caddy >/dev/null 2>&1 || true
                 podman run -d --name nisa-caddy --restart unless-stopped --network=host \
                   -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
-                  docker.io/library/caddy:2 caddy reverse-proxy \
-                  --from https://nisamodestwear.duckdns.org --to "127.0.0.1:\${APP_PORT}"
-                HTTPS_READY=false
-                for attempt in \$(seq 1 30); do
-                  if curl --resolve nisamodestwear.duckdns.org:443:127.0.0.1 -fsS https://nisamodestwear.duckdns.org/api/health >/dev/null; then
-                    HTTPS_READY=true
-                    break
+                  -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" \
+                  docker.io/library/caddy:2 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+                for domain in nisamodestwear.com www.nisamodestwear.com nisamodestwear.duckdns.org; do
+                  HTTPS_READY=false
+                  for attempt in \$(seq 1 45); do
+                    if curl --resolve "\${domain}:443:127.0.0.1" -fsS "https://\${domain}/api/health" >/dev/null; then
+                      HTTPS_READY=true
+                      break
+                    fi
+                    sleep 2
+                  done
+                  if [ "\${HTTPS_READY}" != true ]; then
+                    echo "::error::HTTPS health check failed for \${domain}; inspect nisa-caddy logs, DNS and ports 80/443."
+                    podman logs --tail 50 nisa-caddy || true
+                    exit 1
                   fi
-                  sleep 2
                 done
-                if [ "\${HTTPS_READY}" != true ]; then
-                  echo "::error::HTTPS health check failed; inspect nisa-caddy logs, DNS and ports 80/443."
-                  podman logs --tail 50 nisa-caddy || true
-                  exit 1
-                fi
                 curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" && echo ""
                 NEW_IMAGE_ID=\$(podman inspect --format '{{.Image}}' nisa-app 2>/dev/null || true)
                 for id in \$(podman images --format '{{.ID}}' "\${IMAGE_REPO}" 2>/dev/null | sort -u); do
