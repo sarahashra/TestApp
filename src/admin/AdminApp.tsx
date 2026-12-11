@@ -1,29 +1,32 @@
-import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { AdminPageBoundary } from './AdminPageBoundary';
+import { isDirectorySection } from './directory-sections';
+import { lowStockThreshold as defaultLowStockThreshold } from './inventory-constants';
+import type { Category, Product } from '../types';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { AdminShell, adminPaths, getAdminTab, getAdminModule, orderFilters, type AdminTab } from './AdminShell';
-import { PromoModalSettings } from './PromoModalSettings';
-import { ProductFeedback } from './ProductFeedback';
-import { DiscountCodes } from './DiscountCodes';
-import { AiChats } from './AiChats';
-import { StoresAdmin } from './StoresAdmin';
-import { AdminDirectory, isDirectorySection } from './AdminDirectory';
-import { OverviewDashboard } from './OverviewDashboard';
-import { ProductsAdmin } from './ProductsAdmin';
-import { ProductFormPage } from './ProductFormPage';
-import { CategoriesAdmin } from './CategoriesAdmin';
-import { Departments } from './Departments';
-import { Roles } from './Roles';
-import { CostCalculator } from './AdminTools';
-import { Loyalty } from './Loyalty';
-import { Inventory, lowStockThreshold as defaultLowStockThreshold } from './Inventory';
-import { OrdersAdmin } from './OrdersAdmin';
-import { ContactInbox } from './ContactInbox';
-import { AdminMonitoring } from './AdminMonitoring';
-import { StoreSettings } from './StoreSettings';
-import { DeliverySettings } from './DeliverySettings';
-import { RestockRequests } from './RestockRequests';
-import { Reports } from './Reports';
-import { TrafficAnalytics } from './TrafficAnalytics';
-import { Category, Product } from '../types';
+const PromoModalSettings = lazy(() => import('./PromoModalSettings').then(m => ({ default: m.PromoModalSettings })));
+const ProductFeedback = lazy(() => import('./ProductFeedback').then(m => ({ default: m.ProductFeedback })));
+const DiscountCodes = lazy(() => import('./DiscountCodes').then(m => ({ default: m.DiscountCodes })));
+const AiChats = lazy(() => import('./AiChats').then(m => ({ default: m.AiChats })));
+const StoresAdmin = lazy(() => import('./StoresAdmin').then(m => ({ default: m.StoresAdmin })));
+const AdminDirectory = lazy(() => import('./AdminDirectory').then(m => ({ default: m.AdminDirectory })));
+const OverviewDashboard = lazy(() => import('./OverviewDashboard').then(m => ({ default: m.OverviewDashboard })));
+const ProductsAdmin = lazy(() => import('./ProductsAdmin').then(m => ({ default: m.ProductsAdmin })));
+const ProductFormPage = lazy(() => import('./ProductFormPage').then(m => ({ default: m.ProductFormPage })));
+const CategoriesAdmin = lazy(() => import('./CategoriesAdmin').then(m => ({ default: m.CategoriesAdmin })));
+const Departments = lazy(() => import('./Departments').then(m => ({ default: m.Departments })));
+const Roles = lazy(() => import('./Roles').then(m => ({ default: m.Roles })));
+const CostCalculator = lazy(() => import('./AdminTools').then(m => ({ default: m.CostCalculator })));
+const Loyalty = lazy(() => import('./Loyalty').then(m => ({ default: m.Loyalty })));
+const Inventory = lazy(() => import('./Inventory').then(m => ({ default: m.Inventory })));
+const OrdersAdmin = lazy(() => import('./OrdersAdmin').then(m => ({ default: m.OrdersAdmin })));
+const ContactInbox = lazy(() => import('./ContactInbox').then(m => ({ default: m.ContactInbox })));
+const AdminMonitoring = lazy(() => import('./AdminMonitoring').then(m => ({ default: m.AdminMonitoring })));
+const StoreSettings = lazy(() => import('./StoreSettings').then(m => ({ default: m.StoreSettings })));
+const DeliverySettings = lazy(() => import('./DeliverySettings').then(m => ({ default: m.DeliverySettings })));
+const RestockRequests = lazy(() => import('./RestockRequests').then(m => ({ default: m.RestockRequests })));
+const Reports = lazy(() => import('./Reports').then(m => ({ default: m.Reports })));
+const TrafficAnalytics = lazy(() => import('./TrafficAnalytics').then(m => ({ default: m.TrafficAnalytics })));
 import '../styles/admin.css';
 
 
@@ -443,6 +446,8 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
         })()}
       </dialog>
       {pageTitles[tab] && <h1 className="admin-page-title">{pageTitles[tab]}</h1>}
+      <AdminPageBoundary key={tab}>
+      <Suspense fallback={<div role="status" aria-live="polite">Loading page…</div>}>
       {isDirectorySection(tab) && <AdminDirectory key={tab} section={tab} apiFetch={apiFetch} />}
       {tab === 'departments' && <Departments apiFetch={apiFetch} />}
       {tab === 'roles' && <Roles apiFetch={apiFetch} />}
@@ -545,6 +550,8 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
         {tab === 'settings' && <StoreSettings apiFetch={apiFetch} products={products} onChanged={() => { void loadAllAdminData(); onDataMutated(); }} />}
 
         {tab === 'feedback' && <ProductFeedback apiFetch={apiFetch} onChanged={onDataMutated} />}
+      </Suspense>
+      </AdminPageBoundary>
 
     </AdminShell>
   );

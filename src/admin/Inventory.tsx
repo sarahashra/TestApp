@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { Product } from '../types';
 import { exportRows } from './report-tools';
-
-export const lowStockThreshold = 5;
+import { lowStockThreshold } from './inventory-constants';
 type View = 'inventory' | 'low-stock' | 'out-of-stock';
 type Row = { product: Product; variant?: { color: string; size: string }; stock: number };
 type Props = { view: View; products: Product[]; threshold?: number; onOpen: (product: Product) => void };

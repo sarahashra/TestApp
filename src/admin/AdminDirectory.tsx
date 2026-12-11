@@ -3,6 +3,7 @@ import { Filter, MoreVertical, Plus } from 'lucide-react';
 import { exportRows } from './report-tools';
 import { ReportTable } from './Reports';
 import { NewsletterAnnouncement } from './NewsletterAnnouncement';
+import type { DirectorySection } from './directory-sections';
 
 const sections = {
   refunds: { title: 'Refunds', description: 'Review refund requests and completed refunds (including refunded line items).', fields: ['id', 'orderNumber', 'createdAt', 'customerName', 'status', 'type', 'amount'], columns: ['REFUND', 'ORDER', 'DATE', 'CUSTOMER', 'STATUS', 'TYPE', 'TOTAL'] },
@@ -19,10 +20,6 @@ const formatRefundDate = (value: unknown) => typeof value === 'string' && value
   : '—';
 const refundPillClass = (status: unknown) => 'admin-pill ' + String(status || '').toLowerCase().replace(/\s+/g, '-');
 
-export type DirectorySection = keyof typeof sections;
-export function isDirectorySection(value: string): value is DirectorySection {
-  return Object.hasOwn(sections, value);
-}
 type Row = { id: string | number; departmentIds?: string[]; [key: string]: string | number | string[] | undefined };
 type Props = {
   section: DirectorySection;
