@@ -45,4 +45,5 @@ const main = (await fs.readFile(mainPath, 'utf8')).replace(
   'Bo("ngsw-worker.js",{enabled:!1,'
 );
 await fs.writeFile(mainPath, main);
+await import('./optimize-reference-network.mjs');
 console.log(`Prepared exact reference storefront; captured ${responses.length} public API responses.`);

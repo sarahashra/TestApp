@@ -15,6 +15,417 @@ try {
   localStorage.removeItem('nisa.cache.storeSettings.v1');
 } catch { /* The storefront also works when browser storage is unavailable. */ }
 
+// Deduplicate concurrent/repeated storefront API reads and throttle background pings.
+(() => {
+  if (typeof window === 'undefined' || typeof XMLHttpRequest === 'undefined') return;
+  if (window.__nisaNetworkDedupInstalled) return;
+  window.__nisaNetworkDedupInstalled = true;
+
+  const READ_TTL_MS = 30_000;
+  const VERSION_TTL_MS = 5 * 60_000;
+  const PING_THROTTLE_MS = 60_000;
+
+  const cacheableReadPaths = new Set([
+    '/api/store/settings',
+    '/api/categories',
+    '/api/store/home',
+    '/api/store/promotion',
+    '/api/shipping-methods',
+    '/api/ai/settings',
+    '/api/store/cookie-consent',
+  ]);
+
+  const isCacheableGet = (pathname) =>
+    cacheableReadPaths.has(pathname) ||
+    pathname === '/api/store/version' ||
+    /^\/api\/products\/[^/]+\/related$/.test(pathname);
+
+  const cacheKeyFor = (url) => {
+    if (url.pathname === '/api/store/version') {
+      const params = new URLSearchParams(url.search);
+      params.delete('_');
+      const qs = params.toString();
+      return qs ? `${url.pathname}?${qs}` : url.pathname;
+    }
+    return `${url.pathname}${url.search}`;
+  };
+
+  const ttlFor = (pathname) => (pathname === '/api/store/version' ? VERSION_TTL_MS : READ_TTL_MS);
+
+  const responseCache = new Map();
+  const inFlight = new Map();
+  let lastPingPage = null;
+  let lastPingAt = 0;
+
+  const schedule = (fn) => {
+    if (typeof queueMicrotask === 'function') queueMicrotask(fn);
+    else window.setTimeout(fn, 0);
+  };
+
+  const parseHeaders = (rawHeaders) => {
+    const map = new Map();
+    if (!rawHeaders) return map;
+    for (const line of rawHeaders.split(/\r?\n/)) {
+      const idx = line.indexOf(':');
+      if (idx > 0) {
+        map.set(line.slice(0, idx).trim().toLowerCase(), line.slice(idx + 1).trim());
+      }
+    }
+    return map;
+  };
+
+  const decodeBody = (res, responseType) => {
+    if (responseType === 'json') {
+      if (res.json !== undefined) return res.json;
+      try {
+        return res.text ? JSON.parse(res.text) : null;
+      } catch {
+        return null;
+      }
+    }
+    if (responseType === 'arraybuffer') {
+      return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(res.text).buffer : res.text;
+    }
+    if (responseType === 'blob') {
+      const type = res.headerMap.get('content-type') || 'application/json';
+      return new Blob([res.text], { type });
+    }
+    return res.text;
+  };
+
+  const fulfillXhr = (xhr, res) => {
+    schedule(() => {
+      if (xhr._nisaAborted) return;
+      const rt = xhr.responseType || '';
+      const decoded = decodeBody(res, rt);
+      Object.defineProperties(xhr, {
+        readyState: { value: 4, configurable: true },
+        status: { value: res.status, configurable: true },
+        statusText: { value: res.statusText, configurable: true },
+        responseURL: { value: res.responseURL, configurable: true },
+        response: { value: decoded, configurable: true },
+        getAllResponseHeaders: { value: () => res.rawHeaders, configurable: true },
+        getResponseHeader: { value: (name) => res.headerMap.get(String(name).toLowerCase()) ?? null, configurable: true },
+      });
+      if (rt === '' || rt === 'text') {
+        Object.defineProperty(xhr, 'responseText', { value: res.text, configurable: true });
+      }
+      xhr.dispatchEvent(new Event('readystatechange'));
+      const loaded = res.text.length;
+      xhr.dispatchEvent(new ProgressEvent('load', { lengthComputable: true, loaded, total: loaded }));
+      xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable: true, loaded, total: loaded }));
+    });
+  };
+
+  const failXhr = (xhr, type = 'error') => {
+    schedule(() => {
+      if (xhr._nisaAborted) return;
+      Object.defineProperty(xhr, 'readyState', { value: 4, configurable: true });
+      xhr.dispatchEvent(new Event('readystatechange'));
+      xhr.dispatchEvent(new ProgressEvent(type));
+      xhr.dispatchEvent(new ProgressEvent('loadend'));
+    });
+  };
+
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  const origAbort = XMLHttpRequest.prototype.abort;
+  const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+
+  XMLHttpRequest.prototype.open = function (method, url, async = true, user, password) {
+    this._nisaMeta = {
+      method: String(method || 'GET').toUpperCase(),
+      url: String(url || ''),
+      async: async !== false,
+      hasAuth: false,
+    };
+    this._nisaAborted = false;
+    return origOpen.call(this, method, url, async, user, password);
+  };
+
+  XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+    if (this._nisaMeta && /^authorization$/i.test(String(name))) {
+      this._nisaMeta.hasAuth = true;
+    }
+    return origSetHeader.call(this, name, value);
+  };
+
+  XMLHttpRequest.prototype.abort = function () {
+    this._nisaAborted = true;
+    return origAbort.call(this);
+  };
+
+  XMLHttpRequest.prototype.send = function (body) {
+    const meta = this._nisaMeta;
+    if (!meta || !meta.async || meta.hasAuth) {
+      return origSend.call(this, body);
+    }
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(meta.url, window.location.origin);
+    } catch {
+      return origSend.call(this, body);
+    }
+
+    if (parsedUrl.origin !== window.location.origin || !parsedUrl.pathname.startsWith('/api/')) {
+      return origSend.call(this, body);
+    }
+
+    // Throttle redundant analytics/ping heartbeats while keeping unload beacons intact.
+    if (meta.method === 'POST' && parsedUrl.pathname === '/api/analytics/ping') {
+      let payload = null;
+      if (typeof body === 'string') {
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          payload = null;
+        }
+      }
+      if (!payload || payload.leaving !== true) {
+        const now = Date.now();
+        const page = typeof payload?.page === 'string' ? payload.page : '/';
+        const isHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+        if (isHidden || (page === lastPingPage && now - lastPingAt < PING_THROTTLE_MS)) {
+          const text = '{"success":true}';
+          fulfillXhr(this, {
+            status: 200,
+            statusText: 'OK',
+            responseURL: parsedUrl.href,
+            rawHeaders: 'content-type: application/json\r\n',
+            headerMap: new Map([['content-type', 'application/json']]),
+            text,
+            json: { success: true },
+          });
+          return;
+        }
+        lastPingPage = page;
+        lastPingAt = now;
+      }
+      return origSend.call(this, body);
+    }
+
+    // Invalidate cached reads on mutating API calls.
+    if (meta.method !== 'GET') {
+      if (parsedUrl.pathname === '/api/store/cookie-consent') {
+        responseCache.delete('/api/store/cookie-consent');
+      } else if (parsedUrl.pathname.startsWith('/api/admin/')) {
+        responseCache.clear();
+      }
+      return origSend.call(this, body);
+    }
+
+    if (!isCacheableGet(parsedUrl.pathname)) {
+      return origSend.call(this, body);
+    }
+
+    const key = cacheKeyFor(parsedUrl);
+    const now = Date.now();
+    const cached = responseCache.get(key);
+    if (cached && cached.expiresAt > now) {
+      fulfillXhr(this, cached.res);
+      return;
+    }
+
+    const pending = inFlight.get(key);
+    if (pending) {
+      pending.then(
+        (res) => fulfillXhr(this, res),
+        () => failXhr(this, 'error')
+      );
+      return;
+    }
+
+    let resolvePending;
+    let rejectPending;
+    const promise = new Promise((resolve, reject) => {
+      resolvePending = resolve;
+      rejectPending = reject;
+    });
+    inFlight.set(key, promise);
+
+    const cleanup = () => {
+      if (inFlight.get(key) === promise) inFlight.delete(key);
+    };
+
+    this.addEventListener('load', () => {
+      cleanup();
+      let text = '';
+      let json;
+      try {
+        if (this.responseType === 'json') {
+          json = this.response;
+          text = json === undefined ? '' : JSON.stringify(json);
+        } else if (this.responseType === '' || this.responseType === 'text') {
+          text = this.responseText || '';
+        }
+      } catch {
+        text = '';
+      }
+      const rawHeaders = this.getAllResponseHeaders() || '';
+      const res = {
+        status: this.status,
+        statusText: this.statusText || 'OK',
+        responseURL: this.responseURL || parsedUrl.href,
+        rawHeaders,
+        headerMap: parseHeaders(rawHeaders),
+        text,
+        json,
+      };
+      if (this.status >= 200 && this.status < 300) {
+        responseCache.set(key, { res, expiresAt: Date.now() + ttlFor(parsedUrl.pathname) });
+      }
+      resolvePending(res);
+    }, { once: true });
+
+    const onFail = () => {
+      cleanup();
+      rejectPending(new Error('Network request failed'));
+    };
+    this.addEventListener('error', onFail, { once: true });
+    this.addEventListener('abort', onFail, { once: true });
+    this.addEventListener('timeout', onFail, { once: true });
+
+    return origSend.call(this, body);
+  };
+
+  // Also wrap globalThis.fetch (used by Angular FetchBackend in chunk-3EFISM7W.js).
+  if (typeof globalThis.fetch === 'function' && typeof Response !== 'undefined') {
+    const origFetch = globalThis.fetch.bind(globalThis);
+    const buildFetchResponse = (res) => {
+      const headers = new Headers();
+      if (res.headerMap) {
+        for (const [k, v] of res.headerMap.entries()) headers.set(k, v);
+      }
+      const response = new Response(res.text, {
+        status: res.status,
+        statusText: res.statusText || 'OK',
+        headers,
+      });
+      if (res.responseURL) {
+        try {
+          Object.defineProperty(response, 'url', { value: res.responseURL, configurable: true });
+        } catch { /* ignore read-only url if non-configurable */ }
+      }
+      return response;
+    };
+
+    const hasAuthHeader = (headersLike) => {
+      if (!headersLike) return false;
+      if (typeof Headers !== 'undefined' && headersLike instanceof Headers) {
+        return headersLike.has('authorization');
+      }
+      if (Array.isArray(headersLike)) {
+        return headersLike.some(([k]) => /^authorization$/i.test(String(k)));
+      }
+      if (typeof headersLike === 'object') {
+        return Object.keys(headersLike).some((k) => /^authorization$/i.test(k));
+      }
+      return false;
+    };
+
+    globalThis.fetch = function (input, init) {
+      const isReq = typeof Request !== 'undefined' && input instanceof Request;
+      const rawUrl = typeof input === 'string' ? input : (isReq ? input.url : String(input || ''));
+      const method = String(init?.method || (isReq ? input.method : 'GET')).toUpperCase();
+
+      if (hasAuthHeader(init?.headers) || (isReq && hasAuthHeader(input.headers))) {
+        return origFetch(input, init);
+      }
+
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(rawUrl, window.location.origin);
+      } catch {
+        return origFetch(input, init);
+      }
+
+      if (parsedUrl.origin !== window.location.origin || !parsedUrl.pathname.startsWith('/api/')) {
+        return origFetch(input, init);
+      }
+
+      if (method === 'POST' && parsedUrl.pathname === '/api/analytics/ping') {
+        let payload = null;
+        if (typeof init?.body === 'string') {
+          try {
+            payload = JSON.parse(init.body);
+          } catch {
+            payload = null;
+          }
+        }
+        if (!payload || payload.leaving !== true) {
+          const now = Date.now();
+          const page = typeof payload?.page === 'string' ? payload.page : '/';
+          const isHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+          if (isHidden || (page === lastPingPage && now - lastPingAt < PING_THROTTLE_MS)) {
+            return Promise.resolve(new Response('{"success":true}', {
+              status: 200,
+              statusText: 'OK',
+              headers: { 'content-type': 'application/json' },
+            }));
+          }
+          lastPingPage = page;
+          lastPingAt = now;
+        }
+        return origFetch(input, init);
+      }
+
+      if (method !== 'GET') {
+        if (parsedUrl.pathname === '/api/store/cookie-consent') {
+          responseCache.delete('/api/store/cookie-consent');
+        } else if (parsedUrl.pathname.startsWith('/api/admin/')) {
+          responseCache.clear();
+        }
+        return origFetch(input, init);
+      }
+
+      if (!isCacheableGet(parsedUrl.pathname)) {
+        return origFetch(input, init);
+      }
+
+      const key = cacheKeyFor(parsedUrl);
+      const now = Date.now();
+      const cached = responseCache.get(key);
+      if (cached && cached.expiresAt > now) {
+        return Promise.resolve(buildFetchResponse(cached.res));
+      }
+
+      const pending = inFlight.get(key);
+      if (pending) {
+        return pending.then((res) => buildFetchResponse(res));
+      }
+
+      const fetchInit = init ? { ...init } : {};
+      delete fetchInit.signal;
+
+      const promise = origFetch(isReq ? rawUrl : input, fetchInit).then(async (resp) => {
+        const text = await resp.clone().text();
+        const headerMap = new Map();
+        resp.headers.forEach((v, k) => headerMap.set(k.toLowerCase(), v));
+        const rawHeaders = [...headerMap.entries()].map(([k, v]) => `${k}: ${v}`).join('\r\n');
+        const res = {
+          status: resp.status,
+          statusText: resp.statusText || 'OK',
+          responseURL: resp.url || parsedUrl.href,
+          rawHeaders,
+          headerMap,
+          text,
+          json: undefined,
+        };
+        if (resp.status >= 200 && resp.status < 300) {
+          responseCache.set(key, { res, expiresAt: Date.now() + ttlFor(parsedUrl.pathname) });
+        }
+        return res;
+      }).finally(() => {
+        if (inFlight.get(key) === promise) inFlight.delete(key);
+      });
+
+      inFlight.set(key, promise);
+      return promise.then((res) => buildFetchResponse(res));
+    };
+  }
+})();
+
 // Nisa theme (opt-in Dark Mode; Light Mode is always the default)
 const NISA_THEME_KEY = 'nisa.theme.v1';
 const getSavedTheme = () => {
@@ -461,9 +872,20 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
       });
     };
 
+    const optimizeImages = () => {
+      document.querySelectorAll('img').forEach((img) => {
+        if (img.hasAttribute('loading')) return;
+        if (img.getAttribute('fetchpriority') === 'high') return;
+        if (img.closest('.hero, .header')) return;
+        img.loading = 'lazy';
+        if (!img.hasAttribute('decoding')) img.decoding = 'async';
+      });
+    };
+
     scanTitles();
     scanBadges();
     syncGoogleSignUpLabel();
+    optimizeImages();
 
     if ('MutationObserver' in window) {
       let scanScheduled = false;
@@ -475,6 +897,7 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
           scanTitles();
           scanBadges();
           syncGoogleSignUpLabel();
+          optimizeImages();
         });
       });
       domObserver.observe(document.body, { childList: true, subtree: true });

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 const presenceKey = 'storefrontPresence';
 const trafficKey = 'storefrontTraffic';
 const promptKey = 'storefrontUpdatePrompts';
-const liveWindow = 60_000;
+const liveWindow = 90_000;
 const maxVisitors = 500;
 
 function publicPage(input) {
