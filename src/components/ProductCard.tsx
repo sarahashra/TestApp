@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { Lang, Product } from '../types';
 import { getColorHex, UI_COPY } from '../i18n';
-import { getResponsiveImageProps } from '../utils/responsiveImage';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface ProductCardProps {
   product: Product;
@@ -47,8 +47,9 @@ export function ProductCard({
     <article className="product-card">
       <div className="product-media" onClick={() => onSelect(product)}>
         {mainImage && (
-          <img
-            {...getResponsiveImageProps(mainImage, '(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px')}
+          <ResponsiveImage
+            src={mainImage}
+            fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
             alt={product.name[lang] || product.name.en}
             loading="lazy"
             decoding="async"
@@ -56,8 +57,9 @@ export function ProductCard({
           />
         )}
         {hasHover && (
-          <img
-            {...getResponsiveImageProps(hoverImage, '(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px')}
+          <ResponsiveImage
+            src={hoverImage}
+            fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
             alt=""
             loading="lazy"
             decoding="async"

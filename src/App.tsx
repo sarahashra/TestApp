@@ -248,8 +248,9 @@ export function App() {
       />
 
       <main style={{ flex: 1 }}>
-        {route.view === 'home' && (
+        <div hidden={route.view !== 'home'}>
           <HomeView
+            isActive={route.view === 'home'}
             storeData={storeData}
             lang={lang}
             wishlistIds={wishlist}
@@ -258,7 +259,7 @@ export function App() {
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
           />
-        )}
+        </div>
 
         {route.view === 'catalog' && (
           <CatalogView

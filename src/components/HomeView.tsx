@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Lang, Product, RouteState, StoreData } from '../types';
 import { UI_COPY } from '../i18n';
-import { getResponsiveImageProps } from '../utils/responsiveImage';
+import { HeroOverlay } from './HeroOverlay';
 import { ProductCard } from './ProductCard';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface HomeViewProps {
+  isActive?: boolean;
   storeData: StoreData;
   lang: Lang;
   wishlistIds: string[];
@@ -16,6 +18,7 @@ interface HomeViewProps {
 }
 
 export function HomeView({
+  isActive = true,
   storeData,
   lang,
   wishlistIds,
@@ -31,23 +34,23 @@ export function HomeView({
   const promoSliderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (!isActive || slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [isActive, slides.length]);
 
-  const productMap = new Map(storeData.products.map((p) => [p.id, p]));
-  const newArrivals = storeData.newArrivalIds
-    .map((id) => productMap.get(id))
-    .filter((p): p is Product => Boolean(p));
-  const bestSellers = storeData.bestSellerIds
-    .map((id) => productMap.get(id))
-    .filter((p): p is Product => Boolean(p));
-  const promoProducts = storeData.promoProductIds
-    .map((id) => productMap.get(id))
-    .filter((p): p is Product => Boolean(p));
+  const { newArrivals, bestSellers, promoProducts } = useMemo(() => {
+    const productMap = new Map(storeData.products.map((p) => [p.id, p]));
+    const pick = (ids: string[]) =>
+      ids.map((id) => productMap.get(id)).filter((p): p is Product => Boolean(p));
+    return {
+      newArrivals: pick(storeData.newArrivalIds),
+      bestSellers: pick(storeData.bestSellerIds),
+      promoProducts: pick(storeData.promoProductIds),
+    };
+  }, [storeData.products, storeData.newArrivalIds, storeData.bestSellerIds, storeData.promoProductIds]);
 
   const activeSlide = slides[slideIdx] || slides[0];
   const heroTitleText = activeSlide?.title[lang] || activeSlide?.title.en || 'Not for every eye.';
@@ -68,16 +71,17 @@ export function HomeView({
       {activeSlide && (
         <section className="hero" aria-label="Hero showcase">
           {slides.map((s, idx) => (
-            <img
+            <ResponsiveImage
               key={s.image}
-              {...getResponsiveImageProps(s.image, '100vw')}
+              src={s.image}
+              fallbackSizes="100vw"
               alt={s.subtitle[lang] || s.subtitle.en}
               decoding="async"
               fetchPriority={idx === slideIdx ? 'high' : 'low'}
               className={`hero-slide-img ${idx === slideIdx ? 'active' : ''}`}
             />
           ))}
-          <div className="hero-overlay" />
+          <HeroOverlay />
 
           {slides.length > 1 && (
             <>
@@ -210,16 +214,18 @@ export function HomeView({
                   }
                 }}
               >
-                <img
-                  {...getResponsiveImageProps(col.image, '(max-width: 768px) 100vw, 50vw')}
+                <ResponsiveImage
+                  src={col.image}
+                  fallbackSizes="(max-width: 768px) 100vw, 50vw"
                   alt={col.title[lang] || col.title.en}
                   loading="lazy"
                   decoding="async"
                   className="collection-img-main"
                 />
                 {col.hoverImage && (
-                  <img
-                    {...getResponsiveImageProps(col.hoverImage, '(max-width: 768px) 100vw, 50vw')}
+                  <ResponsiveImage
+                    src={col.hoverImage}
+                    fallbackSizes="(max-width: 768px) 100vw, 50vw"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -240,8 +246,9 @@ export function HomeView({
       {/* 4. Editorial Promo Banner */}
       {storeData.promoBanner?.enabled && (
         <section className="promo-banner" aria-label={storeData.promoBanner.title.en}>
-          <img
-            {...getResponsiveImageProps(storeData.promoBanner.image, '100vw')}
+          <ResponsiveImage
+            src={storeData.promoBanner.image}
+            fallbackSizes="100vw"
             alt={storeData.promoBanner.title[lang] || storeData.promoBanner.title.en}
             loading="lazy"
             decoding="async"
@@ -348,8 +355,9 @@ export function HomeView({
           {storeData.feedbacks.map((fb, idx) => (
             <div key={idx} className="testimonial-card">
               {fb.image && (
-                <img
-                  {...getResponsiveImageProps(fb.image, '(max-width: 768px) 100vw, 240px')}
+                <ResponsiveImage
+                  src={fb.image}
+                  fallbackSizes="(max-width: 768px) 100vw, 240px"
                   alt={fb.product.name[lang] || fb.product.name.en}
                   loading="lazy"
                   decoding="async"

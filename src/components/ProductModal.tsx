@@ -3,6 +3,7 @@ import { Heart, X } from 'lucide-react';
 import { Lang, Product } from '../types';
 import { getColorHex, sanitizeRichHtml, stripHtml, UI_COPY } from '../i18n';
 import { getResponsiveImageProps } from '../utils/responsiveImage';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface ProductModalProps {
   product: Product | null;
@@ -96,11 +97,9 @@ export function ProductModal({
 
         <div style={{ background: '#efeaea', display: 'flex', flexDirection: 'column' }}>
           <div style={{ aspectRatio: '3 / 4', overflow: 'hidden' }}>
-            <img
-              {...getResponsiveImageProps(
-                activeImg || product.defaultImage,
-                '(max-width: 768px) 92vw, 520px'
-              )}
+            <ResponsiveImage
+              src={activeImg || product.defaultImage}
+              fallbackSizes="(max-width: 768px) 92vw, 520px"
               alt={product.name[lang] || product.name.en}
               decoding="async"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}

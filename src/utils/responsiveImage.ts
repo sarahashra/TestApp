@@ -18,6 +18,12 @@ export interface ResponsiveImageProps {
   sizes?: string;
 }
 
+export function hasResponsiveVariants(src: string | undefined): boolean {
+  if (!src) return false;
+  const entry = variantManifest[src];
+  return Boolean(entry && entry.variants.length > 0);
+}
+
 /**
  * Returns responsive srcSet/sizes attributes when pre-generated size variants exist
  * for the given asset path, falling back to plain `src` for newly uploaded or external images.
