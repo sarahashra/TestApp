@@ -1,0 +1,1262 @@
+{
+  "/uploads/collections/collection-1780526511821-wmaij06.jpeg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/collections/collection-1780526511821-wmaij06-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/collections/collection-1780526511821-wmaij06-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/collections/collection-1793851084594-2yufm80.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/collections/collection-1793851084594-2yufm80-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/collections/collection-1793851084594-2yufm80-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/hero/hero-1780340160935-wupn2fp.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        640,
+        "/uploads/hero/hero-1780340160935-wupn2fp-640w.webp"
+      ],
+      [
+        1024,
+        "/uploads/hero/hero-1780340160935-wupn2fp-1024w.webp"
+      ]
+    ]
+  },
+  "/uploads/hero/hero-1793920492850-cstvjcm.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        640,
+        "/uploads/hero/hero-1793920492850-cstvjcm-640w.webp"
+      ],
+      [
+        1024,
+        "/uploads/hero/hero-1793920492850-cstvjcm-1024w.webp"
+      ]
+    ]
+  },
+  "/uploads/hero/hero-1794063168123-amen6p6.jpeg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        640,
+        "/uploads/hero/hero-1794063168123-amen6p6-640w.webp"
+      ],
+      [
+        1024,
+        "/uploads/hero/hero-1794063168123-amen6p6-1024w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/abaya-01/assets__products__onyx-cardigan__dsc-0022-medium-68d6ea37b6b6d.webp": {
+    "w": 1826,
+    "h": 2736,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/abaya-01/assets__products__onyx-cardigan__dsc-0022-medium-68d6ea37b6b6d-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/abaya-01/assets__products__onyx-cardigan__dsc-0022-medium-68d6ea37b6b6d-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__5657376f-c5d9-4722-85ae-3fb2899e67b2-medium-68e15ae6516aa.webp": {
+    "w": 1067,
+    "h": 1600,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__5657376f-c5d9-4722-85ae-3fb2899e67b2-medium-68e15ae6516aa-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__5657376f-c5d9-4722-85ae-3fb2899e67b2-medium-68e15ae6516aa-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__dsc-0351-medium-68e15ae960f71.webp": {
+    "w": 1826,
+    "h": 2736,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__dsc-0351-medium-68e15ae960f71-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__dsc-0351-medium-68e15ae960f71-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__img-5308-medium-68e15aeead33e.webp": {
+    "w": 2736,
+    "h": 1826,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__img-5308-medium-68e15aeead33e-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/dress-01/assets__products__aurora chemise dress__img-5308-medium-68e15aeead33e-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2049-medium-68d867ff7d9b3.webp": {
+    "w": 1536,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2049-medium-68d867ff7d9b3-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2049-medium-68d867ff7d9b3-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2092-medium-68d8680401ba2.webp": {
+    "w": 1536,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2092-medium-68d8680401ba2-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/hijab-01/assets__products__dahlia set__img-2092-medium-68d8680401ba2-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2722 (Medium).webp": {
+    "w": 900,
+    "h": 1200,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2722 (Medium)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2722 (Medium)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2773 (Medium).webp": {
+    "w": 1666,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2773 (Medium)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2773 (Medium)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2780 (Medium).webp": {
+    "w": 1479,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2780 (Medium)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/trousers-01/assets__products__Basic linen dress__IMG_2780 (Medium)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__black__1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__chocolate brown__1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__1 (1).webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__1 (1)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-1/assets__products__winter-section__elif__medium grey__1 (1)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__2 (2).webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__2 (2)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___black__2 (2)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___greige__1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-2/assets__products__winter-section__ivory___off white___1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__1 (2).webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__1 (2)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Deep Grey__1 (2)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__1 (1).webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__1 (1)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Light Beige__1 (1)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__1.webp": {
+    "w": 1360,
+    "h": 1814,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-3/assets__products__winter-section__juna__Olive Beige__1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___4 (2).webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___4 (2)-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___army___4 (2)-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___black___1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___1.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___1-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/nisa-store/winter-item-4/assets__products__winter-section__lela___brown___1-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254551496-bd3beqv.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254551496-bd3beqv-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254551496-bd3beqv-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254558134-ljwd4xo.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254558134-ljwd4xo-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254558134-ljwd4xo-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254587732-su9ujmb.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254587732-su9ujmb-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254587732-su9ujmb-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254927611-lact5aw.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254927611-lact5aw-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254927611-lact5aw-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254932990-6bfrr3o.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254932990-6bfrr3o-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254932990-6bfrr3o-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780254979089-2q96aw4.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780254979089-2q96aw4-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780254979089-2q96aw4-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255216230-e9z5xiy.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255216230-e9z5xiy-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255216230-e9z5xiy-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255216234-b7koj89.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255216234-b7koj89-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255216234-b7koj89-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255288872-qpcfy0i.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255288872-qpcfy0i-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255288872-qpcfy0i-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255424276-xzk04hd.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255424276-xzk04hd-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255424276-xzk04hd-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255430549-ah718gw.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255430549-ah718gw-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255430549-ah718gw-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255467147-6v78o1k.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255467147-6v78o1k-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255467147-6v78o1k-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255802122-0oz750b.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255802122-0oz750b-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255802122-0oz750b-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255820623-ys28b26.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255820623-ys28b26-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255820623-ys28b26-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255857902-10ppwyx.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255857902-10ppwyx-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255857902-10ppwyx-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780255871371-ertsotb.webp": {
+    "w": 1008,
+    "h": 1514,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780255871371-ertsotb-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780255871371-ertsotb-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780256200721-m0swbqh.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780256200721-m0swbqh-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780256200721-m0swbqh-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780256229164-f838smx.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780256229164-f838smx-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780256229164-f838smx-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257397370-vhkgo18.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257397370-vhkgo18-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257397370-vhkgo18-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257416641-fx709ml.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257416641-fx709ml-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257416641-fx709ml-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257809713-t69an5j.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257809713-t69an5j-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257809713-t69an5j-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257835892-g9zmyj7.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257835892-g9zmyj7-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257835892-g9zmyj7-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257890601-mfpj59r.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257890601-mfpj59r-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257890601-mfpj59r-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780257935813-5eptux7.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780257935813-5eptux7-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780257935813-5eptux7-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780331724338-m0k1g37.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780331724338-m0k1g37-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780331724338-m0k1g37-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780331761543-va3747r.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780331761543-va3747r-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780331761543-va3747r-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780331776140-smvu856.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780331776140-smvu856-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780331776140-smvu856-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780345999556-imjl5v9.webp": {
+    "w": 853,
+    "h": 1280,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780345999556-imjl5v9-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780345999556-imjl5v9-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780525169454-ph29jkt.webp": {
+    "w": 1023,
+    "h": 1537,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780525169454-ph29jkt-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780525169454-ph29jkt-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780871621969-xchkz4g.webp": {
+    "w": 1602,
+    "h": 2400,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780871621969-xchkz4g-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780871621969-xchkz4g-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1780871873879-dqen2mk.webp": {
+    "w": 1602,
+    "h": 2400,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1780871873879-dqen2mk-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1780871873879-dqen2mk-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781363637317-q4d73l5.webp": {
+    "w": 1098,
+    "h": 1433,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781363637317-q4d73l5-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781363637317-q4d73l5-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781390259844-adh9x1t.webp": {
+    "w": 1206,
+    "h": 1581,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781390259844-adh9x1t-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781390259844-adh9x1t-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781390259849-ispj4f0.webp": {
+    "w": 1193,
+    "h": 1597,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781390259849-ispj4f0-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781390259849-ispj4f0-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781390285908-5g66pco.webp": {
+    "w": 1206,
+    "h": 1583,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781390285908-5g66pco-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781390285908-5g66pco-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781390427936-2chwf43.webp": {
+    "w": 1191,
+    "h": 1593,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781390427936-2chwf43-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781390427936-2chwf43-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781390434922-zkp126w.webp": {
+    "w": 1174,
+    "h": 1490,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781390434922-zkp126w-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781390434922-zkp126w-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781391609368-1pr9ixq.webp": {
+    "w": 1086,
+    "h": 1448,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781391609368-1pr9ixq-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781391609368-1pr9ixq-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1781391609399-40gvyj2.webp": {
+    "w": 1086,
+    "h": 1448,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1781391609399-40gvyj2-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1781391609399-40gvyj2-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1782501747438-uzek7o3.webp": {
+    "w": 1126,
+    "h": 1397,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1782501747438-uzek7o3-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1782501747438-uzek7o3-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1782502017903-95pa9qd.webp": {
+    "w": 1126,
+    "h": 1397,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1782502017903-95pa9qd-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1782502017903-95pa9qd-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1789949984283-o7k8wjf.webp": {
+    "w": 1206,
+    "h": 1520,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1789949984283-o7k8wjf-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1789949984283-o7k8wjf-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1789949984303-lizof01.webp": {
+    "w": 1206,
+    "h": 1515,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1789949984303-lizof01-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1789949984303-lizof01-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1789949984311-avoecjs.webp": {
+    "w": 1206,
+    "h": 1487,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1789949984311-avoecjs-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1789949984311-avoecjs-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1789949984333-x52mdyc.webp": {
+    "w": 1800,
+    "h": 2400,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1789949984333-x52mdyc-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1789949984333-x52mdyc-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1789950269979-cy9txev.webp": {
+    "w": 1206,
+    "h": 1491,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1789950269979-cy9txev-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1789950269979-cy9txev-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793847770844-8h2g18r.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793847770844-8h2g18r-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793847770844-8h2g18r-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793847782654-sfbh5m5.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793847782654-sfbh5m5-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793847782654-sfbh5m5-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793849433095-udzn1xp.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793849433095-udzn1xp-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793849433095-udzn1xp-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793849433125-uft7nux.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793849433125-uft7nux-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793849433125-uft7nux-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793849509236-rvcsq3r.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793849509236-rvcsq3r-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793849509236-rvcsq3r-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793850089488-4g3zli6.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793850089488-4g3zli6-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793850089488-4g3zli6-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793850089493-ko2e36b.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793850089493-ko2e36b-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793850089493-ko2e36b-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793851872466-xp4cf29.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793851872466-xp4cf29-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793851872466-xp4cf29-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793920052682-c92stj8.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793920052682-c92stj8-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793920052682-c92stj8-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793921428068-we4vwq2.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793921428068-we4vwq2-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793921428068-we4vwq2-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1793921428074-fn9n3wx.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1793921428074-fn9n3wx-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1793921428074-fn9n3wx-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1794107572657-2mpmol4.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1794107572657-2mpmol4-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1794107572657-2mpmol4-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1794107652829-0a6el2j.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1794107652829-0a6el2j-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1794107652829-0a6el2j-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1794239160902-icz2dft.webp": {
+    "w": 1206,
+    "h": 2144,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1794239160902-icz2dft-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1794239160902-icz2dft-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/products/product-1794239429553-20qg8ur.webp": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        400,
+        "/uploads/products/product-1794239429553-20qg8ur-400w.webp"
+      ],
+      [
+        800,
+        "/uploads/products/product-1794239429553-20qg8ur-800w.webp"
+      ]
+    ]
+  },
+  "/uploads/promo/mobile/promo-mobile-1793850752338-nysu5ay.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        640,
+        "/uploads/promo/mobile/promo-mobile-1793850752338-nysu5ay-640w.webp"
+      ],
+      [
+        1024,
+        "/uploads/promo/mobile/promo-mobile-1793850752338-nysu5ay-1024w.webp"
+      ]
+    ]
+  },
+  "/uploads/promo/promo-1793850907866-wggzp74.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "variants": [
+      [
+        640,
+        "/uploads/promo/promo-1793850907866-wggzp74-640w.webp"
+      ],
+      [
+        1024,
+        "/uploads/promo/promo-1793850907866-wggzp74-1024w.webp"
+      ]
+    ]
+  }
+}

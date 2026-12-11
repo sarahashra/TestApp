@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { CartItem, Lang, Product } from '../types';
 import { UI_COPY } from '../i18n';
+import { getResponsiveImageProps } from '../utils/responsiveImage';
 
 interface CartDrawerProps {
   open: boolean;
@@ -235,8 +236,10 @@ export function CartDrawer({
                     }}
                   >
                     <img
-                      src={img}
+                      {...getResponsiveImageProps(img, '72px')}
                       alt={product.name[lang] || product.name.en}
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         width: 72,
                         height: 96,

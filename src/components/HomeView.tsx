@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Lang, Product, RouteState, StoreData } from '../types';
 import { UI_COPY } from '../i18n';
+import { getResponsiveImageProps } from '../utils/responsiveImage';
 import { ProductCard } from './ProductCard';
 
 interface HomeViewProps {
@@ -69,8 +70,10 @@ export function HomeView({
           {slides.map((s, idx) => (
             <img
               key={s.image}
-              src={s.image}
+              {...getResponsiveImageProps(s.image, '100vw')}
               alt={s.subtitle[lang] || s.subtitle.en}
+              decoding="async"
+              fetchPriority={idx === slideIdx ? 'high' : 'low'}
               className={`hero-slide-img ${idx === slideIdx ? 'active' : ''}`}
             />
           ))}
@@ -208,16 +211,18 @@ export function HomeView({
                 }}
               >
                 <img
-                  src={col.image}
+                  {...getResponsiveImageProps(col.image, '(max-width: 768px) 100vw, 50vw')}
                   alt={col.title[lang] || col.title.en}
                   loading="lazy"
+                  decoding="async"
                   className="collection-img-main"
                 />
                 {col.hoverImage && (
                   <img
-                    src={col.hoverImage}
+                    {...getResponsiveImageProps(col.hoverImage, '(max-width: 768px) 100vw, 50vw')}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     className="collection-img-hover"
                   />
                 )}
@@ -236,9 +241,10 @@ export function HomeView({
       {storeData.promoBanner?.enabled && (
         <section className="promo-banner" aria-label={storeData.promoBanner.title.en}>
           <img
-            src={storeData.promoBanner.image}
+            {...getResponsiveImageProps(storeData.promoBanner.image, '100vw')}
             alt={storeData.promoBanner.title[lang] || storeData.promoBanner.title.en}
             loading="lazy"
+            decoding="async"
           />
           <div className="promo-banner-overlay" />
           <div className="promo-banner-content">
@@ -342,7 +348,12 @@ export function HomeView({
           {storeData.feedbacks.map((fb, idx) => (
             <div key={idx} className="testimonial-card">
               {fb.image && (
-                <img src={fb.image} alt={fb.product.name[lang] || fb.product.name.en} loading="lazy" />
+                <img
+                  {...getResponsiveImageProps(fb.image, '(max-width: 768px) 100vw, 240px')}
+                  alt={fb.product.name[lang] || fb.product.name.en}
+                  loading="lazy"
+                  decoding="async"
+                />
               )}
               <div>
                 <div className="stars" aria-label={`${fb.rating} stars`}>
