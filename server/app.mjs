@@ -60,6 +60,8 @@ export function createApp({ store, serveStatic = true }) {
 
   if (serveStatic) {
     app.use('/uploads', express.static(path.join(PUBLIC_DIR, 'uploads'), { maxAge: '1h' }));
+    // Bundled uploads are the fallback when an image is absent from the persistent volume.
+    app.use('/uploads', express.static(path.join(DIST_DIR, 'uploads'), { maxAge: '1h' }));
   }
 
   function requireAdmin(req, res, next) {
