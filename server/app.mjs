@@ -62,10 +62,16 @@ export function createApp({ store, serveStatic = true }) {
   if (serveStatic) {
     const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
     const bundledUploadsDir = path.join(DIST_DIR, 'uploads');
+    const uploadStaticOpts = {
+      maxAge: '1h',
+      setHeaders(res) {
+        res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+      },
+    };
     app.use('/uploads', createResponsiveUploadsMiddleware({ rootDir: ROOT_DIR, uploadsDir, bundledDir: bundledUploadsDir }));
-    app.use('/uploads', express.static(uploadsDir, { maxAge: '1h' }));
+    app.use('/uploads', express.static(uploadsDir, uploadStaticOpts));
     // Bundled uploads are the fallback when an image is absent from the persistent volume.
-    app.use('/uploads', express.static(bundledUploadsDir, { maxAge: '1h' }));
+    app.use('/uploads', express.static(bundledUploadsDir, uploadStaticOpts));
   }
 
   function requireAdmin(req, res, next) {
@@ -606,6 +612,15 @@ export function createApp({ store, serveStatic = true }) {
             /^(?:main|chunk|styles)-[A-Z0-9]+\.(?:js|css)$/i.test(rel)
           ) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (
+            rel === 'storefront-bootstrap.js' ||
+            rel === 'nisa-motion.css' ||
+            rel === 'nisa-theme.css' ||
+            rel === 'color-filter-swatches.css' ||
+            rel === 'manifest.webmanifest' ||
+            rel.startsWith('icons/')
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
           }
         },
       })
