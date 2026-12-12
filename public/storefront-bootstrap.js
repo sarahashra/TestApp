@@ -23,7 +23,7 @@ try {
 
   const READ_TTL_MS = 30_000;
   const VERSION_TTL_MS = 5 * 60_000;
-  const PING_THROTTLE_MS = 60_000;
+  const PING_THROTTLE_MS = 40_000;
 
   const cacheableReadPaths = new Set([
     '/api/store/settings',
