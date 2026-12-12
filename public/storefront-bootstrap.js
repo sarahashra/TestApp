@@ -878,13 +878,73 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
 
     const optimizeImages = () => {
       document.querySelectorAll('img').forEach((img) => {
-        if (img.hasAttribute('loading')) return;
-        if (img.getAttribute('fetchpriority') === 'high') return;
-        if (img.closest('.hero, .header')) return;
-        img.loading = 'lazy';
+        if (img.getAttribute('loading') === 'lazy') img.loading = 'eager';
         if (!img.hasAttribute('decoding')) img.decoding = 'async';
       });
     };
+
+    let warmStarted = false;
+    const warmStorefrontAssets = () => {
+      if (warmStarted) return;
+      warmStarted = true;
+      const w = window.innerWidth <= 540 ? 400 : 800;
+      const preloaded = new Set();
+      const queue = [];
+      const enqueue = (url) => {
+        if (!url || typeof url !== 'string' || !url.startsWith('/uploads/') || preloaded.has(url)) return;
+        preloaded.add(url);
+        queue.push(url);
+      };
+      const flushQueue = () => {
+        let active = 0;
+        const next = () => {
+          while (active < 4 && queue.length > 0) {
+            const src = queue.shift();
+            active++;
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = img.onerror = () => { active--; next(); };
+            img.src = src;
+          }
+        };
+        next();
+      };
+
+      Promise.allSettled([
+        fetch('/api/store/home').then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/products?page=1&limit=12&status=ACTIVE').then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/products/filters/sort').catch(() => null),
+        fetch('/api/products/filters/colors').catch(() => null),
+      ]).then(([homeRes, prodRes]) => {
+        const home = homeRes.status === 'fulfilled' ? homeRes.value?.data?.home : null;
+        if (home) {
+          for (const s of home.hero?.sections || []) enqueue(s?.image);
+          for (const c of home.homeCollections || []) {
+            enqueue(c?.image);
+            enqueue(c?.hoverImage);
+          }
+          enqueue(home.promoBanner?.image);
+          enqueue(home.promoBanner?.mobileImage);
+          for (const p of [...(home.newArrivals || []), ...(home.bestSellers || []), ...(home.promoBannerProducts || [])]) {
+            if (p?.defaultImage) enqueue(`${p.defaultImage}?w=${w}&q=82`);
+            if (p?.hoverImage) enqueue(`${p.hoverImage}?w=${w}&q=82`);
+          }
+        }
+        const prods = prodRes.status === 'fulfilled' ? prodRes.value?.data : null;
+        if (Array.isArray(prods)) {
+          for (const p of prods) {
+            if (p?.defaultImage) enqueue(`${p.defaultImage}?w=${w}&q=82`);
+          }
+        }
+        flushQueue();
+      }).catch(() => {});
+    };
+
+    if (document.readyState === 'complete') {
+      window.setTimeout(warmStorefrontAssets, 250);
+    } else {
+      window.addEventListener('load', () => window.setTimeout(warmStorefrontAssets, 250), { once: true });
+    }
 
     scanTitles();
     scanBadges();
