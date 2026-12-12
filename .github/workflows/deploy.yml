@@ -160,11 +160,15 @@ jobs:
                 podman volume exists nisa-caddy-config >/dev/null 2>&1 || podman volume create nisa-caddy-config >/dev/null
                 printf '%s\n' 'nisamodestwear.com, www.nisamodestwear.com, nisamodestwear.duckdns.org {' "    reverse_proxy 127.0.0.1:\${APP_PORT}" '}' > "\${TARGET}/Caddyfile"
                 podman run --rm -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" docker.io/library/caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-                podman rm -f nisa-caddy >/dev/null 2>&1 || true
-                podman run -d --name nisa-caddy --restart unless-stopped --network=host \
-                  -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
-                  -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" \
-                  docker.io/library/caddy:2 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+                if [ "\$(podman inspect -f '{{.State.Running}}' nisa-caddy 2>/dev/null || echo false)" = "true" ]; then
+                  podman exec nisa-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+                else
+                  podman rm -f nisa-caddy >/dev/null 2>&1 || true
+                  podman run -d --name nisa-caddy --restart unless-stopped --network=host \
+                    -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
+                    -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" \
+                    docker.io/library/caddy:2 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+                fi
                 for domain in nisamodestwear.com www.nisamodestwear.com nisamodestwear.duckdns.org; do
                   HTTPS_READY=false
                   for attempt in \$(seq 1 45); do
