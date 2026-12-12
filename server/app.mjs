@@ -629,6 +629,7 @@ export function createApp({ store, serveStatic = true }) {
       if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
         return next();
       }
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
       res.sendFile(path.join(DIST_DIR, 'index.html'));
     });
   }
