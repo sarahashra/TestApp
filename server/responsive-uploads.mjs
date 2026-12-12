@@ -18,13 +18,31 @@ function loadVariantManifest(rootDir) {
   return {};
 }
 
+function buildLookup(manifest) {
+  const byPath = new Map();
+  for (const [key, entry] of Object.entries(manifest)) {
+    if (!entry || !Array.isArray(entry.variants) || entry.variants.length === 0) continue;
+    const sorted = [...entry.variants].sort((a, b) => a[0] - b[0]);
+    const normalized = { ...entry, variants: sorted };
+    byPath.set(key, normalized);
+    // Also index `.webp` sibling for `.jpg`/`.jpeg` entries rewritten on the client.
+    if (/\.(jpe?g)$/i.test(key)) {
+      const webpSibling = key.replace(/\.(jpe?g)$/i, '.webp');
+      if (!byPath.has(webpSibling)) {
+        byPath.set(webpSibling, normalized);
+      }
+    }
+  }
+  return byPath;
+}
+
 /**
  * Middleware mounted on `/uploads` that serves pre-generated responsive WebP
- * variants when `?w=` is requested or when a JPEG asset is requested by a
- * WebP-capable browser.
+ * variants when `?w=` is requested or when a WebP-capable browser requests an
+ * asset that has a smaller pre-generated variant.
  */
 export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundledDir }) {
-  const manifest = loadVariantManifest(rootDir);
+  const lookup = buildLookup(loadVariantManifest(rootDir));
 
   const variantExists = (relFromUploads) => {
     const cleanRel = relFromUploads.replace(/^\/+/, '');
@@ -44,10 +62,8 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
       return next();
     }
 
-    const entry = manifest[`/uploads${decodedPath}`];
-    if (!entry || !Array.isArray(entry.variants) || entry.variants.length === 0) {
-      return next();
-    }
+    const entry = lookup.get(`/uploads${decodedPath}`);
+    if (!entry) return next();
 
     const accept = String(req.headers.accept || '');
     const explicitlyWebp = /\bimage\/webp\b/i.test(accept);
@@ -59,17 +75,16 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
     if (rawW !== undefined) {
       const requestedWidth = Number(rawW);
       if (Number.isFinite(requestedWidth) && requestedWidth > 0 && acceptsWebp) {
-        const sorted = [...entry.variants].sort((a, b) => a[0] - b[0]);
-        const match = sorted.find(([vw]) => vw >= requestedWidth);
+        const effectiveWidth = requestedWidth <= 540 ? 400 : requestedWidth;
+        const match = entry.variants.find(([vw]) => vw >= effectiveWidth);
         if (match) {
           chosenUrl = match[1];
-        } else if (requestedWidth < entry.w) {
-          chosenUrl = sorted[sorted.length - 1][1];
+        } else if (effectiveWidth < entry.w) {
+          chosenUrl = entry.variants[entry.variants.length - 1][1];
         }
       }
-    } else if (/\.(jpe?g)$/i.test(decodedPath) && explicitlyWebp) {
-      const sorted = [...entry.variants].sort((a, b) => a[0] - b[0]);
-      chosenUrl = sorted[sorted.length - 1][1];
+    } else if (/\.(jpe?g|webp)$/i.test(decodedPath) && explicitlyWebp) {
+      chosenUrl = entry.variants[entry.variants.length - 1][1];
     }
 
     if (!chosenUrl) return next();
@@ -77,9 +92,7 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
     const relFromUploads = chosenUrl.replace(/^\/uploads/, '');
     if (!variantExists(relFromUploads)) return next();
 
-    if (/\.(jpe?g)$/i.test(decodedPath)) {
-      res.vary('Accept');
-    }
+    res.vary('Accept');
     req.url = encodeURI(relFromUploads);
     return next();
   };

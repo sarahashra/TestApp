@@ -25,6 +25,15 @@ test('serves responsive WebP variants for ?w= queries and WebP-capable JPEG requ
     fs.statSync(path.join(process.cwd(), 'public/uploads/hero/hero-1793920492850-cstvjcm-1024w.webp')).size
   );
 
+  // 1b. WebP sibling of JPEG hero image with Accept: image/webp -> serves 1024w.webp variant
+  const heroWebpSibling = await fetch(`${base}/uploads/hero/hero-1793920492850-cstvjcm.webp`, {
+    headers: { Accept: 'image/webp,image/*,*/*' },
+  });
+  assert.equal(heroWebpSibling.status, 200);
+  assert.equal(heroWebpSibling.headers.get('content-type'), 'image/webp');
+  const heroWebpSiblingBytes = Buffer.from(await heroWebpSibling.arrayBuffer());
+  assert.equal(heroWebpSiblingBytes.length, heroWebpBytes.length);
+
   // 2. JPEG hero image without WebP Accept -> serves original JPEG
   const heroJpg = await fetch(`${base}/uploads/hero/hero-1793920492850-cstvjcm.jpg`, {
     headers: { Accept: 'image/jpeg' },
