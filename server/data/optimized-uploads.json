@@ -313,5 +313,40 @@
     "path": "products/product-1789949984333-x52mdyc.webp",
     "previous": "b6dc62d14ebfcd1bfdfd3ae2f85bc35a9c0b983ff7273dfd66e7e3d99003aec4",
     "optimized": "3e903f53ef3e13e2cc9613f7ce67aaeb1a89d0e066c47d04dd01f643fb632c0b"
+  },
+  {
+    "path": "collections/collection-1780526511821-wmaij06.jpeg",
+    "previous": "d57a2115ef7bdf42513d7418f7bf39fa0517fad202507c5531f70c477f3b785f",
+    "optimized": "479bfccf9f46d5b475aca06692dc452b370ae0ce73a1c1b175f72bb946f284dc"
+  },
+  {
+    "path": "collections/collection-1793851084594-2yufm80.jpg",
+    "previous": "5232d28d7fe3b7ebcc7cc4c4bf288686736e599054942f804eec50a5223dc119",
+    "optimized": "b534dfa9eee904532d938fe217484558e3159c6e0cde50bc9b47b4dd5d23f1e8"
+  },
+  {
+    "path": "hero/hero-1780340160935-wupn2fp.jpg",
+    "previous": "c69cad6bab7f39c15566fbb55f46fafb8287ca1b5128fa60ffbc33c02e622a09",
+    "optimized": "651a290cf94083698e220fc5ff509c770f3e94c483e5bb3eb28001cc0ff5d7a8"
+  },
+  {
+    "path": "hero/hero-1793920492850-cstvjcm.jpg",
+    "previous": "fd92c19ec23ee60d13e1830e1addb205c0950cb9799c84d7ba0167df10a14aff",
+    "optimized": "ec73b247fb8be1f909578c3449b62107301c5d61860482639bc1b6b5472c2be4"
+  },
+  {
+    "path": "hero/hero-1794063168123-amen6p6.jpeg",
+    "previous": "b708050fde27348bcf99e84182ea1ab669e3640814aa435283c3934ccc6bc038",
+    "optimized": "1aa15ba01572e98859b287878d2ddf8129682a5055074d5a02632732c01f9cc9"
+  },
+  {
+    "path": "promo/mobile/promo-mobile-1793850752338-nysu5ay.jpg",
+    "previous": "8bf46a8a432b157fe59dc4141ff4bd7239e98234b11b01de5a0da5d12b1bf3c9",
+    "optimized": "cd255e9b2578c54932b72e0c4e33e48d6aa5f113f77dffa1ce558abc3fe5b620"
+  },
+  {
+    "path": "promo/promo-1793850907866-wggzp74.jpg",
+    "previous": "3d89bf60e63ddf6d67b7520733f39fe53d3d7ac7888f7d2c18f84ee1588e6300",
+    "optimized": "c7919f141365c4b0df9201c6ab1ff7c6e9920ab82fecd98f3e18af1090258ff8"
   }
 ]

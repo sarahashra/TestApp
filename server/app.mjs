@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { slugify } from './seed-helpers.mjs';
 import { capturedContent, capturedHome, createReferenceStorefront } from './reference-storefront.mjs';
+import { createResponsiveUploadsMiddleware } from './responsive-uploads.mjs';
 import { registerCustomerAuth } from './customer-auth.mjs';
 import { registerMetaPixelSettings } from './meta-pixel-settings.mjs';
 import { registerMetaCatalog } from './meta-catalog.mjs';
@@ -59,9 +60,12 @@ export function createApp({ store, serveStatic = true }) {
   });
 
   if (serveStatic) {
-    app.use('/uploads', express.static(path.join(PUBLIC_DIR, 'uploads'), { maxAge: '1h' }));
+    const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+    const bundledUploadsDir = path.join(DIST_DIR, 'uploads');
+    app.use('/uploads', createResponsiveUploadsMiddleware({ rootDir: ROOT_DIR, uploadsDir, bundledDir: bundledUploadsDir }));
+    app.use('/uploads', express.static(uploadsDir, { maxAge: '1h' }));
     // Bundled uploads are the fallback when an image is absent from the persistent volume.
-    app.use('/uploads', express.static(path.join(DIST_DIR, 'uploads'), { maxAge: '1h' }));
+    app.use('/uploads', express.static(bundledUploadsDir, { maxAge: '1h' }));
   }
 
   function requireAdmin(req, res, next) {
@@ -591,7 +595,21 @@ export function createApp({ store, serveStatic = true }) {
 
   if (serveStatic && fs.existsSync(DIST_DIR)) {
     app.get(/^\/admin(?:\/.*)?$/, (_req, res) => res.sendFile(path.join(DIST_DIR, 'admin.html')));
-    app.use(express.static(DIST_DIR));
+    app.use(
+      express.static(DIST_DIR, {
+        setHeaders(res, filePath) {
+          const rel = path.relative(DIST_DIR, filePath).replace(/\\/g, '/');
+          if (
+            rel.startsWith('assets/') ||
+            rel.startsWith('media/') ||
+            rel.startsWith('fonts/') ||
+            /^(?:main|chunk|styles)-[A-Z0-9]+\.(?:js|css)$/i.test(rel)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
     app.use((req, res, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
         return next();

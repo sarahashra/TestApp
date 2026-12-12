@@ -21,6 +21,7 @@ COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server ./server
+COPY --from=builder /app/src/data/image-variants.json ./src/data/image-variants.json
 COPY --from=builder /app/public/uploads ./public/uploads
 
 RUN rm -f /app/server/data/*.db* && mkdir -p /app/data /app/public/uploads
