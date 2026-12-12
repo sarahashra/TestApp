@@ -38,7 +38,10 @@ try {
   const isCacheableGet = (pathname) =>
     cacheableReadPaths.has(pathname) ||
     pathname === '/api/store/version' ||
-    /^\/api\/products\/[^/]+\/related$/.test(pathname);
+    pathname === '/api/products' ||
+    /^\/api\/products\/[^/]+$/.test(pathname) ||
+    /^\/api\/products\/[^/]+\/related$/.test(pathname) ||
+    /^\/api\/store\/page\/[^/]+$/.test(pathname);
 
   const cacheKeyFor = (url) => {
     if (url.pathname === '/api/store/version') {
