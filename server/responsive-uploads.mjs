@@ -77,11 +77,7 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
       if (Number.isFinite(requestedWidth) && requestedWidth > 0 && acceptsWebp) {
         const effectiveWidth = requestedWidth <= 540 ? 400 : requestedWidth;
         const match = entry.variants.find(([vw]) => vw >= effectiveWidth);
-        if (match) {
-          chosenUrl = match[1];
-        } else if (effectiveWidth < entry.w) {
-          chosenUrl = entry.variants[entry.variants.length - 1][1];
-        }
+        chosenUrl = match ? match[1] : entry.variants[entry.variants.length - 1][1];
       }
     } else if (/\.(jpe?g|webp)$/i.test(decodedPath) && explicitlyWebp) {
       chosenUrl = entry.variants[entry.variants.length - 1][1];

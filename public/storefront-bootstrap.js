@@ -21,7 +21,7 @@ try {
   if (window.__nisaNetworkDedupInstalled) return;
   window.__nisaNetworkDedupInstalled = true;
 
-  const READ_TTL_MS = 30_000;
+  const READ_TTL_MS = 5 * 60_000;
   const VERSION_TTL_MS = 5 * 60_000;
   const PING_THROTTLE_MS = 40_000;
 
@@ -39,6 +39,7 @@ try {
     cacheableReadPaths.has(pathname) ||
     pathname === '/api/store/version' ||
     pathname === '/api/products' ||
+    pathname.startsWith('/api/products/filters/') ||
     /^\/api\/products\/[^/]+$/.test(pathname) ||
     /^\/api\/products\/[^/]+\/related$/.test(pathname) ||
     /^\/api\/store\/page\/[^/]+$/.test(pathname);
