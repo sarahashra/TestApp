@@ -864,6 +864,39 @@ test('product detail preserves the original gallery and real variant availabilit
   assert.ok(product.availability.colors.some(c => c.outOfStock));
   assert.ok(product.deliveredBuyerCount>0);
 });
+test('product prices and discounts do not leak stale snapshot sizePrices or discountPercent when selecting colors', async () => {
+  const juna = store.getProductByIdOrSlug('jna-shirt-dress');
+  assert.ok(juna);
+  const { json: { data: { product: junaDetail } } } = await request(
+    `/products/${juna.id}?color=${encodeURIComponent(juna.colors[1].color)}`
+  );
+  assert.equal(junaDetail.price, juna.price);
+  assert.deepEqual(junaDetail.sizePrices, []);
+  assert.equal(junaDetail.discountPercent, 0);
+
+  const rawJuna = data.products.find(p => p.id === juna.id);
+  const originalPrice = rawJuna.price;
+  const originalDiscount = rawJuna.discount_price;
+  try {
+    rawJuna.price = 3750;
+    rawJuna.discount_price = null;
+    const { json: { data: list } } = await request('/products?limit=100');
+    const listed = list.find(p => p.id === juna.id);
+    assert.equal(listed.price, 3750);
+    assert.deepEqual(listed.sizePrices, []);
+    assert.equal(listed.discountPercent, 0);
+
+    const { json: { data: { product: selected } } } = await request(
+      `/products/${juna.id}?color=${encodeURIComponent(juna.colors[1].color)}`
+    );
+    assert.equal(selected.price, 3750);
+    assert.deepEqual(selected.sizePrices, []);
+    assert.equal(selected.discountPercent, 0);
+  } finally {
+    rawJuna.price = originalPrice;
+    rawJuna.discount_price = originalDiscount;
+  }
+});
 test('every catalog color has its own gallery without repeated or shared photos', async () => {
   const {json: {data: products}} = await request('/products?limit=100');
   for (const product of products) {

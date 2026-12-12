@@ -60,8 +60,14 @@ function productForStorefront(product, selectedColor) {
       colorMedia[color] = {default: asMedia(group[0]), ...(group[1] ? {hover: asMedia(group[1])} : {})};
     }
   }
+  const hasDiscount =
+    product.discountPrice != null &&
+    product.discountPrice < product.price &&
+    product.price > 0;
   const result = {
     ...original, ...product,
+    sizePrices: [],
+    discountPercent: hasDiscount ? Math.round((1 - product.discountPrice / product.price) * 100) : 0,
     media: {...original.media, ...product.media},
     colors: colors.map(({color}) => color),
     colorMedia,
