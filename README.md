@@ -1,16 +1,16 @@
 # Nisa Modest Wear — Storefront, Admin Panel & Backend
 
-The public storefront now uses the original versioned Nisa frontend captured from `https://www.nisamodestwear.com/en` on 27 November 2026, including its components, styles, fonts, animations, responsive layouts and English/Arabic routes. The existing React administration panel remains at `/admin`.
+Both the public storefront and the React administration panel are native React + TypeScript apps built on demand by Vite (`index.html` → `src/main.tsx`, `admin.html` → `src/admin-main.tsx`). There are no prebuilt/dumped bundles in `public/` — only real assets (`uploads/`, `fonts/`, `icons/`, manifest). The storefront replicates the original Angular bundle's behavior 1:1 (routes `/{en|ar}/...`, catalog/checkout/auth/account/AI-chat/reviews/promo/consent/analytics); see `docs/migration-parity.md`.
 
-The original compiled frontend is in `public/main-7B2C8OWX.js`, `public/chunk-*.js` and `public/styles-KD5V44Q4.css`. `server/reference-storefront.mjs` adapts its public API contracts to the local database. The 36-product catalog, galleries, reviews, store policies and checkout options are captured in `server/data/reference-snapshot.json`; images and fonts are served locally. The original Angular source project is not included in the public deployment, so these storefront assets are compiled distributions, not editable Angular source files.
+`server/reference-storefront.mjs` adapts the public API contracts to the local database, and `server/account-storefront.mjs` serves customer orders/wishlist/addresses. The 36-product catalog data is captured in `server/data/reference-snapshot.json`; images and fonts are served locally.
 
 ## Performance & edge delivery
 
 Production traffic is fronted by Cloudflare, and the origin stays on the 1 vCPU host. The hot path is kept off Node:
 
-* Public storefront reads go through `/api-edge/<path>.js?_b=<2-minute bucket>` (see `public/storefront-bootstrap.js`). Cloudflare caches `.js` responses by default, so home/catalog/category/product JSON is served from the edge; the time bucket bounds staleness to two minutes without manual purges. `server/edge-cache.mjs` rewrites the alias back to the real `/api/...` route and only allows an explicit allowlist of public cacheable paths (admin, auth, account, profile, cookie-consent and promotion paths are refused).
+* Public storefront reads go through `/api-edge/<path>.js?_b=<2-minute bucket>` (see `src/api/client.ts`). Cloudflare caches `.js` responses by default, so home/catalog/category/product JSON is served from the edge; the time bucket bounds staleness to two minutes without manual purges. `server/edge-cache.mjs` rewrites the alias back to the real `/api/...` route and only allows an explicit allowlist of public cacheable paths (admin, auth, account, profile, cookie-consent and promotion paths are refused).
 * Storefront API responses point at pre-generated WebP variants: `?w=800` for products/collections on desktop and `?w=400` for mobile card views, `?w=1024`/`?w=640` for hero/promo, and `?w=400` for feedback. Product detail galleries keep `?w=800` so zoomed photos stay sharp. `server/responsive-uploads.mjs` serves the matching file, which takes a typical product image from ~400–500 KB down to ~60 KB (800w) or ~17 KB (400w).
-* Images load eagerly (no lazy loading / load-on-scroll); the hero image is preloaded at its exact responsive URL.
+* Images load eagerly (no lazy loading / load-on-scroll); catalog loads all products in one request; brand fonts are preloaded in the shell.
 * Hashed JS/CSS/fonts are cached immutably and HTML is revalidated. The server sets these headers and `public/_headers` mirrors them for Netlify/Cloudflare Pages.
 
 Run exactly what CI runs:

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { Lang, Product, RouteState, StoreData } from '../types';
+import { Lang, Product, LegacyRouteState, StoreData } from '../types';
 import { UI_COPY } from '../i18n';
 import { HeroOverlay } from './HeroOverlay';
 import { ProductCard } from './ProductCard';
@@ -11,7 +11,7 @@ interface HomeViewProps {
   storeData: StoreData;
   lang: Lang;
   wishlistIds: string[];
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
   onSelectProduct: (product: Product) => void;
   onToggleWishlist: (productId: string) => void;
   onQuickAdd: (product: Product, color: string, size: string) => void;

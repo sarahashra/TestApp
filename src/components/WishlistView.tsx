@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react';
-import { Lang, Product, RouteState } from '../types';
+import { Lang, Product, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 import { ProductCard } from './ProductCard';
 
@@ -8,7 +8,7 @@ interface WishlistViewProps {
   wishlistIds: string[];
   lang: Lang;
   currencySymbol: string;
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
   onSelectProduct: (product: Product) => void;
   onToggleWishlist: (productId: string) => void;
   onQuickAdd: (product: Product, color: string, size: string) => void;

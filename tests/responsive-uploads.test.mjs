@@ -92,7 +92,11 @@ test('caches hashed storefront bundles immutably and keeps optimized-uploads man
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  const jsRes = await fetch(`${base}/main-7B2C8OWX.js`);
+  // Vite-built storefront assets are immutable-cached (no dumped bundles).
+  const idx = await (await fetch(`${base}/en`)).text();
+  const asset = idx.match(/\/assets\/[A-Za-z0-9_-]+\.js/)?.[0];
+  assert.ok(asset, 'storefront shell should reference a Vite asset');
+  const jsRes = await fetch(`${base}${asset}`);
   assert.equal(jsRes.status, 200);
   assert.equal(jsRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 });

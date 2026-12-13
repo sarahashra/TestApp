@@ -26,6 +26,7 @@ import { registerAdminMonitoring } from './admin-monitoring.mjs';
 import { registerPromoModals } from './promo-modals.mjs';
 import { homeFeedback, registerProductFeedback } from './product-feedback.mjs';
 import { readStoreSettings, registerStoreSettings } from './store-settings.mjs';
+import { registerAccountStorefront } from './account-storefront.mjs';
 import { overdueOrders, registerReminderJob } from './store-notifications.mjs';
 import { edgeApiCacheMiddleware } from './edge-cache.mjs';
 
@@ -114,6 +115,7 @@ export function createApp({ store, serveStatic = true }) {
   registerPromoModals(app, store, requireAdmin);
   registerProductFeedback(app, store, requireAdmin, getCustomer);
   registerStoreSettings(app, store, requireAdmin, { capturedHome, capturedContent });
+  registerAccountStorefront(app, store, getCustomer);
   registerReminderJob(app, store);
   app.use('/api', createReferenceStorefront({ store, requireAdmin, getCustomer }));
 
@@ -612,16 +614,10 @@ export function createApp({ store, serveStatic = true }) {
           const rel = path.relative(DIST_DIR, filePath).replace(/\\/g, '/');
           if (
             rel.startsWith('assets/') ||
-            rel.startsWith('media/') ||
-            rel.startsWith('fonts/') ||
-            /^(?:main|chunk|styles)-[A-Z0-9]+\.(?:js|css)$/i.test(rel)
+            rel.startsWith('fonts/')
           ) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           } else if (
-            rel === 'storefront-bootstrap.js' ||
-            rel === 'nisa-motion.css' ||
-            rel === 'nisa-theme.css' ||
-            rel === 'color-filter-swatches.css' ||
             rel === 'manifest.webmanifest' ||
             rel.startsWith('icons/')
           ) {

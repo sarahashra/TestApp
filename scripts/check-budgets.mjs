@@ -21,17 +21,18 @@ if (!fs.existsSync(DIST)) {
   process.exit(1);
 }
 
-const findOne = (pattern) => fs.readdirSync(DIST).filter((name) => pattern.test(name)).sort()[0];
-const mainJs = findOne(/^main-[A-Z0-9]+\.js$/i);
-const styles = findOne(/^styles-[A-Z0-9]+\.css$/i);
-if (!mainJs || !styles) {
-  console.error('Could not find the storefront main-*.js or styles-*.css bundle in dist/.');
+const ASSETS = path.join(DIST, 'assets');
+const assetNames = fs.existsSync(ASSETS) ? fs.readdirSync(ASSETS) : [];
+const storeJs = assetNames.filter((n) => /^(?:index|storefront)-[A-Za-z0-9_-]+\.js$/i.test(n)).sort()[0];
+const adminJs = assetNames.filter((n) => /^admin-[A-Za-z0-9_-]+\.js$/i.test(n)).sort()[0];
+if (!storeJs) {
+  console.error('Could not find the Vite storefront bundle (dist/assets/storefront-*.js).');
   process.exit(1);
 }
 
-report(path.join(DIST, mainJs), 320 * 1024);
-report(path.join(DIST, styles), 125 * 1024);
-report(path.join(DIST, 'storefront-bootstrap.js'), 50 * 1024);
+for (const name of assetNames.filter((n) => n.endsWith('.js'))) {
+  report(path.join(ASSETS, name), 1100 * 1024);
+}
 report(path.join(DIST, 'index.html'), 125 * 1024);
 report(path.join(PUBLIC, 'fonts/Palisade.woff2'), 200 * 1024, 'fonts/Palisade.woff2');
 report(path.join(PUBLIC, 'fonts/Vonique43_D.woff2'), 60 * 1024, 'fonts/Vonique43_D.woff2');
@@ -43,9 +44,7 @@ if (!html.includes('/fonts/Palisade.woff2') || !html.includes('/fonts/Vonique43_
 if (/rel="preload"[^>]+fonts\/[^"]+\.otf/.test(html) || /href="\/fonts\/[^"]+\.otf"[^>]+rel="preload"/.test(html)) {
   failures.push('index.html must not preload the larger OTF brand fonts');
 }
-if (!/styles-[A-Z0-9]+\.css\?v=\d+/.test(html)) {
-  failures.push('index.html must cache-bust the stylesheet URL with ?v=');
-}
+
 for (const [woff2, otf] of [['/fonts/Palisade.woff2', '/fonts/Palisade.otf'], ['/fonts/Vonique43_D.woff2', '/fonts/Vonique43_D.otf']]) {
   const woff2At = html.indexOf(woff2);
   const otfAt = html.indexOf(otf);

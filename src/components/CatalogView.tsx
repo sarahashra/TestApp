@@ -1,181 +1,200 @@
-import { useMemo, useState } from 'react';
-import { Category, Lang, Product } from '../types';
+import { useEffect, useState } from 'react';
+import { Category, CatalogQuery, Lang, Product } from '../types';
 import { matchCategorySlug, UI_COPY } from '../i18n';
+import { api } from '../api/client';
+import { normalizeProducts } from '../api/normalize';
+import { navigateTo } from '../router';
 import { ProductCard } from './ProductCard';
 
 interface CatalogViewProps {
-  products: Product[];
-  categories: Category[];
   lang: Lang;
   currencySymbol: string;
-  initialCategory?: string;
-  initialSearch?: string;
+  categories: Category[];
+  query: CatalogQuery;
   wishlistIds: string[];
-  onCategoryChange: (categorySlug?: string) => void;
-  onSelectProduct: (product: Product) => void;
   onToggleWishlist: (productId: string) => void;
+  onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product, color: string, size: string) => void;
 }
 
-type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'sale';
+interface ColorOption { value: string; productCount: number }
+interface SortOption { value: string; labelEn: string; labelAr: string }
 
-export function CatalogView({
-  products,
-  categories,
-  lang,
-  currencySymbol,
-  initialCategory,
-  initialSearch,
-  wishlistIds,
-  onCategoryChange,
-  onSelectProduct,
-  onToggleWishlist,
-  onQuickAdd,
-}: CatalogViewProps) {
+const SORT_FALLBACK: SortOption[] = [
+  { value: 'CREATED_DESC', labelEn: 'Newest', labelAr: 'الأحدث' },
+  { value: 'PRICE_ASC', labelEn: 'Price: Low to High', labelAr: 'السعر: من الأقل للأعلى' },
+  { value: 'PRICE_DESC', labelEn: 'Price: High to Low', labelAr: 'السعر: من الأعلى للأقل' },
+  { value: 'TITLE_ASC', labelEn: 'Title A–Z', labelAr: 'العنوان أ–ي' },
+  { value: 'BEST_SELLING', labelEn: 'Best selling', labelAr: 'الأكثر مبيعاً' },
+];
+
+export function CatalogView({ lang, currencySymbol, categories, query, wishlistIds, onToggleWishlist, onSelectProduct, onQuickAdd }: CatalogViewProps) {
   const t = UI_COPY[lang];
-  const [search, setSearch] = useState(initialSearch || '');
-  const [sortBy, setSortBy] = useState<SortMode>('featured');
-  const [inStockOnly, setInStockOnly] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [searchDraft, setSearchDraft] = useState(query.search || '');
+  const [colors, setColors] = useState<ColorOption[]>([]);
+  const [sorts, setSorts] = useState<SortOption[]>(SORT_FALLBACK);
+  const [minPrice, setMinPrice] = useState(query.minPrice != null ? String(query.minPrice) : '');
+  const [maxPrice, setMaxPrice] = useState(query.maxPrice != null ? String(query.maxPrice) : '');
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = products.filter((p) => {
-      if (initialCategory && !matchCategorySlug(p.categoryName.en, initialCategory)) {
-        return false;
-      }
-      if (inStockOnly && p.stock <= 0) {
-        return false;
-      }
-      if (q) {
-        const hay = `${p.name.en} ${p.name.ar} ${p.categoryName.en} ${p.categoryName.ar}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+  const update = (patch: Partial<CatalogQuery>) => {
+    navigateTo({ view: 'catalog', lang, query: { ...query, ...patch, page: patch.page ?? 1 } });
+  };
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    const params = new URLSearchParams({
+      page: String(query.page || 1), limit: '100', status: 'ACTIVE',
+      sort: query.sort || 'CREATED_DESC', for: 'storefront',
     });
+    if (query.category) params.set('category', query.category);
+    if (query.search) params.set('search', query.search);
+    if (query.color) params.set('color', query.color);
+    if (query.availability && query.availability !== 'all') params.set('availability', query.availability);
+    if (query.newArrival != null) params.set('newArrival', String(query.newArrival));
+    if (query.minPrice != null) params.set('minPrice', String(query.minPrice));
+    if (query.maxPrice != null) params.set('maxPrice', String(query.maxPrice));
+    if (query.minRating != null) params.set('minRating', String(query.minRating));
+    api.get(`/api/products?${params}`, { skipCache: true })
+      .then((res) => {
+        if (!active) return;
+        setProducts(normalizeProducts(res.data));
+        const pg = res.pagination;
+        setTotal(pg?.total ?? normalizeProducts(res.data).length);
+        setTotalPages(pg?.totalPages ?? 1);
+        setLoading(false);
+      })
+      .catch(() => { if (active) { setProducts([]); setLoading(false); } });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(query)]);
 
-    const sorted = [...list];
-    if (sortBy === 'price-asc') {
-      sorted.sort((a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price));
-    } else if (sortBy === 'price-desc') {
-      sorted.sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
-    } else if (sortBy === 'sale') {
-      sorted.sort((a, b) => {
-        const aSale = a.discountPrice && a.discountPrice < a.price ? 1 : 0;
-        const bSale = b.discountPrice && b.discountPrice < b.price ? 1 : 0;
-        return bSale - aSale;
-      });
-    }
-    return sorted;
-  }, [products, initialCategory, inStockOnly, search, sortBy]);
+  useEffect(() => {
+    let active = true;
+    api.get<ColorOption[]>('/api/products/filters/colors').then((r) => { if (active && Array.isArray(r.data)) setColors(r.data); }).catch(() => {});
+    api.get<SortOption[]>('/api/products/filters/sort').then((r) => {
+      if (active && Array.isArray(r.data) && r.data.length) {
+        setSorts(r.data.map((s) => ({ value: s.value, labelEn: s.labelEn || s.value, labelAr: s.labelAr || s.labelEn || s.value })));
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
-  const activeCategoryObj = initialCategory
-    ? categories.find((c) => matchCategorySlug(c.name.en, initialCategory))
+  const activeCategoryObj = query.category
+    ? categories.find((c) => c.slug === query.category || matchCategorySlug(c.name.en, query.category || ''))
     : undefined;
 
   return (
     <section className="section">
       <div className="section-header" style={{ flexWrap: 'wrap' }}>
         <div>
-          <h1 className="section-title">
-            {activeCategoryObj
-              ? activeCategoryObj.name[lang] || activeCategoryObj.name.en
-              : t.allProducts}
-          </h1>
-          <span style={{ fontSize: '0.84rem', color: 'var(--color-neutral-muted)' }}>
-            {filtered.length} {t.resultsCount}
-          </span>
+          <h1 className="section-title">{activeCategoryObj ? activeCategoryObj.name[lang] || activeCategoryObj.name.en : t.allProducts}</h1>
+          <span style={{ fontSize: '0.84rem', color: 'var(--color-neutral-muted)' }}>{total} {t.resultsCount}</span>
         </div>
       </div>
 
       <div className="catalog-controls">
         <div className="category-pills">
-          <button
-            type="button"
-            className={`cat-pill ${!initialCategory ? 'active' : ''}`}
-            onClick={() => onCategoryChange(undefined)}
-          >
-            {t.allProducts}
-          </button>
+          <button type="button" className={`cat-pill ${!query.category ? 'active' : ''}`} onClick={() => update({ category: undefined })}>{t.allProducts}</button>
           {categories.map((cat) => {
-            const isActive = Boolean(
-              initialCategory && matchCategorySlug(cat.name.en, initialCategory)
-            );
+            const isActive = query.category === cat.slug || Boolean(query.category && matchCategorySlug(cat.name.en, query.category));
             return (
-              <button
-                key={cat.id}
-                type="button"
-                className={`cat-pill ${isActive ? 'active' : ''}`}
-                onClick={() => onCategoryChange(cat.slug)}
-              >
-                {cat.name[lang] || cat.name.en}
+              <button key={cat.id} type="button" className={`cat-pill ${isActive ? 'active' : ''}`}
+                disabled={cat.comingSoon}
+                onClick={() => { if (!cat.comingSoon) update({ category: cat.slug }); }}>
+                {cat.name[lang] || cat.name.en}{cat.comingSoon ? ` (${lang === 'ar' ? 'قريباً' : 'Soon'})` : ''}
               </button>
             );
           })}
         </div>
 
         <div className="catalog-filters-right">
-          <input
-            type="search"
-            className="catalog-search-input"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            aria-label={t.searchPlaceholder}
-          />
+          <input type="search" className="catalog-search-input" value={searchDraft}
+            onChange={(e) => setSearchDraft(e.target.value)}
+            onBlur={() => update({ search: searchDraft.trim() || undefined })}
+            onKeyDown={(e) => { if (e.key === 'Enter') update({ search: searchDraft.trim() || undefined }); }}
+            placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />
+
+          <select className="catalog-select" value={query.availability || 'all'}
+            onChange={(e) => update({ availability: e.target.value === 'all' ? undefined : e.target.value })}
+            aria-label={lang === 'ar' ? 'التوفر' : 'Availability'}>
+            <option value="all">{lang === 'ar' ? 'الكل' : 'All'}</option>
+            <option value="inStock">{t.inStockOnly}</option>
+            <option value="outOfStock">{t.outOfStock}</option>
+          </select>
 
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
-            <input
-              type="checkbox"
-              checked={inStockOnly}
-              onChange={(e) => setInStockOnly(e.target.checked)}
-            />
-            {t.inStockOnly}
+            <input type="checkbox" checked={Boolean(query.newArrival)}
+              onChange={(e) => update({ newArrival: e.target.checked || undefined })} />
+            {t.newArrivals}
           </label>
 
-          <select
-            className="catalog-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortMode)}
-            aria-label={t.sortLabel}
-          >
-            <option value="featured">{t.sortNewest}</option>
-            <option value="price-asc">{t.sortPriceAsc}</option>
-            <option value="price-desc">{t.sortPriceDesc}</option>
-            <option value="sale">{t.sortSale}</option>
+          <input type="number" min={0} className="catalog-search-input" style={{ width: 90 }} value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            onBlur={() => update({ minPrice: minPrice ? Number(minPrice) : undefined })}
+            placeholder={lang === 'ar' ? 'الأدنى' : 'Min'} aria-label="Min price" />
+          <input type="number" min={0} className="catalog-search-input" style={{ width: 90 }} value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            onBlur={() => update({ maxPrice: maxPrice ? Number(maxPrice) : undefined })}
+            placeholder={lang === 'ar' ? 'الأعلى' : 'Max'} aria-label="Max price" />
+
+          <select className="catalog-select" value={query.minRating || ''}
+            onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}
+            aria-label={lang === 'ar' ? 'التقييم' : 'Rating'}>
+            <option value="">{lang === 'ar' ? 'أي تقييم' : 'Any rating'}</option>
+            {[4, 3, 2, 1].map((n) => (<option key={n} value={n}>{n}★+</option>))}
+          </select>
+
+          <select className="catalog-select" value={query.sort || 'CREATED_DESC'}
+            onChange={(e) => update({ sort: e.target.value === 'CREATED_DESC' ? undefined : e.target.value })}
+            aria-label={t.sortLabel}>
+            {sorts.map((s) => (<option key={s.value} value={s.value}>{lang === 'ar' ? s.labelAr : s.labelEn}</option>))}
           </select>
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '56px 12px' }}>
-          <p style={{ marginBottom: 18, color: 'var(--color-neutral-muted)' }}>{t.noResults}</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setSearch('');
-              setInStockOnly(false);
-              onCategoryChange(undefined);
-            }}
-          >
-            {t.clearFilters}
+      {colors.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+          <button type="button" className={`cat-pill ${!query.color ? 'active' : ''}`} onClick={() => update({ color: undefined })}>
+            {lang === 'ar' ? 'كل الألوان' : 'All colors'}
           </button>
-        </div>
-      ) : (
-        <div className="product-grid">
-          {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              lang={lang}
-              currencySymbol={currencySymbol}
-              isWishlisted={wishlistIds.includes(product.id)}
-              onSelect={onSelectProduct}
-              onToggleWishlist={onToggleWishlist}
-              onQuickAdd={onQuickAdd}
-            />
+          {colors.map((c) => (
+            <button key={c.value} type="button" className={`cat-pill ${query.color === c.value ? 'active' : ''}`} onClick={() => update({ color: c.value })}>
+              {c.value} ({c.productCount})
+            </button>
           ))}
         </div>
+      )}
+
+      {loading ? (
+        <p role="status" style={{ padding: '32px 0' }}>…</p>
+      ) : products.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '56px 12px' }}>
+          <p style={{ marginBottom: 18, color: 'var(--color-neutral-muted)' }}>{t.noResults}</p>
+          <button type="button" className="btn" onClick={() => navigateTo({ view: 'catalog', lang, query: {} })}>{t.clearFilters}</button>
+        </div>
+      ) : (
+        <>
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} lang={lang} currencySymbol={currencySymbol}
+                isWishlisted={wishlistIds.includes(product.id)}
+                onSelect={onSelectProduct} onToggleWishlist={onToggleWishlist} onQuickAdd={onQuickAdd} />
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <nav aria-label={lang === 'ar' ? 'صفحات' : 'Pages'} style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 28, flexWrap: 'wrap' }}>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className={`cat-pill ${(query.page || 1) === n ? 'active' : ''}`}
+                  onClick={() => update({ page: n })} aria-current={(query.page || 1) === n ? 'page' : undefined}>{n}</button>
+              ))}
+            </nav>
+          )}
+        </>
       )}
     </section>
   );

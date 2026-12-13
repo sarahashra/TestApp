@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
 import { Search, X } from 'lucide-react';
 import rawStore from './data/store.json';
-import { CartItem, Category, Lang, Product, RouteState, StoreData } from './types';
+import { CartItem, Lang, LegacyRouteState, Product, RouteState, StoreData } from './types';
+import { buildPath, currentRoute, navigateTo, rememberLang, withLang } from './router';
 import { UI_COPY } from './i18n';
 import { Header } from './components/Header';
 import { SidebarDrawer } from './components/SidebarDrawer';
@@ -9,13 +10,28 @@ import { CartDrawer } from './components/CartDrawer';
 import { ProductModal } from './components/ProductModal';
 import { HomeView } from './components/HomeView';
 import { CatalogView } from './components/CatalogView';
-import { WishlistView } from './components/WishlistView';
 import { InfoPageView } from './components/InfoPageView';
 import { Footer } from './components/Footer';
+import { ProductView } from './components/ProductView';
+import { CheckoutView } from './components/CheckoutView';
+import { CartPageView, ContactView, OrderConfirmationView, SimplePageView, TrackOrderView, WishlistPageView } from './components/ExtraViews';
+import { AccountViews } from './components/AccountViews';
+import { getProfile, type CustomerUser } from './api/account';
+import { ChatWidget, CookieConsent, DarkToggle, PromoModal, ScrollChrome, SeasonalLayer } from './components/ChromeWidgets';
+import { applySeo, initAnalytics, setConsentState, startPresencePing, trackEvent, trackPageView } from './api/analytics';
+import { AUTH_REQUIRED_PAGES, GUEST_ONLY_PAGES } from './router';
 
-import { AdminApp } from './admin/AdminApp';
+import { lazy, Suspense } from 'react';
+const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
+import { api } from './api/client';
+import { normalizeProduct, normalizeStoreData } from './api/normalize';
 
-const fallbackStore = rawStore as StoreData;
+const fallbackStoreRaw = rawStore as unknown as StoreData;
+const fallbackStoreNormalized: StoreData = {
+  ...fallbackStoreRaw,
+  products: fallbackStoreRaw.products.map(normalizeProduct),
+};
+const fallbackStore = fallbackStoreNormalized;
 
 function loadStorage<T>(key: string, fallback: T): T {
   try {
@@ -31,8 +47,8 @@ export function App() {
     window.location.pathname.startsWith('/admin')
   );
   const [storeData, setStoreData] = useState<StoreData>(fallbackStore);
-  const [lang, setLang] = useState<Lang>(() => loadStorage<Lang>('nisa_lang', 'en'));
-  const [route, setRoute] = useState<RouteState>({ view: 'home' });
+  const [route, setRoute] = useState<RouteState>(() => currentRoute());
+  const lang: Lang = route.lang;
   const [cart, setCart] = useState<CartItem[]>(() => loadStorage<CartItem[]>('nisa_cart', []));
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadStorage<string[]>('nisa_wishlist', [])
@@ -43,82 +59,29 @@ export function App() {
   const [searchDraft, setSearchDraft] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [currentUser, setCurrentUser] = useState<CustomerUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const t = UI_COPY[lang];
 
   const refreshStoreFromBackend = useCallback(async () => {
     try {
       const [homeRes, catRes, prodRes] = await Promise.all([
-        fetch('/api/store/home'),
-        fetch('/api/categories'),
-        fetch('/api/products?limit=100'),
+        api.get<{ home: unknown }>('/api/store/home'),
+        api.get<{ categories: unknown }>('/api/categories'),
+        api.get<unknown>('/api/products?limit=100'),
       ]);
-      if (!homeRes.ok || !catRes.ok || !prodRes.ok) return;
-      const [homeJson, catJson, prodJson] = await Promise.all([
-        homeRes.json(),
-        catRes.json(),
-        prodRes.json(),
-      ]);
-      const home = homeJson.data?.home;
-      const categories: Category[] = catJson.data?.categories || fallbackStore.categories;
-      const products: Product[] = prodJson.data || fallbackStore.products;
+      const home = (homeRes.data as { home?: unknown } | undefined)?.home;
       if (!home) return;
-
-      setStoreData({
-        store: {
-          name: home.store?.storeName || fallbackStore.store.name,
-          logo: home.store?.logo || fallbackStore.store.logo,
-          favicon: home.store?.favicon || fallbackStore.store.favicon,
-          currency: home.store?.currency || fallbackStore.store.currency,
-          currencySymbol: home.store?.currencySymbol || fallbackStore.store.currencySymbol,
-          announcementBar: home.store?.announcementBar || fallbackStore.store.announcementBar,
-          socialLinks: home.store?.socialLinks || fallbackStore.store.socialLinks,
-          quickLinks: home.store?.quickLinks || fallbackStore.store.quickLinks,
-        },
-        categories,
-        heroSlides: (home.hero?.sections || fallbackStore.heroSlides).map(
-          (s: {
-            image: string;
-            title: { en: string; ar: string };
-            subtitle: { en: string; ar: string };
-            ctaLabel: { en: string; ar: string };
-            ctaUrl?: string;
-            ctaCategory?: string;
-          }) => ({
-            image: s.image,
-            title: s.title,
-            subtitle: s.subtitle,
-            ctaLabel: s.ctaLabel,
-            ctaCategory:
-              s.ctaCategory ??
-              (s.ctaUrl && s.ctaUrl.includes('category=')
-                ? s.ctaUrl.split('category=')[1].split('&')[0]
-                : ''),
-          })
-        ),
-        collections: (home.homeCollections || fallbackStore.collections).map(
-          (c: {
-            title: { en: string; ar: string };
-            image: string;
-            hoverImage?: string;
-            url?: string;
-            ctaCategory?: string;
-          }) => ({
-            title: c.title,
-            image: c.image,
-            hoverImage: c.hoverImage || '',
-            ctaCategory:
-              c.ctaCategory ??
-              (c.url && c.url.includes('category=') ? c.url.split('category=')[1].split('&')[0] : ''),
-          })
-        ),
-        promoBanner: home.promoBanner || fallbackStore.promoBanner,
-        newArrivalIds: (home.newArrivals || []).map((p: Product) => p.id),
-        bestSellerIds: (home.bestSellers || []).map((p: Product) => p.id),
-        promoProductIds: (home.promoBannerProducts || []).map((p: Product) => p.id),
-        feedbacks: home.feedbacks || fallbackStore.feedbacks,
-        products,
-      });
+      const categories = (catRes.data as { categories?: unknown } | undefined)?.categories;
+      setStoreData(
+        normalizeStoreData({
+          home,
+          categories: categories ?? fallbackStore.categories,
+          products: prodRes.data ?? fallbackStore.products,
+          fallback: fallbackStoreNormalized,
+        })
+      );
     } catch {
       // Fallback gracefully to bundled store.json if API offline
     }
@@ -127,20 +90,58 @@ export function App() {
   useEffect(() => {
     if (isAdminRoute) return;
     refreshStoreFromBackend();
+    let active = true;
+    getProfile().then((u) => { if (active) { setCurrentUser(u); setAuthChecked(true); } });
+    return () => { active = false; };
   }, [isAdminRoute, refreshStoreFromBackend]);
 
+  // Presence heartbeat (bundle analytics ping; consent/analytics init on consent).
   useEffect(() => {
-    const onPop = () => {
+    if (isAdminRoute) return;
+    const stop = startPresencePing(currentUser?.id);
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id, isAdminRoute]);
+
+  // Route-change SEO + pageview.
+  useEffect(() => {
+    if (isAdminRoute) return;
+    applySeo(route, storeData);
+    trackPageView(window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, isAdminRoute]);
+
+  // Product-view SEO with product data.
+  useEffect(() => {
+    if (route.view !== 'product') return;
+    const found = storeData.products.find(
+      (pr) => pr.id === route.idOrSlug || pr.slug[lang] === route.idOrSlug || pr.slug.en === route.idOrSlug
+    );
+    if (found) applySeo(route, storeData, found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, storeData.products]);
+
+  useEffect(() => {
+    const sync = () => {
       setIsAdminRoute(window.location.pathname.startsWith('/admin'));
+      const next = currentRoute();
+      // Normalize bare "/" to "/{lang}" like the bundle's "" -> "en" redirect.
+      const canonical = buildPath(next);
+      if (canonical !== window.location.pathname) {
+        window.history.replaceState({}, '', canonical + window.location.search);
+      }
+      rememberLang(next.lang);
+      setRoute(next);
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = isAdminRoute ? 'en' : lang;
     document.documentElement.dir = isAdminRoute ? 'ltr' : lang === 'ar' ? 'rtl' : 'ltr';
-    localStorage.setItem('nisa_lang', JSON.stringify(lang));
+    if (!isAdminRoute) rememberLang(lang);
   }, [lang, isAdminRoute]);
 
   useEffect(() => {
@@ -164,32 +165,93 @@ export function App() {
   };
 
   const openStorefront = () => {
-    window.history.pushState({}, '', '/');
+    window.history.pushState({}, '', `/${lang}`);
     setIsAdminRoute(false);
     window.scrollTo({ top: 0 });
   };
 
   if (isAdminRoute) {
-    return <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />;
+    return (
+      <Suspense fallback={null}>
+        <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />
+      </Suspense>
+    );
   }
 
   const navigate = (next: RouteState) => {
-    setRoute(next);
+    navigateTo(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const addToCart = (product: Product, color: string, size: string) => {
+  // Adapter for existing components that speak the legacy internal routes.
+  const legacyNavigate = (next: LegacyRouteState) => {
+    switch (next.view) {
+      case 'home':
+        navigate({ view: 'home', lang });
+        break;
+      case 'catalog':
+        navigate({
+          view: 'catalog',
+          lang,
+          query: { category: next.category, search: next.search },
+        });
+        break;
+      case 'wishlist':
+        navigate({ view: 'account', lang, page: 'wishlist' });
+        break;
+      case 'page':
+        navigate({ view: 'page', lang, slug: next.slug });
+        break;
+    }
+  };
+
+  const toggleLang = () => {
+    const nextLang: Lang = lang === 'en' ? 'ar' : 'en';
+    const swapped = withLang(window.location.pathname, nextLang);
+    window.history.pushState({}, '', swapped + window.location.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
+  // Auth guards (mirror bundle canActivate be/$e) + store-mode gates.
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (route.view === 'account') {
+      if (AUTH_REQUIRED_PAGES.includes(route.page) && authChecked && !currentUser) {
+        navigateTo({ view: 'account', lang: route.lang, page: 'login' });
+      } else if (GUEST_ONLY_PAGES.includes(route.page) && authChecked && currentUser) {
+        navigateTo({ view: 'account', lang: route.lang, page: 'dashboard' });
+      }
+    }
+  }, [route, currentUser, authChecked, isAdminRoute]);
+
+  useEffect(() => {
+    if (isAdminRoute || !storeData.store) return;
+    if (storeData.store.comingSoonMode && route.view !== 'coming-soon') {
+      navigateTo({ view: 'coming-soon', lang: route.lang });
+    } else if (storeData.store.underConstructionMode && route.view !== 'under-construction') {
+      navigateTo({ view: 'under-construction', lang: route.lang });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeData.store.comingSoonMode, storeData.store.underConstructionMode, route.view, isAdminRoute]);
+
+  const openProduct = (product: Product) => {
+    trackEvent('ViewContent', { content_ids: [product.id], value: product.discountPrice ?? product.price, currency: 'EGP' });
+    navigate({ view: 'product', lang, idOrSlug: product.slug[lang] || product.slug.en || product.id });
+  };
+
+  const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
     const key = `${product.id}__${color}__${size}`;
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.key === key);
       if (idx >= 0) {
         return prev.map((item, i) =>
-          i === idx ? { ...item, quantity: item.quantity + 1 } : item
+          i === idx ? { ...item, quantity: item.quantity + quantity } : item
         );
       }
-      return [...prev, { key, productId: product.id, color, size, quantity: 1 }];
+      return [...prev, { key, productId: product.id, color, size, quantity, variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock: product.stock }];
     });
     setToastMsg(t.addedToBag);
+    trackEvent('AddToCart', { value: quantity * (product.discountPrice ?? product.price), currency: 'EGP' });
     setCartOpen(true);
   };
 
@@ -218,7 +280,7 @@ export function App() {
   const handleHeaderSearch = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSearchOpen(false);
-    navigate({ view: 'catalog', search: searchDraft.trim() });
+    navigate({ view: 'catalog', lang, query: { search: searchDraft.trim() || undefined } });
   };
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
@@ -231,69 +293,135 @@ export function App() {
       <Header
         lang={lang}
         announcementText={announcementText}
+        announcementBackground={storeData.store.announcementBar.backgroundColor || undefined}
         logo={storeData.store.logo}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
         onOpenSidebar={() => setSidebarOpen(true)}
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
-        onNavigate={navigate}
+        onToggleLang={toggleLang}
+        onNavigate={legacyNavigate}
       />
 
       <main style={{ flex: 1 }}>
-        <div hidden={route.view !== 'home'}>
+        {route.view === 'home' && (
           <HomeView
-            isActive={route.view === 'home'}
+            isActive
             storeData={storeData}
             lang={lang}
             wishlistIds={wishlist}
-            onNavigate={navigate}
-            onSelectProduct={setSelectedProduct}
-            onToggleWishlist={toggleWishlist}
-            onQuickAdd={addToCart}
-          />
-        </div>
-
-        {route.view === 'catalog' && (
-          <CatalogView
-            key={`${route.category || 'all'}-${route.search || ''}`}
-            products={storeData.products}
-            categories={storeData.categories}
-            lang={lang}
-            currencySymbol={storeData.store.currencySymbol}
-            initialCategory={route.category}
-            initialSearch={route.search}
-            wishlistIds={wishlist}
-            onCategoryChange={(category) => navigate({ view: 'catalog', category })}
-            onSelectProduct={setSelectedProduct}
+            onNavigate={legacyNavigate}
+            onSelectProduct={openProduct}
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
           />
         )}
 
-        {route.view === 'wishlist' && (
-          <WishlistView
-            products={storeData.products}
-            wishlistIds={wishlist}
+        {route.view === 'catalog' && (
+          <CatalogView
             lang={lang}
             currencySymbol={storeData.store.currencySymbol}
-            onNavigate={navigate}
-            onSelectProduct={setSelectedProduct}
+            categories={storeData.categories}
+            query={route.query}
+            wishlistIds={wishlist}
             onToggleWishlist={toggleWishlist}
+            onSelectProduct={openProduct}
             onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'product' && (
+          <ProductView
+            idOrSlug={route.idOrSlug}
+            color={route.color}
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            lowStockThreshold={storeData.store.lowStockThreshold}
+            stockInfoThreshold={storeData.store.stockInfoThreshold}
+            wishlistIds={wishlist}
+            onToggleWishlist={toggleWishlist}
+            onAddToCart={(p, c, s2, q) => addToCart(p, c, s2, q)}
+            onOpenQuickView={setSelectedProduct}
+            onSelectProduct={openProduct}
+            onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'cart' && (
+          <CartPageView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            items={cart}
+            products={storeData.products}
+            onUpdateQty={updateQty}
+            onRemoveItem={removeCartItem}
+            onClearCart={() => setCart([])}
+          />
+        )}
+
+        {route.view === 'checkout' && (
+          <CheckoutView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            items={cart}
+            products={storeData.products}
+            discountCodeSupported={storeData.store.discountCodeSupported !== false}
+            userEmail={currentUser?.email}
+            onUpdateQty={updateQty}
+            onRemoveItem={removeCartItem}
+            onClearCart={() => setCart([])}
+            onOrderPlaced={() => { void refreshStoreFromBackend(); }}
+          />
+        )}
+
+        {route.view === 'order-confirmation' && <OrderConfirmationView lang={lang} />}
+        {route.view === 'track-order' && <TrackOrderView lang={lang} />}
+        {route.view === 'contact' && <ContactView lang={lang} />}
+        {route.view === 'coming-soon' && (
+          <SimplePageView lang={lang} title={storeData.store.comingSoonMessage?.[lang] || storeData.store.comingSoonMessage?.en || (lang === 'ar' ? 'قريباً' : 'Coming soon')} />
+        )}
+        {route.view === 'under-construction' && (
+          <SimplePageView lang={lang} title={storeData.store.underConstructionMessage?.[lang] || storeData.store.underConstructionMessage?.en || (lang === 'ar' ? 'تحت الإنشاء' : 'Under construction')} />
+        )}
+        {route.view === 'store-not-found' && (
+          <SimplePageView lang={lang} title={lang === 'ar' ? 'المتجر غير متاح' : 'Store not found'} />
+        )}
+        {(route.view === 'not-found' || route.view === 'pricing' || route.view === 'feedback-invite') && (
+          <SimplePageView lang={lang} title={lang === 'ar' ? 'الصفحة غير موجودة' : 'Page not found'} />
+        )}
+
+        {route.view === 'account' && route.page === 'wishlist' && (
+          <WishlistPageView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            products={storeData.products}
+            wishlistIds={wishlist}
+            onToggleWishlist={toggleWishlist}
+            onSelectProduct={openProduct}
+            onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'account' && route.page !== 'wishlist' && (
+          <AccountViews
+            lang={lang}
+            page={route.page}
+            id={route.id}
+            currentUser={currentUser}
+            onAuthChange={setCurrentUser}
           />
         )}
 
         {route.view === 'page' && (
-          <InfoPageView slug={route.slug} lang={lang} onNavigate={navigate} />
+          <InfoPageView slug={route.slug || 'about'} lang={lang} onNavigate={legacyNavigate} />
         )}
       </main>
 
       <Footer
         lang={lang}
         socialLinks={storeData.store.socialLinks}
-        onNavigate={navigate}
+        onNavigate={legacyNavigate}
         onOpenAdmin={openAdmin}
       />
 
@@ -303,8 +431,8 @@ export function App() {
         categories={storeData.categories}
         socialLinks={storeData.store.socialLinks}
         onClose={() => setSidebarOpen(false)}
-        onNavigate={navigate}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onNavigate={legacyNavigate}
+        onToggleLang={toggleLang}
       />
 
       <CartDrawer
@@ -318,7 +446,7 @@ export function App() {
         onRemoveItem={removeCartItem}
         onClearCart={() => setCart([])}
         onOrderCreated={refreshStoreFromBackend}
-        onKeepShopping={() => navigate({ view: 'catalog' })}
+        onKeepShopping={() => navigate({ view: 'catalog', lang, query: {} })}
       />
 
       <ProductModal
@@ -377,6 +505,20 @@ export function App() {
         </div>
       )}
 
+      <ChatWidget lang={lang} />
+      <PromoModal lang={lang} />
+      <CookieConsent
+        lang={lang}
+        onConsent={(v) => {
+          setConsentState(v);
+          if (v === 'all' || v === 'accepted') {
+            initAnalytics(storeData.store.googleAnalyticsId, window.nisaMetaPixelId || undefined);
+          }
+        }}
+      />
+      <DarkToggle lang={lang} />
+      <ScrollChrome />
+      <SeasonalLayer enabled={storeData.store.seasonalFloatingIcons?.enabled} icons={storeData.store.seasonalFloatingIcons?.icons} />
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">
           {toastMsg}

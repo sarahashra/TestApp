@@ -1,12 +1,13 @@
 import { useState, type SubmitEvent } from 'react';
 import { ArrowRight, ArrowUp } from 'lucide-react';
-import { Lang, RouteState } from '../types';
+import { Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
+import { api } from '../api/client';
 
 interface FooterProps {
   lang: Lang;
   socialLinks: { facebook?: string; instagram?: string; whatsapp?: string };
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
   onOpenAdmin: () => void;
 }
 
@@ -22,17 +23,9 @@ export function Footer({ lang, socialLinks, onNavigate, onOpenAdmin }: FooterPro
       return;
     }
     try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      if (res.ok) {
-        setStatus('ok');
-        setEmail('');
-      } else {
-        setStatus('err');
-      }
+      await api.post('/api/newsletter/subscribe', { email });
+      setStatus('ok');
+      setEmail('');
     } catch {
       setStatus('err');
     }

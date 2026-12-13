@@ -19,6 +19,12 @@ export interface ProductVariant {
   outOfStock: boolean;
 }
 
+export interface ProductMedia {
+  type: string;
+  url: string;
+  urlMobile?: string;
+}
+
 export interface Product {
   id: string;
   name: LocalizedText;
@@ -31,14 +37,21 @@ export interface Product {
   categoryName: LocalizedText;
   price: number;
   discountPrice: number | null;
+  discountPercent?: number;
   defaultImage: string;
   hoverImage: string;
   images?: string[];
+  imagesMobile?: string[];
   imageColors?: string[];
+  media?: { default?: ProductMedia; hover?: ProductMedia };
+  colorMedia?: Record<string, { default?: ProductMedia; hover?: ProductMedia }>;
   videos?: string[];
   vendor?: string;
   costPerItem?: number | null;
   soldQty?: number;
+  deliveredBuyerCount?: number;
+  sizePrices?: number[];
+  sizeChartImage?: string;
   sizes: string[];
   colors: ProductColor[];
   variants: ProductVariant[];
@@ -54,6 +67,7 @@ export interface Category {
   name: LocalizedText;
   description: LocalizedText;
   slug: string;
+  comingSoon?: boolean;
 }
 
 export interface HeroSlide {
@@ -62,6 +76,11 @@ export interface HeroSlide {
   subtitle: LocalizedText;
   ctaLabel: LocalizedText;
   ctaCategory: string;
+  enabled?: boolean;
+  mediaType?: string;
+  imageMobile?: string;
+  video?: string;
+  ctaUrl?: string;
 }
 
 export interface CollectionTile {
@@ -69,6 +88,12 @@ export interface CollectionTile {
   image: string;
   hoverImage: string;
   ctaCategory: string;
+  imageMobile?: string;
+  url?: string;
+  video?: string;
+  hoverVideo?: string;
+  defaultMediaType?: string;
+  hoverMediaType?: string;
 }
 
 export interface PromoBanner {
@@ -89,6 +114,23 @@ export interface Feedback {
   image?: string;
 }
 
+export interface SocialLinks {
+  facebook?: string;
+  instagram?: string;
+  whatsapp?: string;
+  telegram?: string;
+  twitter?: string;
+  x?: string;
+  tiktok?: string;
+  youtube?: string;
+}
+
+export interface QuickLink {
+  label: LocalizedText;
+  url: string;
+  section?: string;
+}
+
 export interface StoreData {
   store: {
     name: LocalizedText;
@@ -101,12 +143,30 @@ export interface StoreData {
       enabled: boolean;
       backgroundColor: string;
     };
-    socialLinks: {
-      facebook?: string;
-      instagram?: string;
-      whatsapp?: string;
+    socialLinks: SocialLinks;
+    showSocialLinks?: boolean;
+    quickLinks: QuickLink[];
+    newsletterEnabled?: boolean;
+    discountCodeSupported?: boolean;
+    comingSoonMode?: boolean;
+    comingSoonMessage?: LocalizedText;
+    underConstructionMode?: boolean;
+    underConstructionMessage?: LocalizedText;
+    paymentMethodsDisplay?: { enabled: boolean; icons: string[] };
+    seasonalFloatingIcons?: { enabled: boolean; mode: string; icons: string[] };
+    productsBanner?: {
+      enabled: boolean;
+      image: string;
+      imageMobile?: string;
+      text?: { en: string; ar: string };
     };
-    quickLinks: Array<{ label: LocalizedText; url: string }>;
+    liveViewers?: { enabled: boolean; minThreshold: number };
+    lowStockThreshold?: number;
+    stockInfoThreshold?: number;
+    googleAnalyticsId?: string;
+    seoSettings?: Record<string, unknown>;
+    signupWelcome?: { enabled: boolean; percent: number; minOrderAmount: number; code?: string };
+    payment?: { cod?: boolean; instapay?: boolean; instapayNumber?: string };
   };
   categories: Category[];
   heroSlides: HeroSlide[];
@@ -125,9 +185,62 @@ export interface CartItem {
   color: string;
   size: string;
   quantity: number;
+  price?: number;
+  originalPrice?: number | null;
+  maxStock?: number;
+  /** Bundle variant label ("Color / Size" normalized); key derivation aid. */
+  variant?: string;
 }
 
+export interface CatalogQuery {
+  category?: string;
+  search?: string;
+  color?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  availability?: string;
+  newArrival?: boolean;
+  minRating?: number;
+  sort?: string;
+  page?: number;
+}
+
+export type AccountPage =
+  | 'dashboard'
+  | 'login'
+  | 'register'
+  | 'verify-email'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'orders'
+  | 'order-detail'
+  | 'order-refund'
+  | 'profile'
+  | 'addresses'
+  | 'wishlist'
+  | 'loyalty';
+
 export type RouteState =
+  | { view: 'home'; lang: Lang }
+  | { view: 'catalog'; lang: Lang; query: CatalogQuery }
+  | { view: 'product'; lang: Lang; idOrSlug: string; color?: string }
+  | { view: 'page'; lang: Lang; slug?: string }
+  | { view: 'contact'; lang: Lang }
+  | { view: 'cart'; lang: Lang }
+  | { view: 'checkout'; lang: Lang }
+  | { view: 'order-confirmation'; lang: Lang }
+  | { view: 'track-order'; lang: Lang }
+  | { view: 'wishlist'; lang: Lang }
+  | { view: 'feedback-invite'; lang: Lang; token: string }
+  | { view: 'pricing'; lang: Lang }
+  | { view: 'coming-soon'; lang: Lang }
+  | { view: 'under-construction'; lang: Lang }
+  | { view: 'store-not-found'; lang: Lang }
+  | { view: 'not-found'; lang: Lang }
+  | { view: 'account'; lang: Lang; page: AccountPage; id?: string };
+
+/** @deprecated navigation shim — prefer router helpers in src/router.ts */
+export type LegacyRouteState =
   | { view: 'home' }
   | { view: 'catalog'; category?: string; search?: string }
   | { view: 'wishlist' }
