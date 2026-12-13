@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
 import { Search, X } from 'lucide-react';
 import rawStore from './data/store.json';
-import { CartItem, Category, Lang, Product, RouteState, StoreData } from './types';
+import { CartItem, Lang, Product, RouteState, StoreData } from './types';
 import { UI_COPY } from './i18n';
 import { Header } from './components/Header';
 import { SidebarDrawer } from './components/SidebarDrawer';
@@ -14,8 +14,15 @@ import { InfoPageView } from './components/InfoPageView';
 import { Footer } from './components/Footer';
 
 import { AdminApp } from './admin/AdminApp';
+import { api } from './api/client';
+import { normalizeProduct, normalizeStoreData } from './api/normalize';
 
-const fallbackStore = rawStore as StoreData;
+const fallbackStoreRaw = rawStore as unknown as StoreData;
+const fallbackStoreNormalized: StoreData = {
+  ...fallbackStoreRaw,
+  products: fallbackStoreRaw.products.map(normalizeProduct),
+};
+const fallbackStore = fallbackStoreNormalized;
 
 function loadStorage<T>(key: string, fallback: T): T {
   try {
@@ -49,76 +56,21 @@ export function App() {
   const refreshStoreFromBackend = useCallback(async () => {
     try {
       const [homeRes, catRes, prodRes] = await Promise.all([
-        fetch('/api/store/home'),
-        fetch('/api/categories'),
-        fetch('/api/products?limit=100'),
+        api.get<{ home: unknown }>('/api/store/home'),
+        api.get<{ categories: unknown }>('/api/categories'),
+        api.get<unknown>('/api/products?limit=100'),
       ]);
-      if (!homeRes.ok || !catRes.ok || !prodRes.ok) return;
-      const [homeJson, catJson, prodJson] = await Promise.all([
-        homeRes.json(),
-        catRes.json(),
-        prodRes.json(),
-      ]);
-      const home = homeJson.data?.home;
-      const categories: Category[] = catJson.data?.categories || fallbackStore.categories;
-      const products: Product[] = prodJson.data || fallbackStore.products;
+      const home = (homeRes.data as { home?: unknown } | undefined)?.home;
       if (!home) return;
-
-      setStoreData({
-        store: {
-          name: home.store?.storeName || fallbackStore.store.name,
-          logo: home.store?.logo || fallbackStore.store.logo,
-          favicon: home.store?.favicon || fallbackStore.store.favicon,
-          currency: home.store?.currency || fallbackStore.store.currency,
-          currencySymbol: home.store?.currencySymbol || fallbackStore.store.currencySymbol,
-          announcementBar: home.store?.announcementBar || fallbackStore.store.announcementBar,
-          socialLinks: home.store?.socialLinks || fallbackStore.store.socialLinks,
-          quickLinks: home.store?.quickLinks || fallbackStore.store.quickLinks,
-        },
-        categories,
-        heroSlides: (home.hero?.sections || fallbackStore.heroSlides).map(
-          (s: {
-            image: string;
-            title: { en: string; ar: string };
-            subtitle: { en: string; ar: string };
-            ctaLabel: { en: string; ar: string };
-            ctaUrl?: string;
-            ctaCategory?: string;
-          }) => ({
-            image: s.image,
-            title: s.title,
-            subtitle: s.subtitle,
-            ctaLabel: s.ctaLabel,
-            ctaCategory:
-              s.ctaCategory ??
-              (s.ctaUrl && s.ctaUrl.includes('category=')
-                ? s.ctaUrl.split('category=')[1].split('&')[0]
-                : ''),
-          })
-        ),
-        collections: (home.homeCollections || fallbackStore.collections).map(
-          (c: {
-            title: { en: string; ar: string };
-            image: string;
-            hoverImage?: string;
-            url?: string;
-            ctaCategory?: string;
-          }) => ({
-            title: c.title,
-            image: c.image,
-            hoverImage: c.hoverImage || '',
-            ctaCategory:
-              c.ctaCategory ??
-              (c.url && c.url.includes('category=') ? c.url.split('category=')[1].split('&')[0] : ''),
-          })
-        ),
-        promoBanner: home.promoBanner || fallbackStore.promoBanner,
-        newArrivalIds: (home.newArrivals || []).map((p: Product) => p.id),
-        bestSellerIds: (home.bestSellers || []).map((p: Product) => p.id),
-        promoProductIds: (home.promoBannerProducts || []).map((p: Product) => p.id),
-        feedbacks: home.feedbacks || fallbackStore.feedbacks,
-        products,
-      });
+      const categories = (catRes.data as { categories?: unknown } | undefined)?.categories;
+      setStoreData(
+        normalizeStoreData({
+          home,
+          categories: categories ?? fallbackStore.categories,
+          products: prodRes.data ?? fallbackStore.products,
+          fallback: fallbackStoreNormalized,
+        })
+      );
     } catch {
       // Fallback gracefully to bundled store.json if API offline
     }
