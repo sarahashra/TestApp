@@ -46,6 +46,13 @@ if (/rel="preload"[^>]+fonts\/[^"]+\.otf/.test(html) || /href="\/fonts\/[^"]+\.o
 if (!/styles-[A-Z0-9]+\.css\?v=\d+/.test(html)) {
   failures.push('index.html must cache-bust the stylesheet URL with ?v=');
 }
+for (const [woff2, otf] of [['/fonts/Palisade.woff2', '/fonts/Palisade.otf'], ['/fonts/Vonique43_D.woff2', '/fonts/Vonique43_D.otf']]) {
+  const woff2At = html.indexOf(woff2);
+  const otfAt = html.indexOf(otf);
+  if (woff2At === -1 || (otfAt !== -1 && otfAt < woff2At)) {
+    failures.push(`index.html must list ${woff2} before ${otf}`);
+  }
+}
 
 let largest = { file: '', bytes: 0 };
 const walk = (dir) => {
