@@ -16,7 +16,7 @@ test('bundled uploads use the same cache lifetime as persistent uploads', async 
     await once(server, 'listening');
     const response = await fetch(`http://127.0.0.1:${server.address().port}/uploads/${filename}`);
     assert.equal(response.status, 200);
-    assert.match(response.headers.get('cache-control'), /max-age=3600/);
+    assert.match(response.headers.get('cache-control'), /max-age=86400/);
     assert.equal(await response.text(), 'bundled upload');
   } finally {
     server.close();

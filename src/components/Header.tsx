@@ -5,6 +5,7 @@ import { UI_COPY } from '../i18n';
 interface HeaderProps {
   lang: Lang;
   announcementText: string;
+  announcementBackground?: string;
   logo: string;
   cartCount: number;
   wishlistCount: number;
@@ -18,6 +19,7 @@ interface HeaderProps {
 export function Header({
   lang,
   announcementText,
+  announcementBackground,
   logo,
   cartCount,
   wishlistCount,
@@ -32,7 +34,7 @@ export function Header({
   return (
     <>
       {announcementText && (
-        <div className="announcement-bar" role="region" aria-label="Announcement">
+        <div className="announcement-bar" role="region" aria-label="Announcement" style={announcementBackground ? { background: announcementBackground } : undefined}>
           <div className="announcement-track">
             <span>{announcementText} •</span>
             <span>{announcementText} •</span>

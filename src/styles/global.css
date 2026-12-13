@@ -1293,3 +1293,23 @@ button {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 fieldset { min-width: 0; }
+
+/* Dark theme (bootstrap parity: data-nisa-theme=dark on <html>) */
+html[data-nisa-theme='dark'] {
+  color-scheme: dark;
+  --site-main-bg: #0f1722;
+  --site-main-bg-soft: #141f2e;
+  --site-main-surface: #182536;
+  --site-main-surface-tint: #1d2c40;
+  --site-main-border: #2a3b52;
+  --site-main-text: #e8eef5;
+  --site-main-muted: #9fb0c3;
+  --color-bg: #0f1722;
+  --color-surface: #182536;
+  --color-surface-tint: #1d2c40;
+  --color-border: #2a3b52;
+  --color-text: #e8eef5;
+  --color-text-muted: #9fb0c3;
+  --color-neutral-text: #e8eef5;
+  --color-neutral-muted: #9fb0c3;
+}

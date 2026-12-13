@@ -17,9 +17,12 @@ import { CheckoutView } from './components/CheckoutView';
 import { CartPageView, ContactView, OrderConfirmationView, SimplePageView, TrackOrderView, WishlistPageView } from './components/ExtraViews';
 import { AccountViews } from './components/AccountViews';
 import { getProfile, type CustomerUser } from './api/account';
+import { ChatWidget, CookieConsent, DarkToggle, PromoModal, ScrollChrome, SeasonalLayer } from './components/ChromeWidgets';
+import { applySeo, initAnalytics, setConsentState, startPresencePing, trackEvent, trackPageView } from './api/analytics';
 import { AUTH_REQUIRED_PAGES, GUEST_ONLY_PAGES } from './router';
 
-import { AdminApp } from './admin/AdminApp';
+import { lazy, Suspense } from 'react';
+const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 import { api } from './api/client';
 import { normalizeProduct, normalizeStoreData } from './api/normalize';
 
@@ -92,6 +95,32 @@ export function App() {
     return () => { active = false; };
   }, [isAdminRoute, refreshStoreFromBackend]);
 
+  // Presence heartbeat (bundle analytics ping; consent/analytics init on consent).
+  useEffect(() => {
+    if (isAdminRoute) return;
+    const stop = startPresencePing(currentUser?.id);
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id, isAdminRoute]);
+
+  // Route-change SEO + pageview.
+  useEffect(() => {
+    if (isAdminRoute) return;
+    applySeo(route, storeData);
+    trackPageView(window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, isAdminRoute]);
+
+  // Product-view SEO with product data.
+  useEffect(() => {
+    if (route.view !== 'product') return;
+    const found = storeData.products.find(
+      (pr) => pr.id === route.idOrSlug || pr.slug[lang] === route.idOrSlug || pr.slug.en === route.idOrSlug
+    );
+    if (found) applySeo(route, storeData, found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, storeData.products]);
+
   useEffect(() => {
     const sync = () => {
       setIsAdminRoute(window.location.pathname.startsWith('/admin'));
@@ -142,7 +171,11 @@ export function App() {
   };
 
   if (isAdminRoute) {
-    return <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />;
+    return (
+      <Suspense fallback={null}>
+        <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />
+      </Suspense>
+    );
   }
 
   const navigate = (next: RouteState) => {
@@ -202,6 +235,7 @@ export function App() {
   }, [storeData.store.comingSoonMode, storeData.store.underConstructionMode, route.view, isAdminRoute]);
 
   const openProduct = (product: Product) => {
+    trackEvent('ViewContent', { content_ids: [product.id], value: product.discountPrice ?? product.price, currency: 'EGP' });
     navigate({ view: 'product', lang, idOrSlug: product.slug[lang] || product.slug.en || product.id });
   };
 
@@ -217,6 +251,7 @@ export function App() {
       return [...prev, { key, productId: product.id, color, size, quantity, variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock: product.stock }];
     });
     setToastMsg(t.addedToBag);
+    trackEvent('AddToCart', { value: quantity * (product.discountPrice ?? product.price), currency: 'EGP' });
     setCartOpen(true);
   };
 
@@ -258,6 +293,7 @@ export function App() {
       <Header
         lang={lang}
         announcementText={announcementText}
+        announcementBackground={storeData.store.announcementBar.backgroundColor || undefined}
         logo={storeData.store.logo}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
@@ -469,6 +505,20 @@ export function App() {
         </div>
       )}
 
+      <ChatWidget lang={lang} />
+      <PromoModal lang={lang} />
+      <CookieConsent
+        lang={lang}
+        onConsent={(v) => {
+          setConsentState(v);
+          if (v === 'all' || v === 'accepted') {
+            initAnalytics(storeData.store.googleAnalyticsId, window.nisaMetaPixelId || undefined);
+          }
+        }}
+      />
+      <DarkToggle lang={lang} />
+      <ScrollChrome />
+      <SeasonalLayer enabled={storeData.store.seasonalFloatingIcons?.enabled} icons={storeData.store.seasonalFloatingIcons?.icons} />
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">
           {toastMsg}
