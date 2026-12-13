@@ -39,3 +39,14 @@ for (const name of await _readdir('public')) {
     await _write(file, content.replace(before, after));
   }
 }
+
+// Catalog loads every product in one request instead of paging 12 at a time
+// (the server caps limit at 100, which covers the whole catalog).
+{
+  const file = 'public/chunk-FV2LRBZ6.js';
+  const content = await _read(file, 'utf8');
+  if (!content.includes('limit=100;')) {
+    if (!content.includes('limit=12;')) throw new Error(`Expected catalog limit pattern in ${file}`);
+    await _write(file, content.replace('limit=12;', 'limit=100;'));
+  }
+}
