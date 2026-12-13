@@ -10,6 +10,7 @@
   },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/handler?__nisa_path=:path*" },
+    { "source": "/api-edge/:path*", "destination": "/api/handler?__nisa_path=api-edge/:path*" },
     { "source": "/admin/:path*", "destination": "/admin.html" },
     { "source": "/:locale(en|ar)/:path*", "destination": "/index.html" }
   ]

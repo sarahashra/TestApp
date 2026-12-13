@@ -1,0 +1,23 @@
+/api/*
+  Cache-Control: no-store
+
+/api-edge/*
+  Cache-Control: public, max-age=0, s-maxage=120, stale-while-revalidate=60
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=86400, s-maxage=604800
+
+/uploads/*
+  Cache-Control: public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400
+
+/index.html
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=600

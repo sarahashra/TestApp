@@ -12,6 +12,9 @@
     "dev:web": "vite --host 0.0.0.0 --port 5173",
     "collect": "node server/collect.mjs",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run check:budgets",
     "start": "node --env-file-if-exists=.env server/index.mjs",
     "test": "node --test tests/reference-storefront.test.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4173"

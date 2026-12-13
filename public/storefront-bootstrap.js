@@ -21,7 +21,7 @@ try {
   if (window.__nisaNetworkDedupInstalled) return;
   window.__nisaNetworkDedupInstalled = true;
 
-  const READ_TTL_MS = 5 * 60_000;
+  const READ_TTL_MS = 2 * 60_000;
   const VERSION_TTL_MS = 5 * 60_000;
   const PING_THROTTLE_MS = 40_000;
 
@@ -55,6 +55,25 @@ try {
   };
 
   const ttlFor = (pathname) => (pathname === '/api/store/version' ? VERSION_TTL_MS : READ_TTL_MS);
+
+  const EDGE_ALIAS_PREFIX = '/api-edge';
+  const EDGE_BUCKET_MS = 120_000;
+  const EDGE_ALIAS_EXCLUDED = new Set([
+    '/api/store/cookie-consent',
+    '/api/store/version',
+    '/api/store/promotion',
+  ]);
+
+  // Cloudflare only edge-caches paths with a static file extension. The alias
+  // maps a public GET to /api-edge/<path>.js and the time bucket lets a newer
+  // catalog replace the cached copy without a manual purge.
+  const edgeAliasFor = (url) => {
+    if (url.origin !== window.location.origin) return null;
+    if (!isCacheableGet(url.pathname) || EDGE_ALIAS_EXCLUDED.has(url.pathname)) return null;
+    const params = new URLSearchParams(url.search);
+    params.set('_b', String(Math.floor(Date.now() / EDGE_BUCKET_MS)));
+    return `${url.origin}${EDGE_ALIAS_PREFIX}${url.pathname}.js?${params.toString()}`;
+  };
 
   const responseCache = new Map();
   const inFlight = new Map();
@@ -137,14 +156,22 @@ try {
   const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
 
   XMLHttpRequest.prototype.open = function (method, url, async = true, user, password) {
+    const methodName = String(method || 'GET').toUpperCase();
+    const requestUrl = String(url || '');
+    let alias = null;
+    if (methodName === 'GET') {
+      try {
+        alias = edgeAliasFor(new URL(requestUrl, window.location.origin));
+      } catch { /* keep the original URL */ }
+    }
     this._nisaMeta = {
-      method: String(method || 'GET').toUpperCase(),
-      url: String(url || ''),
+      method: methodName,
+      url: requestUrl,
       async: async !== false,
       hasAuth: false,
     };
     this._nisaAborted = false;
-    return origOpen.call(this, method, url, async, user, password);
+    return origOpen.call(this, method, alias || requestUrl, async, user, password);
   };
 
   XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
@@ -402,7 +429,9 @@ try {
       const fetchInit = init ? { ...init } : {};
       delete fetchInit.signal;
 
-      const promise = origFetch(isReq ? rawUrl : input, fetchInit).then(async (resp) => {
+      const alias = method === 'GET' ? edgeAliasFor(parsedUrl) : null;
+      const target = alias || (isReq ? rawUrl : input);
+      const promise = origFetch(target, fetchInit).then(async (resp) => {
         const text = await resp.clone().text();
         const headerMap = new Map();
         resp.headers.forEach((v, k) => headerMap.set(k.toLowerCase(), v));
@@ -876,75 +905,23 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
       });
     };
 
+    const optimizedImages = new WeakSet();
     const optimizeImages = () => {
+      const viewport = window.innerHeight || 800;
       document.querySelectorAll('img').forEach((img) => {
-        if (img.getAttribute('loading') === 'lazy') img.loading = 'eager';
         if (!img.hasAttribute('decoding')) img.decoding = 'async';
+        if (optimizedImages.has(img)) return;
+        optimizedImages.add(img);
+        const rect = img.getBoundingClientRect();
+        const nearViewport = rect.top < viewport * 1.25 && rect.bottom > -viewport * 0.25;
+        if (nearViewport) {
+          if (img.getAttribute('loading') === 'lazy') img.loading = 'eager';
+          if (rect.top < viewport * 0.6 && !img.hasAttribute('fetchpriority')) img.fetchPriority = 'high';
+        } else if (!img.hasAttribute('loading')) {
+          img.loading = 'lazy';
+        }
       });
     };
-
-    let warmStarted = false;
-    const warmStorefrontAssets = () => {
-      if (warmStarted) return;
-      warmStarted = true;
-      const w = window.innerWidth <= 540 ? 400 : 800;
-      const preloaded = new Set();
-      const queue = [];
-      const enqueue = (url) => {
-        if (!url || typeof url !== 'string' || !url.startsWith('/uploads/') || preloaded.has(url)) return;
-        preloaded.add(url);
-        queue.push(url);
-      };
-      const flushQueue = () => {
-        let active = 0;
-        const next = () => {
-          while (active < 4 && queue.length > 0) {
-            const src = queue.shift();
-            active++;
-            const img = new Image();
-            img.decoding = 'async';
-            img.onload = img.onerror = () => { active--; next(); };
-            img.src = src;
-          }
-        };
-        next();
-      };
-
-      Promise.allSettled([
-        fetch('/api/store/home').then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/products?page=1&limit=12&status=ACTIVE').then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/products/filters/sort').catch(() => null),
-        fetch('/api/products/filters/colors').catch(() => null),
-      ]).then(([homeRes, prodRes]) => {
-        const home = homeRes.status === 'fulfilled' ? homeRes.value?.data?.home : null;
-        if (home) {
-          for (const s of home.hero?.sections || []) enqueue(s?.image);
-          for (const c of home.homeCollections || []) {
-            enqueue(c?.image);
-            enqueue(c?.hoverImage);
-          }
-          enqueue(home.promoBanner?.image);
-          enqueue(home.promoBanner?.mobileImage);
-          for (const p of [...(home.newArrivals || []), ...(home.bestSellers || []), ...(home.promoBannerProducts || [])]) {
-            if (p?.defaultImage) enqueue(`${p.defaultImage}?w=${w}&q=82`);
-            if (p?.hoverImage) enqueue(`${p.hoverImage}?w=${w}&q=82`);
-          }
-        }
-        const prods = prodRes.status === 'fulfilled' ? prodRes.value?.data : null;
-        if (Array.isArray(prods)) {
-          for (const p of prods) {
-            if (p?.defaultImage) enqueue(`${p.defaultImage}?w=${w}&q=82`);
-          }
-        }
-        flushQueue();
-      }).catch(() => {});
-    };
-
-    if (document.readyState === 'complete') {
-      window.setTimeout(warmStorefrontAssets, 250);
-    } else {
-      window.addEventListener('load', () => window.setTimeout(warmStorefrontAssets, 250), { once: true });
-    }
 
     scanTitles();
     scanBadges();

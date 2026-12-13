@@ -4,6 +4,30 @@ The public storefront now uses the original versioned Nisa frontend captured fro
 
 The original compiled frontend is in `public/main-QVJBXEMY.js`, `public/chunk-*.js` and `public/styles-KD5V44Q4.css`. `server/reference-storefront.mjs` adapts its public API contracts to the local database. The 36-product catalog, galleries, reviews, store policies and checkout options are captured in `server/data/reference-snapshot.json`; images and fonts are served locally. The original Angular source project is not included in the public deployment, so these storefront assets are compiled distributions, not editable Angular source files.
 
+## Performance & edge delivery
+
+Production traffic is fronted by Cloudflare, and the origin stays on the 1 vCPU host. The hot path is kept off Node:
+
+* Public storefront reads go through `/api-edge/<path>.js?_b=<2-minute bucket>` (see `public/storefront-bootstrap.js`). Cloudflare caches `.js` responses by default, so home/catalog/category/product JSON is served from the edge; the time bucket bounds staleness to two minutes without manual purges. `server/edge-cache.mjs` rewrites the alias back to the real `/api/...` route and refuses admin/auth paths.
+* Storefront API responses point at pre-generated WebP variants: `?w=800` for products/collections, `?w=1024` for hero/promo and `?w=400` for feedback. `server/responsive-uploads.mjs` serves the matching file, which takes a typical product image from ~400–500 KB down to ~60 KB (800w) or ~17 KB (400w).
+* Images keep native lazy loading; only images near the viewport are promoted to eager/high priority. The hero image is preloaded at its exact responsive URL.
+* Hashed JS/CSS/fonts are cached immutably and HTML is revalidated. The server sets these headers and `public/_headers` mirrors them for Netlify/Cloudflare Pages.
+
+Run exactly what CI runs:
+
+```bash
+npm run verify          # typecheck, tests, build, asset budgets
+```
+
+To regenerate responsive variants after adding catalog images (requires ImageMagick):
+
+```bash
+node scripts/generate-responsive-assets.mjs
+```
+
+Optional Cloudflare dashboard step for navigation HTML: create a Cache Rule for `http.request.uri.path matches "^/(en|ar)(/|$)|^/$"` with **Eligible for cache**, Edge TTL 5 minutes, Browser TTL 0. Public API JSON is already edge-cached by the alias, so a `/api/*` rule is not required.
+
+
 ## Local Development
 
 ```bash
@@ -24,6 +48,7 @@ Validation:
 ```bash
 node --test tests/reference-storefront.test.mjs
 npm run build
+npm run check:budgets
 ```
 
 To refresh public catalog data and assets without resetting the database:

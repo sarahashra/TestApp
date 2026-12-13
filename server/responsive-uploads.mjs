@@ -68,13 +68,16 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
     const accept = String(req.headers.accept || '');
     const explicitlyWebp = /\bimage\/webp\b/i.test(accept);
     const acceptsWebp = explicitlyWebp || !accept || /\*\/\*/.test(accept);
+    const isWebpPath = /\.webp$/i.test(decodedPath);
 
     const rawW = req.query?.w;
     let chosenUrl = null;
 
     if (rawW !== undefined) {
       const requestedWidth = Number(rawW);
-      if (Number.isFinite(requestedWidth) && requestedWidth > 0 && acceptsWebp) {
+      // A .webp request is already WebP, so the width variant is deterministic
+      // and safe for shared caches. Non-WebP paths fall back to the original.
+      if (Number.isFinite(requestedWidth) && requestedWidth > 0 && (isWebpPath || acceptsWebp)) {
         const effectiveWidth = requestedWidth <= 540 ? 400 : requestedWidth;
         const match = entry.variants.find(([vw]) => vw >= effectiveWidth);
         chosenUrl = match ? match[1] : entry.variants[entry.variants.length - 1][1];
@@ -88,7 +91,7 @@ export function createResponsiveUploadsMiddleware({ rootDir, uploadsDir, bundled
     const relFromUploads = chosenUrl.replace(/^\/uploads/, '');
     if (!variantExists(relFromUploads)) return next();
 
-    res.vary('Accept');
+    if (!isWebpPath) res.vary('Accept');
     req.url = encodeURI(relFromUploads);
     return next();
   };

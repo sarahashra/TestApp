@@ -41,7 +41,9 @@ export default async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const rewrittenPath = url.searchParams.get('__nisa_path');
   url.searchParams.delete('__nisa_path');
-  if (url.pathname === '/api/handler' && rewrittenPath !== null) url.pathname = '/api/' + rewrittenPath;
+  if (url.pathname === '/api/handler' && rewrittenPath !== null) {
+    url.pathname = rewrittenPath.startsWith('api-edge/') ? '/' + rewrittenPath : '/api/' + rewrittenPath;
+  }
   req.url = url.pathname + url.search;
 
   const end = res.end.bind(res);

@@ -52,3 +52,25 @@ Push these changes to `main` or run **Actions → Deploy → Run workflow** afte
 Open [the storefront](https://nisamodestwear.com/en) and [the www address](https://www.nisamodestwear.com/en), then verify the temporary DuckDNS address and try **Sign in with Google** using a permitted test account. Check the current Google Auth Platform publishing status and test-user list in [OAuth audience settings](https://console.cloud.google.com/auth/audience?project=cosmic-tenure-516516-r4). Changes to Google origins can take time to propagate.
 
 If HTTPS is unavailable, inspect the **Deploy** workflow logs and, on the server, `podman logs nisa-caddy` and `podman logs nisa-app`. Confirm DNS points to the server and ports 80 and 443 are reachable. Do not disable certificate checks. Database and uploads are stored in `nisa-data` and `nisa-uploads`; back them up regularly.
+
+## Performance verification
+
+The deployment workflow fails if the public edge alias is not cacheable or if the first responsive product image is not a small WebP. Reproduce the checks from any machine:
+
+```bash
+base=https://nisamodestwear.com
+bucket=$(date +%s)
+curl -fsS "$base/api/health"
+curl -sSI "$base/api-edge/store/home.js?_b=$bucket" | grep -iE 'cache-control|x-edge-cache'
+img=$(curl -fsS "$base/api-edge/store/home.js?_b=$bucket" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const h=JSON.parse(s).data.home;const u=[];const w=v=>{if(typeof v==="string"&&v.startsWith("/uploads/products/")&&/\?w=800$/.test(v))u.push(v);else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==="object")Object.values(v).forEach(w)};w(h);console.log(u[0]||"")})')
+curl -sSI "$base$img" | grep -iE 'content-length|content-type|cache-control'
+```
+
+Expect `cache-control: public`, `x-edge-cache: alias`, `content-type: image/webp` and a `content-length` well under 200 KB.
+
+What is automatic versus what needs a dashboard or a live network:
+
+* **Automatic:** build, typecheck, tests, asset budgets, immutable/edge cache headers, the `/api-edge` alias, responsive image URLs and variants, viewport-aware lazy loading, container deploy and the post-deploy edge smoke test.
+* **Human/dashboard:** the optional Cloudflare Cache Rule for navigation HTML (see README) and any future DNS/zone changes.
+* **Live from-Egypt measurement:** run a real trace from an Egyptian network (Chrome DevTools or `curl`) for transfer speed; the GitHub runner cannot measure Egypt RTT.
+

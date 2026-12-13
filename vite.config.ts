@@ -23,6 +23,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      '/api-edge': `http://127.0.0.1:${process.env.NISA_API_PORT || process.env.PORT || 8081}`,
       '/api': `http://127.0.0.1:${process.env.NISA_API_PORT || process.env.PORT || 8081}`,
     },
   },

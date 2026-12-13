@@ -16,6 +16,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api-edge/*"
+  to = "/.netlify/functions/api/api-edge/:splat"
+  status = 200
+
+[[redirects]]
   from = "/admin/*"
   to = "/admin.html"
   status = 200

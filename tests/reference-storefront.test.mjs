@@ -4,6 +4,8 @@ import {once} from 'node:events';
 import express from 'express';
 import {parseSnapshotData, formatCategory, formatProduct} from '../server/seed-helpers.mjs';
 import {createReferenceStorefront} from '../server/reference-storefront.mjs';
+import {responsiveImageUrl} from '../server/reference-storefront.mjs';
+import {edgeApiCacheMiddleware, rewriteEdgeApiRequest} from '../server/edge-cache.mjs';
 import {registerCustomerAuth} from '../server/customer-auth.mjs';
 import {mergeReferenceRestock, registerRestockRequests} from '../server/restock-requests.mjs';
 import {registerStorefrontPresence} from '../server/storefront-presence.mjs';
@@ -133,6 +135,51 @@ async function request(path, body) {
   const response = await fetch(base+path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
   return {status:response.status,json:await response.json()};
 }
+
+test('storefront image URLs target generated responsive variants', () => {
+  assert.equal(responsiveImageUrl('/uploads/products/a.webp'), '/uploads/products/a.webp?w=800');
+  assert.equal(responsiveImageUrl('/uploads/hero/a.jpg'), '/uploads/hero/a.jpg?w=1024');
+  assert.equal(responsiveImageUrl('/uploads/promo/a.webp'), '/uploads/promo/a.webp?w=1024');
+  assert.equal(responsiveImageUrl('/uploads/collections/a.jpg'), '/uploads/collections/a.jpg?w=800');
+  assert.equal(responsiveImageUrl('/uploads/feedback/a.png'), '/uploads/feedback/a.png?w=400');
+  assert.equal(responsiveImageUrl('/uploads/logos/logo.png'), '/uploads/logos/logo.png');
+  assert.equal(responsiveImageUrl('/uploads/products/a-400w.webp'), '/uploads/products/a-400w.webp');
+  assert.equal(responsiveImageUrl('/uploads/products/a.webp?w=400'), '/uploads/products/a.webp?w=400');
+  assert.equal(responsiveImageUrl('https://cdn.example.test/a.webp'), 'https://cdn.example.test/a.webp');
+});
+
+test('edge cache alias rewrites only public cacheable GET paths', () => {
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/home.js?_b=1'), '/api/store/home?_b=1');
+  assert.equal(rewriteEdgeApiRequest('/api-edge/products/filters/sort.js'), '/api/products/filters/sort');
+  assert.equal(rewriteEdgeApiRequest('/api-edge/admin/me.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/auth/sign-in.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/cookie-consent.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/promotion.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api/store/home'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/home'), null);
+});
+
+test('edge cache alias serves public JSON with shared cache headers', async () => {
+  const aliasApp = express();
+  aliasApp.use(edgeApiCacheMiddleware());
+  aliasApp.get('/api/store/version', (_req, res) => res.json({success:true,data:{version:'test'}}));
+  const aliasServer = aliasApp.listen(0, '127.0.0.1');
+  await once(aliasServer, 'listening');
+  try {
+    const url = `http://127.0.0.1:${aliasServer.address().port}/api-edge/store/version.js?_b=1`;
+    const response = await fetch(url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=120, s-maxage=120, stale-while-revalidate=60');
+    assert.equal(response.headers.get('x-edge-cache'), 'alias');
+    assert.deepEqual(await response.json(), {success:true,data:{version:'test'}});
+    const denied = await fetch(`http://127.0.0.1:${aliasServer.address().port}/api-edge/admin/me.js`);
+    assert.equal(denied.status, 404);
+    assert.deepEqual(await denied.json(), {success:false,message:'Not found'});
+  } finally {
+    aliasServer.closeAllConnections();
+    await new Promise(resolve => aliasServer.close(resolve));
+  }
+});
 
 test('new and edited products keep empty Arabic names and the selected category', () => {
   const state = {
@@ -840,6 +887,8 @@ test('home preserves original hero, section configuration, product color strings
   assert.ok(home.hero.sections.every(s => s.ctaUrl.startsWith('/en/')));
   assert.ok(home.newArrivals.every(p => p.colors.every(c => typeof c === 'string')));
   assert.ok(home.newArrivals[0].deliveredBuyerCount > 0);
+  assert.match(home.hero.sections.find(section => section.image).image, /\?w=1024$/);
+  assert.match(home.newArrivals[0].images[0], /\?w=800$/);
 });
 test('all original collection slugs filter to the expected category',async () => {
   for(const [slug,name] of [['miras-collection-s26','MİRAS'],['rzgr-collection-w25','RÜZGÂR'],['dou-collection-s25','Doğuş'],['toprak-collection-s26','Toprak']]) {

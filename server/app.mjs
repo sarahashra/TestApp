@@ -27,6 +27,7 @@ import { registerPromoModals } from './promo-modals.mjs';
 import { homeFeedback, registerProductFeedback } from './product-feedback.mjs';
 import { readStoreSettings, registerStoreSettings } from './store-settings.mjs';
 import { overdueOrders, registerReminderJob } from './store-notifications.mjs';
+import { edgeApiCacheMiddleware } from './edge-cache.mjs';
 
 const ROOT_DIR = process.cwd();
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -59,13 +60,17 @@ export function createApp({ store, serveStatic = true }) {
     next();
   });
 
+  // Anonymous public reads under /api-edge/*.js are cached by Cloudflare's
+  // extension-based cache; the request is served by the regular /api routes.
+  app.use(edgeApiCacheMiddleware());
+
   if (serveStatic) {
     const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
     const bundledUploadsDir = path.join(DIST_DIR, 'uploads');
     const uploadStaticOpts = {
-      maxAge: '1h',
+      maxAge: '1d',
       setHeaders(res) {
-        res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+        res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400');
       },
     };
     app.use('/uploads', createResponsiveUploadsMiddleware({ rootDir: ROOT_DIR, uploadsDir, bundledDir: bundledUploadsDir }));

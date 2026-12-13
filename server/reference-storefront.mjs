@@ -89,6 +89,44 @@ function productForStorefront(product, selectedColor) {
 const normalized = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const originalSlug = value => String(value || '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-');
 
+const IMAGE_VARIANT_RE = /-\d+w\.webp$/i;
+const IMAGE_EXT_RE = /\.(?:webp|jpe?g|png|gif|avif)$/i;
+const RESPONSIVE_IMAGE_WIDTHS = [
+  ['/uploads/hero/', 1024],
+  ['/uploads/promo/', 1024],
+  ['/uploads/feedback/', 400],
+  ['/uploads/products/', 800],
+  ['/uploads/collections/', 800],
+];
+
+// Point storefront images at the pre-generated WebP variant that matches
+// their display size. The query also gives Cloudflare a distinct cache key,
+// so it can store the small variant instead of the full-size original.
+export function responsiveImageUrl(value) {
+  if (typeof value !== 'string' || !value.startsWith('/uploads/')) return value;
+  if (IMAGE_VARIANT_RE.test(value) || /[?&]w=\d+/.test(value)) return value;
+  const pathname = value.split('?')[0];
+  if (!IMAGE_EXT_RE.test(pathname)) return value;
+  const match = RESPONSIVE_IMAGE_WIDTHS.find(([prefix]) => pathname.startsWith(prefix));
+  return match ? `${value}${value.includes('?') ? '&' : '?'}w=${match[1]}` : value;
+}
+
+function normalizeStorefrontValue(value) {
+  if (typeof value === 'string') {
+    const localized = value.includes('https://www.nisamodestwear.com/en')
+      ? value.replaceAll('https://www.nisamodestwear.com/en', '/en')
+      : value;
+    return responsiveImageUrl(localized);
+  }
+  if (Array.isArray(value)) return value.map(normalizeStorefrontValue);
+  if (value && typeof value === 'object' && (value.constructor === Object || value.constructor === undefined)) {
+    const result = {};
+    for (const [key, item] of Object.entries(value)) result[key] = normalizeStorefrontValue(item);
+    return result;
+  }
+  return value;
+}
+
 export function createReferenceStorefront({store, requireAdmin, getCustomer = () => null}) {
   const router = express.Router();
   const withRating = (product, rows) => {
@@ -133,7 +171,7 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
     if (req.path.startsWith('/admin/delivery/')) return next();
     if (req.path.startsWith('/admin')) return next('router');
     const json = res.json.bind(res);
-    res.json = data => json(JSON.parse(JSON.stringify(data).replaceAll('https://www.nisamodestwear.com/en', '/en')));
+    res.json = data => json(normalizeStorefrontValue(data));
     next();
   });
   router.get(['/store/settings', '/settings'], (_req, res) => res.json({success:true,data:{settings:readStoreSettings(store)}}));
