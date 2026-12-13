@@ -158,6 +158,11 @@ test('edge cache alias rewrites only public cacheable GET paths', () => {
   assert.equal(rewriteEdgeApiRequest('/api-edge/auth/sign-in.js'), null);
   assert.equal(rewriteEdgeApiRequest('/api-edge/store/cookie-consent.js'), null);
   assert.equal(rewriteEdgeApiRequest('/api-edge/store/promotion.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/profile.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/account/loyalty.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/products/feray-dress/feedback.js'), null);
+  assert.equal(rewriteEdgeApiRequest('/api-edge/products/feray-dress.js'), '/api/products/feray-dress');
+  assert.equal(rewriteEdgeApiRequest('/api-edge/store/page/about.js'), '/api/store/page/about');
   assert.equal(rewriteEdgeApiRequest('/api/store/home'), null);
   assert.equal(rewriteEdgeApiRequest('/api-edge/store/home'), null);
 });

@@ -1,7 +1,28 @@
 const DEFAULT_PREFIX = '/api-edge';
 const DEFAULT_TTL_SECONDS = 120;
-const DENIED_PREFIXES = ['/admin', '/auth', '/account', '/checkout'];
-const DENIED_PATHS = new Set(['/store/cookie-consent', '/store/promotion']);
+const ALLOWED_PATHS = new Set([
+  '/store/settings',
+  '/settings',
+  '/store/home',
+  '/store/version',
+  '/categories',
+  '/products',
+  '/products/filters/sort',
+  '/products/filters/colors',
+  '/ai/settings',
+  '/shipping-methods',
+  '/cities',
+  '/payment-methods',
+]);
+const ALLOWED_PATTERNS = [
+  /^\/store\/page\/[^/]+$/,
+  /^\/products\/[^/]+$/,
+  /^\/products\/[^/]+\/related$/,
+];
+
+function isPublicCacheablePath(pathname) {
+  return ALLOWED_PATHS.has(pathname) || ALLOWED_PATTERNS.some((pattern) => pattern.test(pathname));
+}
 
 /**
  * Cloudflare's default cache only stores responses whose path ends in a
@@ -16,9 +37,7 @@ export function rewriteEdgeApiRequest(url, prefix = DEFAULT_PREFIX) {
   const search = queryIndex === -1 ? '' : url.slice(queryIndex);
   if (!pathname.endsWith('.js')) return null;
   const target = pathname.slice(prefix.length, -3);
-  if (!target.startsWith('/')) return null;
-  if (DENIED_PREFIXES.some((denied) => target === denied || target.startsWith(denied + '/'))) return null;
-  if (DENIED_PATHS.has(target)) return null;
+  if (!target.startsWith('/') || !isPublicCacheablePath(target)) return null;
   return '/api' + target + search;
 }
 
