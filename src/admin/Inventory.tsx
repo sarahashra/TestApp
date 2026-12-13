@@ -31,7 +31,7 @@ export function Inventory({ view, products, threshold = lowStockThreshold, onOpe
           const image = product.colors.find(color => color.color === variant?.color)?.imageUrl || product.defaultImage;
           return <tr key={JSON.stringify([product.id, variant?.color, variant?.size])}>
             <td>{image && <a href={image} target="_blank" rel="noopener noreferrer" aria-label={'View image for ' + product.name.en}>
-              <img src={image} alt="" width={48} height={56} style={{ objectFit: 'cover' }} loading="lazy" /></a>}</td>
+              <img src={image} alt="" width={48} height={56} style={{ objectFit: 'cover' }} /></a>}</td>
             <td><a href={'/admin/products/' + encodeURIComponent(product.id) + '/edit'} onClick={event => {
               if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
               event.preventDefault();

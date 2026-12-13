@@ -80,12 +80,10 @@ export const ResponsiveImage = memo(function ResponsiveImage({
   const activeSrc =
     mobileSrc && width !== null && width < mobileBreakpoint ? mobileSrc : src;
 
-  // Defer setting src/srcSet until measured when variants exist so the browser
-  // never starts fetching a fallback size before useLayoutEffect runs.
-  const canResolveNow = !needsMeasure || width !== null || typeof ResizeObserver === 'undefined';
-  const responsiveProps = canResolveNow
-    ? getResponsiveImageProps(activeSrc, width !== null ? `${width}px` : fallbackSizes)
-    : { src: undefined };
+  const responsiveProps = getResponsiveImageProps(
+    activeSrc,
+    width !== null ? `${width}px` : fallbackSizes,
+  );
 
   return <img ref={imgRef} {...imgProps} {...responsiveProps} />;
 });

@@ -128,7 +128,7 @@ export function ProductModal({
                   <img
                     {...getResponsiveImageProps(img, '54px')}
                     alt=""
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

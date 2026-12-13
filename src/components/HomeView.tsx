@@ -218,7 +218,7 @@ export function HomeView({
                   src={col.image}
                   fallbackSizes="(max-width: 768px) 100vw, 50vw"
                   alt={col.title[lang] || col.title.en}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   className="collection-img-main"
                 />
@@ -227,7 +227,7 @@ export function HomeView({
                     src={col.hoverImage}
                     fallbackSizes="(max-width: 768px) 100vw, 50vw"
                     alt=""
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     className="collection-img-hover"
                   />
@@ -250,7 +250,7 @@ export function HomeView({
             src={storeData.promoBanner.image}
             fallbackSizes="100vw"
             alt={storeData.promoBanner.title[lang] || storeData.promoBanner.title.en}
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
           <div className="promo-banner-overlay" />
@@ -359,7 +359,7 @@ export function HomeView({
                   src={fb.image}
                   fallbackSizes="(max-width: 768px) 100vw, 240px"
                   alt={fb.product.name[lang] || fb.product.name.en}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               )}

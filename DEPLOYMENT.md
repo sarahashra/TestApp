@@ -70,7 +70,7 @@ Expect `cache-control: public`, `x-edge-cache: alias`, `content-type: image/webp
 
 What is automatic versus what needs a dashboard or a live network:
 
-* **Automatic:** build, typecheck, tests, asset budgets, immutable/edge cache headers, the `/api-edge` alias, responsive image URLs and variants, viewport-aware lazy loading, container deploy and the post-deploy edge smoke test.
+* **Automatic:** build, typecheck, tests, asset budgets, immutable/edge cache headers, the `/api-edge` alias, responsive image URLs and variants, eager image loading, container deploy and the post-deploy edge smoke test.
 * **Human/dashboard:** the optional Cloudflare Cache Rule for navigation HTML (see README) and any future DNS/zone changes.
 * **Live from-Egypt measurement:** run a real trace from an Egyptian network (Chrome DevTools or `curl`) for transfer speed; the GitHub runner cannot measure Egypt RTT.
 

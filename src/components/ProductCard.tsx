@@ -51,7 +51,7 @@ export function ProductCard({
             src={mainImage}
             fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
             alt={product.name[lang] || product.name.en}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             className={`product-img-main ${hasHover ? 'has-hover' : ''}`}
           />
@@ -61,7 +61,7 @@ export function ProductCard({
             src={hoverImage}
             fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
             className="product-img-hover has-hover"
           />

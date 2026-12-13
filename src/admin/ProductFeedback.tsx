@@ -28,23 +28,18 @@ function FeedbackImageButton({ row, apiFetch, busy, onOpen }: {
   const src = row.image || (row.hasUploadedImage ? row.approved ? '/api/store/feedback-image' + path : current?.image : '');
 
   useEffect(() => {
-    if (!row.hasUploadedImage || row.approved || !ref.current) return;
+    if (!row.hasUploadedImage || row.approved) return;
     const controller = new AbortController();
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      apiFetch(endpoint + path, { signal: controller.signal }).then(result => {
-        const details = result.data;
-        if (!controller.signal.aborted && result.success && details && 'id' in details) setLoaded(details);
-      }).catch(() => {});
-    });
-    observer.observe(ref.current);
-    return () => { observer.disconnect(); controller.abort(); };
+    apiFetch(endpoint + path, { signal: controller.signal }).then(result => {
+      const details = result.data;
+      if (!controller.signal.aborted && result.success && details && 'id' in details) setLoaded(details);
+    }).catch(() => {});
+    return () => controller.abort();
   }, [apiFetch, path, row.approved, row.hasUploadedImage, row.updatedAt]);
 
   return <button ref={ref} type="button" className="feedback-image-button" aria-label="View image" title="View image"
     disabled={busy} onClick={() => onOpen(current ?? row)}>
-    {src ? <img src={src} alt="" loading="lazy" /> : <ImageIcon size={21} />}
+    {src ? <img src={src} alt="" loading="eager" /> : <ImageIcon size={21} />}
   </button>;
 }
 

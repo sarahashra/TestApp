@@ -23,7 +23,7 @@ try { await fs.access('admin.html'); } catch {
 // Server-specific hydration IDs/deferred blocks cannot be reused by a static
 // Vite/Netlify host: the local API supplies the same captured storefront data.
 const head = original.slice(0, original.indexOf('<body>'));
-const localHtml = `${head}<body><app-root></app-root><script type="module" src="/main-QVJBXEMY.js"></script></body></html>`
+const localHtml = `${head}<body><app-root></app-root><script type="module" src="/main-7B2C8OWX.js"></script></body></html>`
   .replace(/((?:src|href)=")((?:main-|chunk-|styles-)[A-Z0-9]+\.(?:js|css))"/g, '$1/$2"')
   .replaceAll('url("./media/', 'url("/media/')
   .replaceAll('https://www.nisamodestwear.com/en', '/en')
@@ -39,7 +39,7 @@ const environment = (await fs.readFile(environmentPath, 'utf8'))
   .replace(/enableGoogleSignIn:![01],googleClientId:"[^"]*"/, 'enableGoogleSignIn:googleEnabled,googleClientId:googleEnabled?googleConfig.clientId:""')
   .replace('metaPixelId:"4428927703991717"', 'metaPixelId:""');
 await fs.writeFile(environmentPath, environment);
-const mainPath = 'public/main-QVJBXEMY.js';
+const mainPath = 'public/main-7B2C8OWX.js';
 const main = (await fs.readFile(mainPath, 'utf8')).replace(
   'Bo("ngsw-worker.js",{enabled:!wn()&&!qo(),',
   'Bo("ngsw-worker.js",{enabled:!1,'

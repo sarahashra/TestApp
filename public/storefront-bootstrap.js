@@ -627,33 +627,14 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
       syncTopBtn();
     }
 
-    // 2. Editorial hairline draw under section titles
+    // 2. Editorial hairline draw under section titles (drawn immediately, not on scroll)
     const observedTitles = new WeakSet();
-    const titleObserver =
-      !reducedMotion && 'IntersectionObserver' in window
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('nisa-title-drawn');
-                  titleObserver.unobserve(entry.target);
-                }
-              }
-            },
-            { threshold: 0.25, rootMargin: '0px 0px -8% 0px' }
-          )
-        : null;
-
     const scanTitles = () => {
       document.querySelectorAll('.section-title').forEach((el) => {
         if (observedTitles.has(el)) return;
         observedTitles.add(el);
         el.classList.add('nisa-title-ready');
-        if (titleObserver) {
-          titleObserver.observe(el);
-        } else {
-          el.classList.add('nisa-title-drawn');
-        }
+        el.classList.add('nisa-title-drawn');
       });
     };
 
@@ -912,19 +893,11 @@ if (typeof document !== 'undefined' && getSavedTheme() === 'dark') {
 
     const optimizedImages = new WeakSet();
     const optimizeImages = () => {
-      const viewport = window.innerHeight || 800;
       document.querySelectorAll('img').forEach((img) => {
         if (!img.hasAttribute('decoding')) img.decoding = 'async';
         if (optimizedImages.has(img)) return;
         optimizedImages.add(img);
-        const rect = img.getBoundingClientRect();
-        const nearViewport = rect.top < viewport * 1.25 && rect.bottom > -viewport * 0.25;
-        if (nearViewport) {
-          if (img.getAttribute('loading') === 'lazy') img.loading = 'eager';
-          if (rect.top < viewport * 0.6 && !img.hasAttribute('fetchpriority')) img.fetchPriority = 'high';
-        } else if (!img.hasAttribute('loading')) {
-          img.loading = 'lazy';
-        }
+        img.loading = 'eager';
       });
     };
 

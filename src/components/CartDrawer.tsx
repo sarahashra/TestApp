@@ -238,7 +238,7 @@ export function CartDrawer({
                     <img
                       {...getResponsiveImageProps(img, '72px')}
                       alt={product.name[lang] || product.name.en}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       style={{
                         width: 72,

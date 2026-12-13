@@ -92,7 +92,7 @@ test('caches hashed storefront bundles immutably and keeps optimized-uploads man
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  const jsRes = await fetch(`${base}/main-QVJBXEMY.js`);
+  const jsRes = await fetch(`${base}/main-7B2C8OWX.js`);
   assert.equal(jsRes.status, 200);
   assert.equal(jsRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 });

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type SubmitEvent } from 'react';
+import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
 import { Search, X } from 'lucide-react';
 import rawStore from './data/store.json';
 import { CartItem, Category, Lang, Product, RouteState, StoreData } from './types';
@@ -13,9 +13,7 @@ import { WishlistView } from './components/WishlistView';
 import { InfoPageView } from './components/InfoPageView';
 import { Footer } from './components/Footer';
 
-const AdminApp = lazy(() =>
-  import('./admin/AdminApp').then((m) => ({ default: m.AdminApp }))
-);
+import { AdminApp } from './admin/AdminApp';
 
 const fallbackStore = rawStore as StoreData;
 
@@ -172,11 +170,7 @@ export function App() {
   };
 
   if (isAdminRoute) {
-    return (
-      <Suspense fallback={<div style={{ padding: 24 }}>Loading Admin...</div>}>
-        <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />
-      </Suspense>
-    );
+    return <AdminApp onGoStorefront={openStorefront} onDataMutated={() => {}} />;
   }
 
   const navigate = (next: RouteState) => {
