@@ -10,9 +10,14 @@ import { CartDrawer } from './components/CartDrawer';
 import { ProductModal } from './components/ProductModal';
 import { HomeView } from './components/HomeView';
 import { CatalogView } from './components/CatalogView';
-import { WishlistView } from './components/WishlistView';
 import { InfoPageView } from './components/InfoPageView';
 import { Footer } from './components/Footer';
+import { ProductView } from './components/ProductView';
+import { CheckoutView } from './components/CheckoutView';
+import { CartPageView, ContactView, OrderConfirmationView, SimplePageView, TrackOrderView, WishlistPageView } from './components/ExtraViews';
+import { AccountViews } from './components/AccountViews';
+import { getProfile, type CustomerUser } from './api/account';
+import { AUTH_REQUIRED_PAGES, GUEST_ONLY_PAGES } from './router';
 
 import { AdminApp } from './admin/AdminApp';
 import { api } from './api/client';
@@ -51,6 +56,8 @@ export function App() {
   const [searchDraft, setSearchDraft] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [currentUser, setCurrentUser] = useState<CustomerUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const t = UI_COPY[lang];
 
@@ -80,6 +87,9 @@ export function App() {
   useEffect(() => {
     if (isAdminRoute) return;
     refreshStoreFromBackend();
+    let active = true;
+    getProfile().then((u) => { if (active) { setCurrentUser(u); setAuthChecked(true); } });
+    return () => { active = false; };
   }, [isAdminRoute, refreshStoreFromBackend]);
 
   useEffect(() => {
@@ -169,16 +179,42 @@ export function App() {
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
-  const addToCart = (product: Product, color: string, size: string) => {
+  // Auth guards (mirror bundle canActivate be/$e) + store-mode gates.
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (route.view === 'account') {
+      if (AUTH_REQUIRED_PAGES.includes(route.page) && authChecked && !currentUser) {
+        navigateTo({ view: 'account', lang: route.lang, page: 'login' });
+      } else if (GUEST_ONLY_PAGES.includes(route.page) && authChecked && currentUser) {
+        navigateTo({ view: 'account', lang: route.lang, page: 'dashboard' });
+      }
+    }
+  }, [route, currentUser, authChecked, isAdminRoute]);
+
+  useEffect(() => {
+    if (isAdminRoute || !storeData.store) return;
+    if (storeData.store.comingSoonMode && route.view !== 'coming-soon') {
+      navigateTo({ view: 'coming-soon', lang: route.lang });
+    } else if (storeData.store.underConstructionMode && route.view !== 'under-construction') {
+      navigateTo({ view: 'under-construction', lang: route.lang });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeData.store.comingSoonMode, storeData.store.underConstructionMode, route.view, isAdminRoute]);
+
+  const openProduct = (product: Product) => {
+    navigate({ view: 'product', lang, idOrSlug: product.slug[lang] || product.slug.en || product.id });
+  };
+
+  const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
     const key = `${product.id}__${color}__${size}`;
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.key === key);
       if (idx >= 0) {
         return prev.map((item, i) =>
-          i === idx ? { ...item, quantity: item.quantity + 1 } : item
+          i === idx ? { ...item, quantity: item.quantity + quantity } : item
         );
       }
-      return [...prev, { key, productId: product.id, color, size, quantity: 1 }];
+      return [...prev, { key, productId: product.id, color, size, quantity, variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock: product.stock }];
     });
     setToastMsg(t.addedToBag);
     setCartOpen(true);
@@ -233,46 +269,111 @@ export function App() {
       />
 
       <main style={{ flex: 1 }}>
-        <div hidden={route.view !== 'home'}>
+        {route.view === 'home' && (
           <HomeView
-            isActive={route.view === 'home'}
+            isActive
             storeData={storeData}
             lang={lang}
             wishlistIds={wishlist}
             onNavigate={legacyNavigate}
-            onSelectProduct={setSelectedProduct}
-            onToggleWishlist={toggleWishlist}
-            onQuickAdd={addToCart}
-          />
-        </div>
-
-        {route.view === 'catalog' && (
-          <CatalogView
-            key={`${route.query.category || 'all'}-${route.query.search || ''}-${route.query.color || ''}-${route.query.sort || ''}`}
-            products={storeData.products}
-            categories={storeData.categories}
-            lang={lang}
-            currencySymbol={storeData.store.currencySymbol}
-            initialCategory={route.query.category}
-            initialSearch={route.query.search}
-            wishlistIds={wishlist}
-            onCategoryChange={(category) => navigate({ view: 'catalog', lang, query: { category } })}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={openProduct}
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
           />
         )}
 
-        {route.view === 'account' && route.page === 'wishlist' && (
-          <WishlistView
-            products={storeData.products}
-            wishlistIds={wishlist}
+        {route.view === 'catalog' && (
+          <CatalogView
             lang={lang}
             currencySymbol={storeData.store.currencySymbol}
-            onNavigate={legacyNavigate}
-            onSelectProduct={setSelectedProduct}
+            categories={storeData.categories}
+            query={route.query}
+            wishlistIds={wishlist}
             onToggleWishlist={toggleWishlist}
+            onSelectProduct={openProduct}
             onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'product' && (
+          <ProductView
+            idOrSlug={route.idOrSlug}
+            color={route.color}
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            lowStockThreshold={storeData.store.lowStockThreshold}
+            stockInfoThreshold={storeData.store.stockInfoThreshold}
+            wishlistIds={wishlist}
+            onToggleWishlist={toggleWishlist}
+            onAddToCart={(p, c, s2, q) => addToCart(p, c, s2, q)}
+            onOpenQuickView={setSelectedProduct}
+            onSelectProduct={openProduct}
+            onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'cart' && (
+          <CartPageView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            items={cart}
+            products={storeData.products}
+            onUpdateQty={updateQty}
+            onRemoveItem={removeCartItem}
+            onClearCart={() => setCart([])}
+          />
+        )}
+
+        {route.view === 'checkout' && (
+          <CheckoutView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            items={cart}
+            products={storeData.products}
+            discountCodeSupported={storeData.store.discountCodeSupported !== false}
+            userEmail={currentUser?.email}
+            onUpdateQty={updateQty}
+            onRemoveItem={removeCartItem}
+            onClearCart={() => setCart([])}
+            onOrderPlaced={() => { void refreshStoreFromBackend(); }}
+          />
+        )}
+
+        {route.view === 'order-confirmation' && <OrderConfirmationView lang={lang} />}
+        {route.view === 'track-order' && <TrackOrderView lang={lang} />}
+        {route.view === 'contact' && <ContactView lang={lang} />}
+        {route.view === 'coming-soon' && (
+          <SimplePageView lang={lang} title={storeData.store.comingSoonMessage?.[lang] || storeData.store.comingSoonMessage?.en || (lang === 'ar' ? 'قريباً' : 'Coming soon')} />
+        )}
+        {route.view === 'under-construction' && (
+          <SimplePageView lang={lang} title={storeData.store.underConstructionMessage?.[lang] || storeData.store.underConstructionMessage?.en || (lang === 'ar' ? 'تحت الإنشاء' : 'Under construction')} />
+        )}
+        {route.view === 'store-not-found' && (
+          <SimplePageView lang={lang} title={lang === 'ar' ? 'المتجر غير متاح' : 'Store not found'} />
+        )}
+        {(route.view === 'not-found' || route.view === 'pricing' || route.view === 'feedback-invite') && (
+          <SimplePageView lang={lang} title={lang === 'ar' ? 'الصفحة غير موجودة' : 'Page not found'} />
+        )}
+
+        {route.view === 'account' && route.page === 'wishlist' && (
+          <WishlistPageView
+            lang={lang}
+            currencySymbol={storeData.store.currencySymbol}
+            products={storeData.products}
+            wishlistIds={wishlist}
+            onToggleWishlist={toggleWishlist}
+            onSelectProduct={openProduct}
+            onQuickAdd={addToCart}
+          />
+        )}
+
+        {route.view === 'account' && route.page !== 'wishlist' && (
+          <AccountViews
+            lang={lang}
+            page={route.page}
+            id={route.id}
+            currentUser={currentUser}
+            onAuthChange={setCurrentUser}
           />
         )}
 

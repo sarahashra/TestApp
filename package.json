@@ -16,7 +16,7 @@
     "check:budgets": "node scripts/check-budgets.mjs",
     "verify": "npm run typecheck && npm test && npm run build && npm run check:budgets",
     "start": "node --env-file-if-exists=.env server/index.mjs",
-    "test": "node --test tests/reference-storefront.test.mjs",
+    "test": "node --test tests/reference-storefront.test.mjs tests/react-client.test.mjs tests/react-normalize.test.mjs tests/react-router.test.mjs tests/responsive-images.test.mjs tests/optimized-uploads.test.mjs tests/upload-cache.test.mjs tests/responsive-uploads.test.mjs tests/service-worker.test.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
