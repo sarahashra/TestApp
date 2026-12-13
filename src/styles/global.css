@@ -105,8 +105,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 250, 240, 0.94);
-  backdrop-filter: blur(10px);
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -1317,8 +1316,12 @@ html[data-nisa-theme='dark'] {
   --site-main-surface: #182536;
   --site-main-surface-tint: #1d2c40;
   --site-main-border: #2a3b52;
+  --site-main-primary: #b9d6f2;
+  --site-main-accent: #d0e3f5;
   --site-main-text: #e8eef5;
   --site-main-muted: #9fb0c3;
+  --color-primary: #b9d6f2;
+  --color-accent: #d0e3f5;
   --color-bg: #0f1722;
   --color-surface: #182536;
   --color-surface-tint: #1d2c40;

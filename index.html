@@ -9,7 +9,7 @@
       content="Discover fashion & lifestyle products. Shop new arrivals, abayas, capes, and more with fast delivery across Egypt."
     />
     <meta name="theme-color" content="#204566" />
-    <meta name="color-scheme" content="only light" />
+    <meta name="color-scheme" content="light dark" />
     <meta property="og:title" content="Nisa | Nisa" />
     <meta property="og:description" content="Discover fashion & lifestyle products. Shop new arrivals, abayas, capes, and more." />
     <meta property="og:type" content="website" />
@@ -21,6 +21,13 @@
     <meta property="og:image:alt" content="Nisa — Modest Fashion" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/uploads/nisa-branding/assets__products__bb.webp" />
+    <script>
+      try {
+        if (localStorage.getItem('nisa.theme.v1') === 'dark') {
+          document.documentElement.setAttribute('data-nisa-theme', 'dark');
+        }
+      } catch { /* Theme preference is optional when storage is unavailable. */ }
+    </script>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -298,7 +298,6 @@ export function DarkToggle({ lang }: { lang: Lang }) {
     try { return localStorage.getItem('nisa.theme.v1') === 'dark'; } catch { return false; }
   });
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-nisa-theme', dark);
     if (dark) document.documentElement.setAttribute('data-nisa-theme', 'dark');
     else document.documentElement.removeAttribute('data-nisa-theme');
     try { localStorage.setItem('nisa.theme.v1', dark ? 'dark' : 'light'); } catch { /* noop */ }
