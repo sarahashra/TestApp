@@ -185,9 +185,62 @@ export interface CartItem {
   color: string;
   size: string;
   quantity: number;
+  price?: number;
+  originalPrice?: number | null;
+  maxStock?: number;
+  /** Bundle variant label ("Color / Size" normalized); key derivation aid. */
+  variant?: string;
 }
 
+export interface CatalogQuery {
+  category?: string;
+  search?: string;
+  color?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  availability?: string;
+  newArrival?: boolean;
+  minRating?: number;
+  sort?: string;
+  page?: number;
+}
+
+export type AccountPage =
+  | 'dashboard'
+  | 'login'
+  | 'register'
+  | 'verify-email'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'orders'
+  | 'order-detail'
+  | 'order-refund'
+  | 'profile'
+  | 'addresses'
+  | 'wishlist'
+  | 'loyalty';
+
 export type RouteState =
+  | { view: 'home'; lang: Lang }
+  | { view: 'catalog'; lang: Lang; query: CatalogQuery }
+  | { view: 'product'; lang: Lang; idOrSlug: string; color?: string }
+  | { view: 'page'; lang: Lang; slug?: string }
+  | { view: 'contact'; lang: Lang }
+  | { view: 'cart'; lang: Lang }
+  | { view: 'checkout'; lang: Lang }
+  | { view: 'order-confirmation'; lang: Lang }
+  | { view: 'track-order'; lang: Lang }
+  | { view: 'wishlist'; lang: Lang }
+  | { view: 'feedback-invite'; lang: Lang; token: string }
+  | { view: 'pricing'; lang: Lang }
+  | { view: 'coming-soon'; lang: Lang }
+  | { view: 'under-construction'; lang: Lang }
+  | { view: 'store-not-found'; lang: Lang }
+  | { view: 'not-found'; lang: Lang }
+  | { view: 'account'; lang: Lang; page: AccountPage; id?: string };
+
+/** @deprecated navigation shim — prefer router helpers in src/router.ts */
+export type LegacyRouteState =
   | { view: 'home' }
   | { view: 'catalog'; category?: string; search?: string }
   | { view: 'wishlist' }

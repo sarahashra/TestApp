@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { INFO_PAGES, sanitizeRichHtml, UI_COPY } from '../i18n';
-import { Lang, RouteState } from '../types';
+import { Lang, LegacyRouteState } from '../types';
 
 interface InfoPageViewProps {
   slug: string;
   lang: Lang;
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
 }
 
 export function InfoPageView({ slug, lang, onNavigate }: InfoPageViewProps) {

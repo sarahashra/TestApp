@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
 import { Search, X } from 'lucide-react';
 import rawStore from './data/store.json';
-import { CartItem, Lang, Product, RouteState, StoreData } from './types';
+import { CartItem, Lang, LegacyRouteState, Product, RouteState, StoreData } from './types';
+import { buildPath, currentRoute, navigateTo, rememberLang, withLang } from './router';
 import { UI_COPY } from './i18n';
 import { Header } from './components/Header';
 import { SidebarDrawer } from './components/SidebarDrawer';
@@ -38,8 +39,8 @@ export function App() {
     window.location.pathname.startsWith('/admin')
   );
   const [storeData, setStoreData] = useState<StoreData>(fallbackStore);
-  const [lang, setLang] = useState<Lang>(() => loadStorage<Lang>('nisa_lang', 'en'));
-  const [route, setRoute] = useState<RouteState>({ view: 'home' });
+  const [route, setRoute] = useState<RouteState>(() => currentRoute());
+  const lang: Lang = route.lang;
   const [cart, setCart] = useState<CartItem[]>(() => loadStorage<CartItem[]>('nisa_cart', []));
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadStorage<string[]>('nisa_wishlist', [])
@@ -82,17 +83,26 @@ export function App() {
   }, [isAdminRoute, refreshStoreFromBackend]);
 
   useEffect(() => {
-    const onPop = () => {
+    const sync = () => {
       setIsAdminRoute(window.location.pathname.startsWith('/admin'));
+      const next = currentRoute();
+      // Normalize bare "/" to "/{lang}" like the bundle's "" -> "en" redirect.
+      const canonical = buildPath(next);
+      if (canonical !== window.location.pathname) {
+        window.history.replaceState({}, '', canonical + window.location.search);
+      }
+      rememberLang(next.lang);
+      setRoute(next);
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = isAdminRoute ? 'en' : lang;
     document.documentElement.dir = isAdminRoute ? 'ltr' : lang === 'ar' ? 'rtl' : 'ltr';
-    localStorage.setItem('nisa_lang', JSON.stringify(lang));
+    if (!isAdminRoute) rememberLang(lang);
   }, [lang, isAdminRoute]);
 
   useEffect(() => {
@@ -116,7 +126,7 @@ export function App() {
   };
 
   const openStorefront = () => {
-    window.history.pushState({}, '', '/');
+    window.history.pushState({}, '', `/${lang}`);
     setIsAdminRoute(false);
     window.scrollTo({ top: 0 });
   };
@@ -126,8 +136,37 @@ export function App() {
   }
 
   const navigate = (next: RouteState) => {
-    setRoute(next);
+    navigateTo(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Adapter for existing components that speak the legacy internal routes.
+  const legacyNavigate = (next: LegacyRouteState) => {
+    switch (next.view) {
+      case 'home':
+        navigate({ view: 'home', lang });
+        break;
+      case 'catalog':
+        navigate({
+          view: 'catalog',
+          lang,
+          query: { category: next.category, search: next.search },
+        });
+        break;
+      case 'wishlist':
+        navigate({ view: 'account', lang, page: 'wishlist' });
+        break;
+      case 'page':
+        navigate({ view: 'page', lang, slug: next.slug });
+        break;
+    }
+  };
+
+  const toggleLang = () => {
+    const nextLang: Lang = lang === 'en' ? 'ar' : 'en';
+    const swapped = withLang(window.location.pathname, nextLang);
+    window.history.pushState({}, '', swapped + window.location.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   const addToCart = (product: Product, color: string, size: string) => {
@@ -170,7 +209,7 @@ export function App() {
   const handleHeaderSearch = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSearchOpen(false);
-    navigate({ view: 'catalog', search: searchDraft.trim() });
+    navigate({ view: 'catalog', lang, query: { search: searchDraft.trim() || undefined } });
   };
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
@@ -189,8 +228,8 @@ export function App() {
         onOpenSidebar={() => setSidebarOpen(true)}
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
-        onNavigate={navigate}
+        onToggleLang={toggleLang}
+        onNavigate={legacyNavigate}
       />
 
       <main style={{ flex: 1 }}>
@@ -200,7 +239,7 @@ export function App() {
             storeData={storeData}
             lang={lang}
             wishlistIds={wishlist}
-            onNavigate={navigate}
+            onNavigate={legacyNavigate}
             onSelectProduct={setSelectedProduct}
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
@@ -209,28 +248,28 @@ export function App() {
 
         {route.view === 'catalog' && (
           <CatalogView
-            key={`${route.category || 'all'}-${route.search || ''}`}
+            key={`${route.query.category || 'all'}-${route.query.search || ''}-${route.query.color || ''}-${route.query.sort || ''}`}
             products={storeData.products}
             categories={storeData.categories}
             lang={lang}
             currencySymbol={storeData.store.currencySymbol}
-            initialCategory={route.category}
-            initialSearch={route.search}
+            initialCategory={route.query.category}
+            initialSearch={route.query.search}
             wishlistIds={wishlist}
-            onCategoryChange={(category) => navigate({ view: 'catalog', category })}
+            onCategoryChange={(category) => navigate({ view: 'catalog', lang, query: { category } })}
             onSelectProduct={setSelectedProduct}
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
           />
         )}
 
-        {route.view === 'wishlist' && (
+        {route.view === 'account' && route.page === 'wishlist' && (
           <WishlistView
             products={storeData.products}
             wishlistIds={wishlist}
             lang={lang}
             currencySymbol={storeData.store.currencySymbol}
-            onNavigate={navigate}
+            onNavigate={legacyNavigate}
             onSelectProduct={setSelectedProduct}
             onToggleWishlist={toggleWishlist}
             onQuickAdd={addToCart}
@@ -238,14 +277,14 @@ export function App() {
         )}
 
         {route.view === 'page' && (
-          <InfoPageView slug={route.slug} lang={lang} onNavigate={navigate} />
+          <InfoPageView slug={route.slug || 'about'} lang={lang} onNavigate={legacyNavigate} />
         )}
       </main>
 
       <Footer
         lang={lang}
         socialLinks={storeData.store.socialLinks}
-        onNavigate={navigate}
+        onNavigate={legacyNavigate}
         onOpenAdmin={openAdmin}
       />
 
@@ -255,8 +294,8 @@ export function App() {
         categories={storeData.categories}
         socialLinks={storeData.store.socialLinks}
         onClose={() => setSidebarOpen(false)}
-        onNavigate={navigate}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onNavigate={legacyNavigate}
+        onToggleLang={toggleLang}
       />
 
       <CartDrawer
@@ -270,7 +309,7 @@ export function App() {
         onRemoveItem={removeCartItem}
         onClearCart={() => setCart([])}
         onOrderCreated={refreshStoreFromBackend}
-        onKeepShopping={() => navigate({ view: 'catalog' })}
+        onKeepShopping={() => navigate({ view: 'catalog', lang, query: {} })}
       />
 
       <ProductModal

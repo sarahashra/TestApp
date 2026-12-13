@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { ChevronDown, ChevronUp, Globe, Heart, Search, X } from 'lucide-react';
-import { Category, Lang, RouteState } from '../types';
+import { Category, Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 
 interface SidebarDrawerProps {
@@ -9,7 +9,7 @@ interface SidebarDrawerProps {
   categories: Category[];
   socialLinks: { facebook?: string; instagram?: string; whatsapp?: string };
   onClose: () => void;
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
   onToggleLang: () => void;
 }
 
@@ -34,7 +34,7 @@ export function SidebarDrawer({
     onClose();
   };
 
-  const go = (route: RouteState) => {
+  const go = (route: LegacyRouteState) => {
     onNavigate(route);
     onClose();
   };

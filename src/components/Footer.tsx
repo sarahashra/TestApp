@@ -1,12 +1,12 @@
 import { useState, type SubmitEvent } from 'react';
 import { ArrowRight, ArrowUp } from 'lucide-react';
-import { Lang, RouteState } from '../types';
+import { Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 
 interface FooterProps {
   lang: Lang;
   socialLinks: { facebook?: string; instagram?: string; whatsapp?: string };
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
   onOpenAdmin: () => void;
 }
 

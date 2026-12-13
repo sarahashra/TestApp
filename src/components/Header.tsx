@@ -1,5 +1,5 @@
 import { Globe, Heart, Menu, Search, ShoppingBag } from 'lucide-react';
-import { Lang, RouteState } from '../types';
+import { Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 
 interface HeaderProps {
@@ -12,7 +12,7 @@ interface HeaderProps {
   onOpenCart: () => void;
   onOpenSearch: () => void;
   onToggleLang: () => void;
-  onNavigate: (route: RouteState) => void;
+  onNavigate: (route: LegacyRouteState) => void;
 }
 
 export function Header({
