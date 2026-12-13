@@ -91,37 +91,44 @@ const originalSlug = value => String(value || '').toLowerCase().replace(/[^a-z0-
 
 const IMAGE_VARIANT_RE = /-\d+w\.webp$/i;
 const IMAGE_EXT_RE = /\.(?:webp|jpe?g|png|gif|avif)$/i;
-const RESPONSIVE_IMAGE_WIDTHS = [
+export const DESKTOP_IMAGE_WIDTHS = [
   ['/uploads/hero/', 1024],
   ['/uploads/promo/', 1024],
   ['/uploads/feedback/', 400],
   ['/uploads/products/', 800],
   ['/uploads/collections/', 800],
 ];
+export const MOBILE_IMAGE_WIDTHS = [
+  ['/uploads/hero/', 640],
+  ['/uploads/promo/', 640],
+  ['/uploads/feedback/', 400],
+  ['/uploads/products/', 400],
+  ['/uploads/collections/', 400],
+];
 
 // Point storefront images at the pre-generated WebP variant that matches
 // their display size. The query also gives Cloudflare a distinct cache key,
 // so it can store the small variant instead of the full-size original.
-export function responsiveImageUrl(value) {
+export function responsiveImageUrl(value, widths = DESKTOP_IMAGE_WIDTHS) {
   if (typeof value !== 'string' || !value.startsWith('/uploads/')) return value;
   if (IMAGE_VARIANT_RE.test(value) || /[?&]w=\d+/.test(value)) return value;
   const pathname = value.split('?')[0];
   if (!IMAGE_EXT_RE.test(pathname)) return value;
-  const match = RESPONSIVE_IMAGE_WIDTHS.find(([prefix]) => pathname.startsWith(prefix));
+  const match = widths.find(([prefix]) => pathname.startsWith(prefix));
   return match ? `${value}${value.includes('?') ? '&' : '?'}w=${match[1]}` : value;
 }
 
-function normalizeStorefrontValue(value) {
+function normalizeStorefrontValue(value, widths) {
   if (typeof value === 'string') {
     const localized = value.includes('https://www.nisamodestwear.com/en')
       ? value.replaceAll('https://www.nisamodestwear.com/en', '/en')
       : value;
-    return responsiveImageUrl(localized);
+    return responsiveImageUrl(localized, widths);
   }
-  if (Array.isArray(value)) return value.map(normalizeStorefrontValue);
+  if (Array.isArray(value)) return value.map(item => normalizeStorefrontValue(item, widths));
   if (value && typeof value === 'object' && (value.constructor === Object || value.constructor === undefined)) {
     const result = {};
-    for (const [key, item] of Object.entries(value)) result[key] = normalizeStorefrontValue(item);
+    for (const [key, item] of Object.entries(value)) result[key] = normalizeStorefrontValue(item, widths);
     return result;
   }
   return value;
@@ -171,7 +178,10 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
     if (req.path.startsWith('/admin/delivery/')) return next();
     if (req.path.startsWith('/admin')) return next('router');
     const json = res.json.bind(res);
-    res.json = data => json(normalizeStorefrontValue(data));
+    // Card/list views can use the small mobile variants; a product detail
+    // gallery keeps the 800w image so zoomed product photos stay sharp.
+    const mobileCards = req.query._m === '1' && !/^\/products\/[^/]+\/?$/.test(req.path);
+    res.json = data => json(normalizeStorefrontValue(data, mobileCards ? MOBILE_IMAGE_WIDTHS : DESKTOP_IMAGE_WIDTHS));
     next();
   });
   router.get(['/store/settings', '/settings'], (_req, res) => res.json({success:true,data:{settings:readStoreSettings(store)}}));

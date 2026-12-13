@@ -58,6 +58,9 @@ try {
 
   const EDGE_ALIAS_PREFIX = '/api-edge';
   const EDGE_BUCKET_MS = 120_000;
+  const EDGE_IS_MOBILE = (() => {
+    try { return Boolean(window.matchMedia?.('(max-width: 640px)').matches); } catch { return false; }
+  })();
   const EDGE_ALIAS_EXCLUDED = new Set([
     '/api/store/cookie-consent',
     '/api/store/version',
@@ -72,6 +75,7 @@ try {
     if (!isCacheableGet(url.pathname) || EDGE_ALIAS_EXCLUDED.has(url.pathname)) return null;
     const params = new URLSearchParams(url.search);
     params.set('_b', String(Math.floor(Date.now() / EDGE_BUCKET_MS)));
+    if (EDGE_IS_MOBILE) params.set('_m', '1');
     return `${url.origin}${EDGE_ALIAS_PREFIX}${url.pathname}.js?${params.toString()}`;
   };
 

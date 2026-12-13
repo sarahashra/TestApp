@@ -5,6 +5,7 @@ import express from 'express';
 import {parseSnapshotData, formatCategory, formatProduct} from '../server/seed-helpers.mjs';
 import {createReferenceStorefront} from '../server/reference-storefront.mjs';
 import {responsiveImageUrl} from '../server/reference-storefront.mjs';
+import {MOBILE_IMAGE_WIDTHS} from '../server/reference-storefront.mjs';
 import {edgeApiCacheMiddleware, rewriteEdgeApiRequest} from '../server/edge-cache.mjs';
 import {registerCustomerAuth} from '../server/customer-auth.mjs';
 import {mergeReferenceRestock, registerRestockRequests} from '../server/restock-requests.mjs';
@@ -145,6 +146,8 @@ test('storefront image URLs target generated responsive variants', () => {
   assert.equal(responsiveImageUrl('/uploads/logos/logo.png'), '/uploads/logos/logo.png');
   assert.equal(responsiveImageUrl('/uploads/products/a-400w.webp'), '/uploads/products/a-400w.webp');
   assert.equal(responsiveImageUrl('/uploads/products/a.webp?w=400'), '/uploads/products/a.webp?w=400');
+  assert.equal(responsiveImageUrl('/uploads/products/a.webp', MOBILE_IMAGE_WIDTHS), '/uploads/products/a.webp?w=400');
+  assert.equal(responsiveImageUrl('/uploads/hero/a.jpg', MOBILE_IMAGE_WIDTHS), '/uploads/hero/a.jpg?w=640');
   assert.equal(responsiveImageUrl('https://cdn.example.test/a.webp'), 'https://cdn.example.test/a.webp');
 });
 
@@ -889,6 +892,13 @@ test('home preserves original hero, section configuration, product color strings
   assert.ok(home.newArrivals[0].deliveredBuyerCount > 0);
   assert.match(home.hero.sections.find(section => section.image).image, /\?w=1024$/);
   assert.match(home.newArrivals[0].images[0], /\?w=800$/);
+});
+test('mobile card responses use smaller variants while product detail stays sharp', async () => {
+  const {json:{data:{home}}}=await request('/store/home?_m=1');
+  assert.match(home.hero.sections.find(section => section.image).image, /\?w=640$/);
+  assert.match(home.newArrivals[0].images[0], /\?w=400$/);
+  const {json:{data:{product}}}=await request('/products/feray-dress?_m=1');
+  assert.match(product.images[0], /\?w=800$/);
 });
 test('all original collection slugs filter to the expected category',async () => {
   for(const [slug,name] of [['miras-collection-s26','MİRAS'],['rzgr-collection-w25','RÜZGÂR'],['dou-collection-s25','Doğuş'],['toprak-collection-s26','Toprak']]) {

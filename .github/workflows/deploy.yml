@@ -258,4 +258,6 @@ jobs:
             echo "::error::Responsive image is $bytes bytes (expected < 200000)"
             exit 1
           fi
+          mobile_body=$(curl -fsS "$base/api-edge/store/home.js?_b=$bucket&_m=1")
+          printf '%s' "$mobile_body" | grep -qE '/uploads/products/[^" ]+\?w=400' || { echo "::error::Mobile alias did not return 400w image variants"; exit 1; }
           echo "Public edge verification passed."
