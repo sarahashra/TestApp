@@ -165,66 +165,185 @@ jobs:
             podman volume exists nisa-data >/dev/null 2>&1 || podman volume create nisa-data >/dev/null
             podman volume exists nisa-uploads >/dev/null 2>&1 || podman volume create nisa-uploads >/dev/null
 
-            podman rm -f nisa-app >/dev/null 2>&1 || true
+            STAGE_PORT="\${APP_PORT}"
+            # Keep traffic on the running app until the new image proves healthy.
+            for candidate in 8091 8092 8093 8094 8095; do
+              if ! curl -fsS "http://127.0.0.1:\${candidate}/api/health" >/dev/null 2>&1; then
+                STAGE_PORT="\${candidate}"
+                break
+              fi
+            done
+            if [ "\${STAGE_PORT}" = "\${APP_PORT}" ]; then
+              echo "::warning::No free staging port; falling back to the primary port."
+            fi
+
+            podman rm -f nisa-stage >/dev/null 2>&1 || true
             podman run -d \
-              --name nisa-app \
-              --restart unless-stopped \
+              --name nisa-stage \
+              --restart no \
               --network=host \
               -v nisa-data:/app/data \
               -v nisa-uploads:/app/public/uploads \
               --env-file "\${TARGET}/.env" \
               -e NISA_LISTEN_HOST=127.0.0.1 \
-              -e NISA_API_PORT="\${APP_PORT}" \
+              -e NISA_API_PORT="\${STAGE_PORT}" \
               -e NISA_DB_PATH=/app/data/nisa.db \
               "\${IMAGE_REF}"
 
-            for i in \$(seq 1 20); do
-              if curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" >/dev/null 2>&1; then
-                echo "Container nisa-app healthy on port \${APP_PORT}"
-                podman volume exists nisa-caddy-data >/dev/null 2>&1 || podman volume create nisa-caddy-data >/dev/null
-                podman volume exists nisa-caddy-config >/dev/null 2>&1 || podman volume create nisa-caddy-config >/dev/null
-                printf '%s\n' 'nisamodestwear.com, www.nisamodestwear.com, nisamodestwear.duckdns.org {' '    encode zstd gzip' "    reverse_proxy 127.0.0.1:\${APP_PORT}" '}' > "\${TARGET}/Caddyfile"
-                podman run --rm -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" docker.io/library/caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-                if [ "\$(podman inspect -f '{{.State.Running}}' nisa-caddy 2>/dev/null || echo false)" = "true" ]; then
-                  podman exec nisa-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
-                else
-                  podman rm -f nisa-caddy >/dev/null 2>&1 || true
-                  podman run -d --name nisa-caddy --restart unless-stopped --network=host \
-                    -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
-                    -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" \
-                    docker.io/library/caddy:2 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
-                fi
-                for domain in nisamodestwear.com www.nisamodestwear.com nisamodestwear.duckdns.org; do
-                  HTTPS_READY=false
-                  for attempt in \$(seq 1 45); do
-                    if curl --resolve "\${domain}:443:127.0.0.1" -fsS "https://\${domain}/api/health" >/dev/null; then
-                      HTTPS_READY=true
-                      break
-                    fi
-                    sleep 2
-                  done
-                  if [ "\${HTTPS_READY}" != true ]; then
-                    echo "::error::HTTPS health check failed for \${domain}; inspect nisa-caddy logs, DNS and ports 80/443."
-                    podman logs --tail 50 nisa-caddy || true
-                    exit 1
-                  fi
-                done
-                curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" && echo ""
-                NEW_IMAGE_ID=\$(podman inspect --format '{{.Image}}' nisa-app 2>/dev/null || true)
-                for id in \$(podman images --format '{{.ID}}' "\${IMAGE_REPO}" 2>/dev/null | sort -u); do
-                  if [ -n "\${id}" ] && [ "\${id}" != "\${NEW_IMAGE_ID}" ]; then
-                    podman rmi "\${id}" >/dev/null 2>&1 || true
-                  fi
-                done
-                df -h / | tail -n 2
-                exit 0
+            STAGE_OK=false
+            for i in \$(seq 1 30); do
+              if curl -fsS "http://127.0.0.1:\${STAGE_PORT}/api/health" >/dev/null 2>&1; then
+                STAGE_OK=true
+                break
               fi
               sleep 1
             done
+            if [ "\${STAGE_OK}" != true ]; then
+              echo "::error::New image failed staging health check on port \${STAGE_PORT}. Production app left untouched."
+              podman logs --tail 50 nisa-stage || true
+              podman rm -f nisa-stage >/dev/null 2>&1 || true
+              exit 1
+            fi
+            echo "Staging container healthy on port \${STAGE_PORT}"
 
-            echo "::error::Container failed health check. Recent logs:"
-            podman logs --tail 50 nisa-app || true
-            exit 1
+            write_caddyfile() {
+              printf '%s\n' 'nisamodestwear.com, www.nisamodestwear.com, nisamodestwear.duckdns.org {' '    encode zstd gzip' "    reverse_proxy 127.0.0.1:\${1}" '}' > "\${TARGET}/Caddyfile"
+            }
+            reload_caddy() {
+              podman volume exists nisa-caddy-data >/dev/null 2>&1 || podman volume create nisa-caddy-data >/dev/null
+              podman volume exists nisa-caddy-config >/dev/null 2>&1 || podman volume create nisa-caddy-config >/dev/null
+              podman run --rm -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" docker.io/library/caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+              if [ "\$(podman inspect -f '{{.State.Running}}' nisa-caddy 2>/dev/null || echo false)" = "true" ]; then
+                podman exec nisa-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+              else
+                podman rm -f nisa-caddy >/dev/null 2>&1 || true
+                podman run -d --name nisa-caddy --restart unless-stopped --network=host \
+                  -v nisa-caddy-data:/data -v nisa-caddy-config:/config \
+                  -v "\${TARGET}/Caddyfile:/etc/caddy/Caddyfile:ro" \
+                  docker.io/library/caddy:2 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+                sleep 2
+              fi
+            }
+            swap_failed() {
+              if [ "\$(podman inspect -f '{{.State.Running}}' nisa-app 2>/dev/null || echo false)" = "true" ]; then
+                echo "::error::Swap failed; rolling back to the previous application."
+                write_caddyfile "\${APP_PORT}"
+                reload_caddy || true
+                sleep 3
+                if curl -fsS "https://nisamodestwear.com/api/health" >/dev/null 2>&1; then
+                  podman rm -f nisa-stage >/dev/null 2>&1 || true
+                  echo "Rollback healthy."
+                  exit 0
+                fi
+              fi
+              return 1
+            }
+
+            CURRENT_IMAGE=""
+            if [ "\$(podman inspect -f '{{.State.Running}}' nisa-app 2>/dev/null || echo false)" = "true" ]; then
+              CURRENT_IMAGE=\$(podman inspect --format '{{.ImageName}}' nisa-app 2>/dev/null || true)
+            fi
+
+            APP_OK=false
+            PREV_OK=false
+            if [ "\${STAGE_PORT}" = "\${APP_PORT}" ]; then
+              OLD_CONTAINER=""
+              if [ -n "\${CURRENT_IMAGE}" ]; then
+                OLD_CONTAINER=\$(podman ps -aq --filter ancestor="\${CURRENT_IMAGE}" | head -n 1)
+              fi
+              if [ -n "\${OLD_CONTAINER}" ] && [ "\${OLD_CONTAINER}" != "\$(podman inspect -f '{{.Id}}' nisa-stage 2>/dev/null || true)" ]; then
+                podman rm -f nisa-app-old >/dev/null 2>&1 || true
+                podman update --restart=no "\${OLD_CONTAINER}" >/dev/null 2>&1 || true
+                podman rename "\${OLD_CONTAINER}" nisa-app-old >/dev/null 2>&1 || true
+                PREV_OK=true
+              fi
+              podman rename nisa-stage nisa-app >/dev/null 2>&1 || true
+              podman update --restart=unless-stopped nisa-app >/dev/null 2>&1 || true
+              for i in \$(seq 1 30); do
+                if curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" >/dev/null 2>&1; then
+                  APP_OK=true
+                  break
+                fi
+                sleep 1
+              done
+              if [ "\${APP_OK}" = true ]; then
+                write_caddyfile "\${APP_PORT}"
+                reload_caddy || true
+                sleep 2
+                if ! curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" >/dev/null 2>&1; then
+                  APP_OK=false
+                fi
+              fi
+              if [ "\${APP_OK}" != true ] && [ "\${PREV_OK}" = true ]; then
+                echo "::error::Primary-port promotion failed; rolling back."
+                podman rm -f nisa-app >/dev/null 2>&1 || true
+                podman rename nisa-app-old nisa-app >/dev/null 2>&1 || true
+                podman update --restart=unless-stopped nisa-app >/dev/null 2>&1 || true
+                podman start nisa-app >/dev/null 2>&1 || true
+                write_caddyfile "\${APP_PORT}"
+                reload_caddy || true
+                sleep 3
+                curl -fsS "https://nisamodestwear.com/api/health" >/dev/null 2>&1 || true
+                echo "::error::Rolled back to the previous application."
+                exit 0
+              fi
+              if [ "\${APP_OK}" != true ]; then
+                echo "::error::Container failed health check. Recent logs:"
+                podman logs --tail 50 nisa-app || true
+                exit 1
+              fi
+            else
+              write_caddyfile "\${STAGE_PORT}"
+              if ! reload_caddy; then
+                swap_failed || exit 1
+              fi
+              sleep 2
+              if ! curl -fsS "http://127.0.0.1:\${STAGE_PORT}/api/health" >/dev/null 2>&1; then
+                swap_failed || exit 1
+              fi
+              for domain in nisamodestwear.com www.nisamodestwear.com nisamodestwear.duckdns.org; do
+                HTTPS_READY=false
+                for attempt in \$(seq 1 45); do
+                  if curl --resolve "\${domain}:443:127.0.0.1" -fsS "https://\${domain}/api/health" >/dev/null; then
+                    HTTPS_READY=true
+                    break
+                  fi
+                  sleep 2
+                done
+                if [ "\${HTTPS_READY}" != true ]; then
+                  echo "::error::Post-swap HTTPS health check failed for \${domain}."
+                  swap_failed || exit 1
+                fi
+              done
+              if [ "\$(podman inspect -f '{{.State.Running}}' nisa-app 2>/dev/null || echo false)" = "true" ]; then
+                podman rm -f nisa-app >/dev/null 2>&1 || true
+              fi
+              podman rename nisa-stage nisa-app >/dev/null 2>&1 || true
+              podman update --restart=unless-stopped nisa-app >/dev/null 2>&1 || true
+              APP_PORT="\${STAGE_PORT}"
+            fi
+
+            echo "Container nisa-app healthy on port \${APP_PORT}"
+            OLD_BACKUP=""
+            if [ -n "\${CURRENT_IMAGE}" ] && [ "\${CURRENT_IMAGE}" != "\${IMAGE_REF}" ]; then
+              OLD_BACKUP=\$(podman images --format '{{.ID}}' "\${CURRENT_IMAGE}" 2>/dev/null | head -n 1)
+            fi
+            PREV_BACKUP=""
+            if [ "\$(podman container exists nisa-app-old 2>/dev/null && echo yes || echo no)" = "yes" ]; then
+              PREV_BACKUP=\$(podman inspect --format '{{.Image}}' nisa-app-old 2>/dev/null || true)
+            fi
+            curl -fsS "http://127.0.0.1:\${APP_PORT}/api/health" && echo ""
+            NEW_IMAGE_ID=\$(podman inspect --format '{{.Image}}' nisa-app 2>/dev/null || true)
+            for id in \$(podman images --format '{{.ID}}' "\${IMAGE_REPO}" 2>/dev/null | sort -u); do
+              if [ -n "\${id}" ] && [ "\${id}" != "\${NEW_IMAGE_ID}" ] && [ "\${id}" != "\${OLD_BACKUP}" ] && [ "\${id}" != "\${PREV_BACKUP}" ]; then
+                podman rmi "\${id}" >/dev/null 2>&1 || true
+              fi
+              if [ -n "\${OLD_BACKUP}" ] && [ "\${id}" = "\${OLD_BACKUP}" ]; then
+                echo "Keeping previous image \${OLD_BACKUP} as a rollback target."
+              fi
+            done
+            df -h / | tail -n 2
+            exit 0
           EOF
 
       - name: Verify public edge delivery
