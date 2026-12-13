@@ -43,6 +43,9 @@ if (!html.includes('/fonts/Palisade.woff2') || !html.includes('/fonts/Vonique43_
 if (/rel="preload"[^>]+fonts\/[^"]+\.otf/.test(html) || /href="\/fonts\/[^"]+\.otf"[^>]+rel="preload"/.test(html)) {
   failures.push('index.html must not preload the larger OTF brand fonts');
 }
+if (!/styles-[A-Z0-9]+\.css\?v=\d+/.test(html)) {
+  failures.push('index.html must cache-bust the stylesheet URL with ?v=');
+}
 
 let largest = { file: '', bytes: 0 };
 const walk = (dir) => {
