@@ -33,6 +33,16 @@ report(path.join(DIST, mainJs), 320 * 1024);
 report(path.join(DIST, styles), 125 * 1024);
 report(path.join(DIST, 'storefront-bootstrap.js'), 50 * 1024);
 report(path.join(DIST, 'index.html'), 125 * 1024);
+report(path.join(PUBLIC, 'fonts/Palisade.woff2'), 200 * 1024, 'fonts/Palisade.woff2');
+report(path.join(PUBLIC, 'fonts/Vonique43_D.woff2'), 60 * 1024, 'fonts/Vonique43_D.woff2');
+
+const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+if (!html.includes('/fonts/Palisade.woff2') || !html.includes('/fonts/Vonique43_D.woff2')) {
+  failures.push('index.html must preload the WOFF2 brand fonts');
+}
+if (/rel="preload"[^>]+fonts\/[^"]+\.otf/.test(html) || /href="\/fonts\/[^"]+\.otf"[^>]+rel="preload"/.test(html)) {
+  failures.push('index.html must not preload the larger OTF brand fonts');
+}
 
 let largest = { file: '', bytes: 0 };
 const walk = (dir) => {
