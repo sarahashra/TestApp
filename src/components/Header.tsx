@@ -1,4 +1,5 @@
-import { Globe, Heart, Menu, Search, ShoppingBag } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react';
+import { DarkToggle } from './ChromeWidgets';
 import { Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 
@@ -26,7 +27,6 @@ export function Header({
   onOpenSidebar,
   onOpenCart,
   onOpenSearch,
-  onToggleLang,
   onNavigate,
 }: HeaderProps) {
   const t = UI_COPY[lang];
@@ -55,15 +55,7 @@ export function Header({
             >
               <Menu size={20} strokeWidth={1.6} />
             </button>
-            <button
-              type="button"
-              className="lang-btn"
-              onClick={onToggleLang}
-              aria-label="Switch language"
-            >
-              <Globe size={17} strokeWidth={1.6} />
-              <span>{t.switchLang}</span>
-            </button>
+            <DarkToggle lang={lang} />
           </div>
 
           <a
@@ -87,6 +79,9 @@ export function Header({
             >
               <Search size={19} strokeWidth={1.6} />
             </button>
+            <a className="icon-btn" href={`/${lang}/account/login`} aria-label="Log in">
+              <UserRound size={20} strokeWidth={1.6} />
+            </a>
             <button
               type="button"
               className="icon-btn"

@@ -17,7 +17,7 @@ import { CheckoutView } from './components/CheckoutView';
 import { CartPageView, ContactView, OrderConfirmationView, SimplePageView, TrackOrderView, WishlistPageView } from './components/ExtraViews';
 import { AccountViews } from './components/AccountViews';
 import { getProfile, type CustomerUser } from './api/account';
-import { ChatWidget, CookieConsent, DarkToggle, PromoModal, ScrollChrome, SeasonalLayer } from './components/ChromeWidgets';
+import { ChatWidget, CookieConsent, PromoModal, ScrollChrome, SeasonalLayer } from './components/ChromeWidgets';
 import { applySeo, initAnalytics, setConsentState, startPresencePing, trackEvent, trackPageView } from './api/analytics';
 import { AUTH_REQUIRED_PAGES, GUEST_ONLY_PAGES } from './router';
 
@@ -516,7 +516,6 @@ export function App() {
           }
         }}
       />
-      <DarkToggle lang={lang} />
       <ScrollChrome />
       <SeasonalLayer enabled={storeData.store.seasonalFloatingIcons?.enabled} icons={storeData.store.seasonalFloatingIcons?.icons} />
       {toastMsg && (

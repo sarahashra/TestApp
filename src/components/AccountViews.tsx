@@ -19,7 +19,7 @@ interface AccountViewsProps {
 
 const copy = {
   en: {
-    login: 'Sign in', register: 'Create account', name: 'Full name', email: 'Email', password: 'Password',
+    login: 'Log in', register: 'Create account', name: 'Full name', email: 'Email', password: 'Password',
     signIn: 'Sign in', signUp: 'Create account', forgot: 'Forgot password?', sendReset: 'Send reset link',
     continueLabel: 'Continue', referral: 'Referral code (optional)', verifyTitle: 'Verify your email',
     resetTitle: 'Set a new password', newPassword: 'New password', confirmPassword: 'Confirm password',
@@ -210,7 +210,7 @@ export function AccountViews({ lang, page, id, onAuthChange, currentUser }: Acco
 
   if (page === 'login' || page === 'register' || page === 'verify-email' || page === 'forgot-password' || page === 'reset-password') {
     return (
-      <section className="section" style={{ maxWidth: 460 }}>
+      <section className="section auth-panel">
         <h1 className="section-title" style={{ marginBottom: 18 }}>
           {page === 'login' ? t.login : page === 'register' ? t.register : page === 'forgot-password' ? t.forgot : page === 'verify-email' ? t.verifyTitle : t.resetTitle}
         </h1>

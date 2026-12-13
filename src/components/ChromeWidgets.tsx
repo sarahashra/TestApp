@@ -304,10 +304,11 @@ export function DarkToggle({ lang }: { lang: Lang }) {
     try { localStorage.setItem('nisa.theme.v1', dark ? 'dark' : 'light'); } catch { /* noop */ }
   }, [dark]);
   return (
-    <button type="button" className="icon-btn" aria-pressed={dark}
+    <button type="button" className="theme-toggle" aria-pressed={dark}
       aria-label={dark ? (lang === 'ar' ? 'الوضع النهاري' : 'Light') : (lang === 'ar' ? 'الوضع الليلي' : 'Dark')}
-      onClick={() => setDark((v) => !v)} style={{ position: 'fixed', top: 76, insetInlineEnd: 16, zIndex: 110, background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-      <span style={{ fontSize: '0.78rem' }}>{dark ? '☀' : '☾'}</span>
+      onClick={() => setDark((v) => !v)}>
+      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
+      <span>{dark ? (lang === 'ar' ? 'فاتح' : 'Light') : (lang === 'ar' ? 'داكن' : 'Dark')}</span>
     </button>
   );
 }

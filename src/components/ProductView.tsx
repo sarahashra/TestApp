@@ -108,7 +108,7 @@ export function ProductView(props: ProductViewProps) {
         setSelectedColor(defColor);
         setSelectedSize(p.sizes[0] || 'One Size');
         setQuantity(1);
-        setActiveImg(p.images?.[0] || p.defaultImage);
+        setActiveImg(p.defaultImage || p.images?.[0] || '');
         setLoading(false);
         // Warm every variant up front (no scroll/hover gating).
         preloadImages([
@@ -260,7 +260,8 @@ export function ProductView(props: ProductViewProps) {
   };
 
   return (
-    <section className="section">
+    <section className="section product-detail-page">
+      <nav className="product-breadcrumb"><a href={`/${lang}`}>{lang === 'ar' ? 'الرئيسية' : 'Home'}</a> › <a href={`/${lang}/catalog`}>{lang === 'ar' ? 'المتجر' : 'Shop'}</a> › {product.name[lang] || product.name.en}</nav>
       <div className="product-page-grid">
         <div>
           <div style={{ background: '#efeaea', overflow: 'hidden' }}>
@@ -297,8 +298,8 @@ export function ProductView(props: ProductViewProps) {
           )}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div>
+        <div className="product-detail-info" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="product-detail-heading">
             <div className="product-category" style={{ marginBottom: 6 }}>
               {product.categoryName[lang] || product.categoryName.en}
             </div>
@@ -308,12 +309,12 @@ export function ProductView(props: ProductViewProps) {
             <div className="product-price-row" style={{ fontSize: '1.2rem' }}>
               {hasSale ? (
                 <>
-                  <span className="price-sale">{product.discountPrice?.toLocaleString()} {currencySymbol}</span>
-                  <span className="price-original">{product.price.toLocaleString()} {currencySymbol}</span>
-                  {product.discountPercent ? <span className="product-badge-sale" style={{ position: 'static' }}>-{product.discountPercent}%</span> : null}
+                  <span className="price-sale">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.discountPrice?.toLocaleString()}</span>
+                  <span className="price-original">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.price.toLocaleString()}</span>
+                  {product.discountPercent ? <span className="product-detail-save">SAVE {product.discountPercent}%</span> : null}
                 </>
               ) : (
-                <span className="price-current">{product.price.toLocaleString()} {currencySymbol}</span>
+                <span className="price-current">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.price.toLocaleString()}</span>
               )}
             </div>
             {summary && summary.totalReviews > 0 && (
@@ -334,12 +335,12 @@ export function ProductView(props: ProductViewProps) {
             </p>
           )}
           {product.deliveredBuyerCount ? (
-            <p style={{ fontSize: '0.84rem', color: 'var(--color-neutral-muted)', margin: 0 }}>
+            <p className="product-detail-delivered" style={{ fontSize: '0.84rem', color: 'var(--color-neutral-muted)', margin: 0 }}>
               {lang === 'ar' ? `تم تسليم ${product.deliveredBuyerCount} قطعة` : `${product.deliveredBuyerCount} delivered`}
             </p>
           ) : null}
           {canAdd && variantStock <= lowStockAt ? (
-            <p style={{ fontSize: '0.84rem', color: 'var(--color-sale)', margin: 0 }}>
+            <p className="product-detail-stock" style={{ fontSize: '0.84rem', color: 'var(--color-sale)', margin: 0 }}>
               {lang === 'ar' ? `بقي ${variantStock} فقط — اطلبي الآن` : `Only ${variantStock} left — order soon`}
             </p>
           ) : canAdd && variantStock <= stockInfoAt ? (
@@ -349,23 +350,22 @@ export function ProductView(props: ProductViewProps) {
           ) : null}
 
           {stripHtml(product.description[lang] || product.description.en) && (
-            <div className="rich-content" style={{ fontSize: '0.92rem' }}
+            <div className="rich-content product-detail-description" style={{ fontSize: '0.92rem' }}
               dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.description[lang] || product.description.en) }} />
           )}
 
           {product.colors.length > 0 && (
-            <div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 600, marginBottom: 8 }}>{t.color}: {selectedColor}</div>
+            <div className="product-detail-colors">
+              <div style={{ fontSize: '0.8rem', fontWeight: 400, marginBottom: 8 }}>{t.color}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {product.colors.map((c) => (
-                  <button key={c.color} type="button"
+                  <button className="product-detail-color" key={c.color} type="button" title={c.color} aria-label={c.color}
                     onClick={() => { setSelectedColor(c.color); if (c.imageUrl) setActiveImg(c.imageUrl); }}
                     aria-pressed={selectedColor === c.color}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 12px', cursor: 'pointer',
                       border: selectedColor === c.color ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
                       background: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '0.82rem', opacity: c.outOfStock ? 0.5 : 1 }}>
                     <span style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: getColorHex(c.color), border: '1px solid rgba(0,0,0,0.2)' }} />
-                    {c.color}
                   </button>
                 ))}
               </div>
@@ -373,7 +373,7 @@ export function ProductView(props: ProductViewProps) {
           )}
 
           {product.sizes.length > 0 && (
-            <div>
+            <div className="product-detail-sizes">
               <div style={{ fontSize: '0.8rem', fontWeight: 600, marginBottom: 8 }}>{t.size}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {product.sizes.map((size) => {
@@ -394,7 +394,7 @@ export function ProductView(props: ProductViewProps) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 10, alignItems: 'stretch', flexWrap: 'wrap' }}>
+          <div className="product-detail-actions" style={{ display: 'flex', gap: 10, alignItems: 'stretch', flexWrap: 'wrap' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid var(--color-border)' }}>
               <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((q) => Math.max(1, q - 1))} style={{ padding: '10px 12px', background: 'none', border: 'none', cursor: 'pointer' }}><Minus size={14} /></button>
               <span style={{ padding: '0 10px' }}>{quantity}</span>

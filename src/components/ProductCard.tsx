@@ -35,11 +35,13 @@ export const ProductCard = memo(function ProductCard({
     product.colors[0]?.color ||
     'Default';
   const [selectedColor, setSelectedColor] = useState(firstAvailableColor);
+  const [colorChosen, setColorChosen] = useState(false);
   const [sharpReady, setSharpReady] = useState(false);
 
   const activeColorObj = product.colors.find((c) => c.color === selectedColor);
-  const sharpMain = sharpUrl(activeColorObj?.imageUrl || product.defaultImage);
-  const thumbMain = thumbnailUrl(activeColorObj?.imageUrl || product.defaultImage);
+  const cardImage = colorChosen ? activeColorObj?.imageUrl || product.defaultImage : product.defaultImage;
+  const sharpMain = sharpUrl(cardImage);
+  const thumbMain = thumbnailUrl(cardImage);
   const sharpHover = product.hoverImage ? sharpUrl(product.hoverImage) : '';
   const hoverImage = sharpHover && sharpHover !== sharpMain ? sharpHover : '';
 
@@ -108,7 +110,7 @@ export const ProductCard = memo(function ProductCard({
           />
         )}
 
-        {hasSale && <span className="product-badge-sale">{t.sale}</span>}
+        {hasSale && <span className="product-badge-sale">{t.sale} {Math.round((1 - (product.discountPrice || 0) / product.price) * 100)}%</span>}
 
         <button
           type="button"
@@ -140,28 +142,10 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <div className="product-info">
-        <span className="product-category">
-          {product.categoryName[lang] || product.categoryName.en}
-        </span>
         <h3 className="product-name" onClick={() => onSelect(product)}>
           {product.name[lang] || product.name.en}
         </h3>
-        <div className="product-price-row">
-          {hasSale ? (
-            <>
-              <span className="price-sale">
-                {product.discountPrice?.toLocaleString()} {currencySymbol}
-              </span>
-              <span className="price-original">
-                {product.price.toLocaleString()} {currencySymbol}
-              </span>
-            </>
-          ) : (
-            <span className="price-current">
-              {product.price.toLocaleString()} {currencySymbol}
-            </span>
-          )}
-        </div>
+        {product.ratingCount > 0 && <div className="product-card-rating" aria-label={`${product.averageRating} out of 5 stars, ${product.ratingCount} ratings`}><span>★★★★★</span> ({product.ratingCount})</div>}
 
         {product.colors.length > 0 && (
           <div className="swatch-row">
@@ -174,13 +158,16 @@ export const ProductCard = memo(function ProductCard({
                 className={`swatch-dot ${selectedColor === c.color ? 'active' : ''}`}
                 style={{
                   backgroundColor: getColorHex(c.color),
-                  opacity: c.outOfStock ? 0.38 : 1,
                 }}
-                onClick={() => setSelectedColor(c.color)}
+                onClick={() => { setSelectedColor(c.color); setColorChosen(true); }}
               />
             ))}
           </div>
         )}
+        {product.sizes.length > 0 && <div className="product-sizes">{product.sizes.map((size) => <span key={size}>{size}</span>)}</div>}
+        <div className="product-price-row">
+          {hasSale ? <><span className="price-sale">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.discountPrice?.toLocaleString()}</span><span className="price-original">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.price.toLocaleString()}</span></> : <span className="price-current">{currencySymbol === 'LE' ? 'EGP' : currencySymbol} {product.price.toLocaleString()}</span>}
+        </div>
       </div>
     </article>
   );

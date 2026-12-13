@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { CartItem, Lang, Product } from '../types';
 import { UI_COPY } from '../i18n';
 import { getResponsiveImageProps } from '../utils/responsiveImage';
@@ -30,9 +30,11 @@ export function CartPageView(props: {
 
   if (enriched.length === 0) {
     return (
-      <section className="section" style={{ textAlign: 'center', padding: '56px 12px' }}>
-        <h1 className="section-title">{t.emptyBag}</h1>
-        <button type="button" className="btn btn-primary" onClick={() => navigateTo({ view: 'catalog', lang, query: {} })}>{t.keepShopping}</button>
+      <section className="section cart-empty-page">
+        <nav><a href={`/${lang}`}>{lang === 'ar' ? 'الرئيسية' : 'Home'}</a> › {t.cartTitle}</nav>
+        <h1>{t.cartTitle}</h1>
+        <div className="cart-empty-content"><ShoppingBag size={56} strokeWidth={1} /><p>{lang === 'ar' ? 'سلة التسوق فارغة.' : 'Your cart is empty.'}</p>
+        <button type="button" onClick={() => navigateTo({ view: 'catalog', lang, query: {} })}>{lang === 'ar' ? t.keepShopping : 'Continue shopping'}</button></div>
       </section>
     );
   }

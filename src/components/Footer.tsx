@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowRight, ArrowUp, Facebook, Instagram, MessageCircle } from 'lucide-react';
 import { Lang, LegacyRouteState } from '../types';
 import { UI_COPY } from '../i18n';
 import { api } from '../api/client';
@@ -49,7 +49,7 @@ export function Footer({ lang, socialLinks, onNavigate, onOpenAdmin }: FooterPro
                 setEmail(e.target.value);
                 if (status !== 'idle') setStatus('idle');
               }}
-              placeholder={t.newsletterPlaceholder}
+              placeholder={lang === 'en' ? 'Email' : t.newsletterPlaceholder}
               aria-label={t.newsletterPlaceholder}
             />
             <button type="submit" className="newsletter-submit" aria-label="Subscribe">
@@ -89,36 +89,13 @@ export function Footer({ lang, socialLinks, onNavigate, onOpenAdmin }: FooterPro
           <div>
             <h3 className="footer-title">{t.aboutStore}</h3>
             <p style={{ margin: '0 0 12px', fontSize: '0.88rem', lineHeight: 1.65, color: 'var(--color-text-muted)' }}>
-              {t.aboutCopy}
+              {lang === 'en' ? 'nisa was born from a desire to blend timeless modesty with contemporary elegance. Elegance in Modesty. Not for every eye.' : t.aboutCopy}
             </p>
-            <div className="footer-links">
-              <button type="button" onClick={() => onNavigate({ view: 'page', slug: 'about' })}>
-                {lang === 'en' ? 'About Us' : 'من نحن'}
-              </button>
-              <button type="button" onClick={() => onNavigate({ view: 'page', slug: 'contact' })}>
-                {t.contactUs}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="footer-title">{t.contactUs}</h3>
-            <div className="footer-links">
-              {socialLinks.instagram && (
-                <a href={socialLinks.instagram} target="_blank" rel="noreferrer">
-                  Instagram
-                </a>
-              )}
-              {socialLinks.facebook && (
-                <a href={socialLinks.facebook} target="_blank" rel="noreferrer">
-                  Facebook
-                </a>
-              )}
-              {socialLinks.whatsapp && (
-                <a href={`https://wa.me/${socialLinks.whatsapp}`} target="_blank" rel="noreferrer">
-                  WhatsApp (+20 101 180 0886)
-                </a>
-              )}
+            <p className="footer-account-copy">{lang === 'en' ? 'Create an account or sign in with email or Google to check out faster and track your orders. Google Sign-In uses only your name and email to create your nisa account and send order updates. ' : ''}<button type="button" onClick={() => onNavigate({ view: 'page', slug: 'privacy' })}>{lang === 'en' ? 'Privacy Policy' : 'سياسة الخصوصية'}</button></p>
+            <div className="footer-socials">
+              {socialLinks.facebook && <a href={socialLinks.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook size={18} /></a>}
+              {socialLinks.instagram && <a href={socialLinks.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={18} /></a>}
+              {socialLinks.whatsapp && <a href={socialLinks.whatsapp.startsWith('http') ? socialLinks.whatsapp : `https://wa.me/${socialLinks.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={18} /></a>}
             </div>
           </div>
         </div>
@@ -131,7 +108,7 @@ export function Footer({ lang, socialLinks, onNavigate, onOpenAdmin }: FooterPro
             paddingTop: 20,
             display: 'flex',
             flexWrap: 'wrap',
-            justifyContent: 'space-between',
+            justifyContent: 'center',
             gap: 12,
             fontSize: '0.8rem',
             color: 'var(--color-neutral-muted)',
@@ -140,11 +117,11 @@ export function Footer({ lang, socialLinks, onNavigate, onOpenAdmin }: FooterPro
           <span>{t.rights}</span>
           <a
             href="/admin"
+            className="footer-admin-link"
             onClick={(e) => {
               e.preventDefault();
               onOpenAdmin();
             }}
-            style={{ textDecoration: 'underline' }}
           >
             Admin Panel
           </a>

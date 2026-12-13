@@ -8,3 +8,5 @@ server/data/*.db-wal
 server/data/*.db-shm
 tsconfig.tsbuildinfo
 .DS_Store
+
+deprecated/
