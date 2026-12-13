@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { Lang, Product } from '../types';
 import { getColorHex, UI_COPY } from '../i18n';
-import { ResponsiveImage } from './ResponsiveImage';
+import { getResponsiveImageProps, preloadImages, sharpUrl, thumbnailUrl } from '../utils/responsiveImage';
 
 interface ProductCardProps {
   product: Product;
@@ -14,7 +14,13 @@ interface ProductCardProps {
   onQuickAdd: (product: Product, color: string, size: string) => void;
 }
 
-export function ProductCard({
+/**
+ * Cards render together immediately: the tiny ?w=400 thumbnail is the first
+ * paint for every card (no scroll-triggered mounting), then the sharp
+ * ?w=800 image and every color/hover variant preload in the background
+ * and swap in when ready. Nothing waits for scroll.
+ */
+export const ProductCard = memo(function ProductCard({
   product,
   lang,
   currencySymbol,
@@ -29,11 +35,13 @@ export function ProductCard({
     product.colors[0]?.color ||
     'Default';
   const [selectedColor, setSelectedColor] = useState(firstAvailableColor);
+  const [sharpReady, setSharpReady] = useState(false);
 
   const activeColorObj = product.colors.find((c) => c.color === selectedColor);
-  const mainImage = activeColorObj?.imageUrl || product.defaultImage;
-  const hoverImage = product.hoverImage;
-  const hasHover = Boolean(hoverImage && hoverImage !== mainImage);
+  const sharpMain = sharpUrl(activeColorObj?.imageUrl || product.defaultImage);
+  const thumbMain = thumbnailUrl(activeColorObj?.imageUrl || product.defaultImage);
+  const sharpHover = product.hoverImage ? sharpUrl(product.hoverImage) : '';
+  const hoverImage = sharpHover && sharpHover !== sharpMain ? sharpHover : '';
 
   const hasSale =
     product.discountPrice !== null &&
@@ -43,23 +51,56 @@ export function ProductCard({
   const firstSize = product.sizes[0] || 'One Size';
   const inStock = product.stock > 0;
 
+  // Background-preload every variant (all colors + hover) once, immediately —
+  // never gated on scroll/hover. Deduped globally in responsiveImage.ts.
+  useEffect(() => {
+    const urls: Array<string | undefined> = [
+      sharpMain,
+      sharpHover || undefined,
+      ...product.colors.map((c) => sharpUrl(c.imageUrl)),
+      ...(product.images || []).map((u) => sharpUrl(u)),
+    ];
+    preloadImages(urls);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
+
+  // Reset sharp swap when the selected color's image changes.
+  useEffect(() => {
+    setSharpReady(false);
+    if (!sharpMain || sharpMain === thumbMain) {
+      setSharpReady(true);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { if (!cancelled) setSharpReady(true); };
+    img.onerror = () => { if (!cancelled) setSharpReady(true); };
+    img.src = sharpMain;
+    return () => { cancelled = true; };
+  }, [sharpMain, thumbMain]);
+
+  const responsiveProps = useMemo(
+    () => getResponsiveImageProps(sharpReady ? sharpMain : thumbMain, '(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px'),
+    [sharpMain, thumbMain, sharpReady]
+  );
+
   return (
     <article className="product-card">
       <div className="product-media" onClick={() => onSelect(product)}>
-        {mainImage && (
-          <ResponsiveImage
-            src={mainImage}
-            fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
+        {thumbMain && (
+          <img
+            {...responsiveProps}
             alt={product.name[lang] || product.name.en}
             loading="eager"
             decoding="async"
-            className={`product-img-main ${hasHover ? 'has-hover' : ''}`}
+            fetchPriority="high"
+            className={`product-img-main ${hoverImage ? 'has-hover' : ''}`}
           />
         )}
-        {hasHover && (
-          <ResponsiveImage
-            src={hoverImage}
-            fallbackSizes="(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px"
+        {hoverImage && (
+          <img
+            {...getResponsiveImageProps(hoverImage, '(max-width: 768px) 48vw, (max-width: 1200px) 30vw, 280px')}
             alt=""
             loading="eager"
             decoding="async"
@@ -143,4 +184,4 @@ export function ProductCard({
       </div>
     </article>
   );
-}
+});

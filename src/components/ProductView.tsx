@@ -5,6 +5,7 @@ import { getColorHex, sanitizeRichHtml, stripHtml, UI_COPY } from '../i18n';
 import { api, ApiError } from '../api/client';
 import { normalizeProduct, normalizeProducts } from '../api/normalize';
 import { ResponsiveImage } from './ResponsiveImage';
+import { preloadImages, sharpUrl, thumbnailUrl } from '../utils/responsiveImage';
 import { ProductCard } from './ProductCard';
 
 interface ProductViewProps {
@@ -109,6 +110,12 @@ export function ProductView(props: ProductViewProps) {
         setQuantity(1);
         setActiveImg(p.images?.[0] || p.defaultImage);
         setLoading(false);
+        // Warm every variant up front (no scroll/hover gating).
+        preloadImages([
+          sharpUrl(p.defaultImage), sharpUrl(p.hoverImage),
+          ...(p.images || []).map((u) => sharpUrl(u)),
+          ...p.colors.map((c) => sharpUrl(c.imageUrl)),
+        ]);
         // Related (best-effort)
         try {
           const rel = await api.get<unknown>(`/api/products/${encodeURIComponent(p.id)}/related`, { signal: controller.signal });
@@ -258,10 +265,11 @@ export function ProductView(props: ProductViewProps) {
         <div>
           <div style={{ background: '#efeaea', overflow: 'hidden' }}>
             <ResponsiveImage
-              src={activeImg || colorGallery || product.defaultImage}
+              src={sharpUrl(activeImg || colorGallery || product.defaultImage)}
               fallbackSizes="(max-width: 768px) 92vw, 620px"
               alt={product.name[lang] || product.name.en}
               loading="eager"
+              fetchPriority="high"
               decoding="async"
               style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }}
             />
@@ -279,7 +287,7 @@ export function ProductView(props: ProductViewProps) {
                 <button key={img} type="button" onClick={() => setActiveImg(img)}
                   style={{ width: 64, height: 84, padding: 0, flexShrink: 0, cursor: 'pointer', overflow: 'hidden',
                     border: activeImg === img ? '2px solid var(--color-primary)' : '1px solid var(--color-border)' }}>
-                  <img src={img} alt="" loading="eager" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={thumbnailUrl(img)} alt="" loading="eager" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </button>
               ))}
             </div>
