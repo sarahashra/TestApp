@@ -76,7 +76,8 @@ try {
     const params = new URLSearchParams(url.search);
     params.set('_b', String(Math.floor(Date.now() / EDGE_BUCKET_MS)));
     if (EDGE_IS_MOBILE) params.set('_m', '1');
-    return `${url.origin}${EDGE_ALIAS_PREFIX}${url.pathname}.js?${params.toString()}`;
+    const targetPath = url.pathname.startsWith('/api/') ? url.pathname.slice(4) : url.pathname;
+    return `${url.origin}${EDGE_ALIAS_PREFIX}${targetPath}.js?${params.toString()}`;
   };
 
   const responseCache = new Map();

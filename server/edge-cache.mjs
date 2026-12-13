@@ -36,7 +36,10 @@ export function rewriteEdgeApiRequest(url, prefix = DEFAULT_PREFIX) {
   const pathname = queryIndex === -1 ? url : url.slice(0, queryIndex);
   const search = queryIndex === -1 ? '' : url.slice(queryIndex);
   if (!pathname.endsWith('.js')) return null;
-  const target = pathname.slice(prefix.length, -3);
+  let target = pathname.slice(prefix.length, -3);
+  // Compatibility for the first deployed bootstrap, which generated
+  // /api-edge/api/<path>.js by retaining the /api prefix from the original URL.
+  if (target.startsWith('/api/')) target = target.slice(4);
   if (!target.startsWith('/') || !isPublicCacheablePath(target)) return null;
   return '/api' + target + search;
 }
@@ -44,8 +47,22 @@ export function rewriteEdgeApiRequest(url, prefix = DEFAULT_PREFIX) {
 export function edgeApiCacheMiddleware({ prefix = DEFAULT_PREFIX, ttl = DEFAULT_TTL_SECONDS } = {}) {
   const cacheControl = `public, max-age=${ttl}, s-maxage=${ttl}, stale-while-revalidate=60`;
   return function edgeApiCache(req, res, next) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (!req.url.startsWith(prefix + '/')) return next();
+    if (req.method === 'OPTIONS') {
+      const origin = req.get('origin');
+      if (origin) {
+        res.set('Access-Control-Allow-Origin', origin);
+        res.set('Access-Control-Allow-Credentials', 'true');
+        res.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+        res.set('Access-Control-Allow-Headers', req.get('access-control-request-headers') || 'Content-Type, Authorization, X-Client-App, X-Language, X-Request-Id');
+        res.set('Access-Control-Max-Age', '600');
+        res.vary('Origin');
+      }
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     const target = rewriteEdgeApiRequest(req.url, prefix);
     if (!target) {
       res.statusCode = 404;

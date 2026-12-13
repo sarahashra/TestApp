@@ -153,6 +153,8 @@ test('storefront image URLs target generated responsive variants', () => {
 
 test('edge cache alias rewrites only public cacheable GET paths', () => {
   assert.equal(rewriteEdgeApiRequest('/api-edge/store/home.js?_b=1'), '/api/store/home?_b=1');
+  assert.equal(rewriteEdgeApiRequest('/api-edge/api/store/settings.js?_b=1'), '/api/store/settings?_b=1');
+  assert.equal(rewriteEdgeApiRequest('/api-edge/api/admin/me.js'), null);
   assert.equal(rewriteEdgeApiRequest('/api-edge/products/filters/sort.js'), '/api/products/filters/sort');
   assert.equal(rewriteEdgeApiRequest('/api-edge/admin/me.js'), null);
   assert.equal(rewriteEdgeApiRequest('/api-edge/auth/sign-in.js'), null);
@@ -183,6 +185,18 @@ test('edge cache alias serves public JSON with shared cache headers', async () =
     const denied = await fetch(`http://127.0.0.1:${aliasServer.address().port}/api-edge/admin/me.js`);
     assert.equal(denied.status, 404);
     assert.deepEqual(await denied.json(), {success:false,message:'Not found'});
+    const preflight = await fetch(`http://127.0.0.1:${aliasServer.address().port}/api-edge/store/settings.js?_b=1`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://www.nisamodestwear.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'x-client-app,x-language',
+      },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://www.nisamodestwear.com');
+    assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+    assert.match(preflight.headers.get('access-control-allow-headers'), /x-client-app/i);
   } finally {
     aliasServer.closeAllConnections();
     await new Promise(resolve => aliasServer.close(resolve));

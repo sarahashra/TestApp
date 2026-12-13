@@ -164,6 +164,20 @@ function createMockEnv() {
   return { sent, fetched, request, fetchApi: context.fetch, documentMock };
 }
 
+test('storefront-bootstrap rewrites API reads to the single-prefix edge alias', async () => {
+  const { sent, fetched, request, fetchApi } = createMockEnv();
+
+  await request('GET', '/api/store/settings');
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /^https:\/\/nisamodestwear\.com\/api-edge\/store\/settings\.js\?_b=\d+$/);
+  assert.doesNotMatch(sent[0].url, /\/api-edge\/api\//);
+
+  await fetchApi('/api/products?page=1&limit=24');
+  assert.equal(fetched.length, 1);
+  assert.match(fetched[0].url, /^https:\/\/nisamodestwear\.com\/api-edge\/products\.js\?.*page=1/);
+  assert.doesNotMatch(fetched[0].url, /\/api-edge\/api\//);
+});
+
 test('storefront-bootstrap deduplicates concurrent and repeated read requests', async () => {
   const { sent, request } = createMockEnv();
 
@@ -188,8 +202,8 @@ test('storefront-bootstrap deduplicates concurrent and repeated read requests', 
   await request('GET', '/api/store/version?_=1797028602234');
   await request('GET', '/api/store/version?_=1797028639134');
 
-  assert.equal(sent.filter((r) => r.url === '/api/store/settings').length, 1);
-  assert.equal(sent.filter((r) => r.url === '/api/categories?status=PUBLISHED').length, 1);
+  assert.equal(sent.filter((r) => /^https:\/\/nisamodestwear\.com\/api-edge\/store\/settings\.js\?/.test(r.url)).length, 1);
+  assert.equal(sent.filter((r) => /^https:\/\/nisamodestwear\.com\/api-edge\/categories\.js\?/.test(r.url)).length, 1);
   assert.equal(sent.filter((r) => r.url.startsWith('/api/store/version')).length, 1);
 });
 
@@ -242,8 +256,8 @@ test('storefront-bootstrap deduplicates and throttles globalThis.fetch (Angular 
   documentMock.visibilityState = 'hidden';
   await fetchApi('/api/analytics/ping', { method: 'POST', body: JSON.stringify({ sessionId: 'abc123456789', page: '/en/about' }) });
 
-  assert.equal(fetched.filter((r) => r.url === '/api/store/settings').length, 1);
-  assert.equal(fetched.filter((r) => r.url === '/api/categories?status=PUBLISHED').length, 1);
+  assert.equal(fetched.filter((r) => /^https:\/\/nisamodestwear\.com\/api-edge\/store\/settings\.js\?/.test(r.url)).length, 1);
+  assert.equal(fetched.filter((r) => /^https:\/\/nisamodestwear\.com\/api-edge\/categories\.js\?/.test(r.url)).length, 1);
   assert.equal(fetched.filter((r) => r.url.startsWith('/api/store/version')).length, 1);
   assert.equal(fetched.filter((r) => r.url === '/api/analytics/ping').length, 2);
 });
