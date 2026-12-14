@@ -55,6 +55,7 @@ export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
   if (sort) q.sort = sort;
   const page = num(params.get('page'));
   if (page != null && page >= 1) q.page = Math.floor(page);
+  if (params.get('allProducts') === 'true') q.allProducts = true;
   return q;
 }
 
@@ -70,6 +71,7 @@ export function buildCatalogQuery(q: CatalogQuery): string {
   if (q.minRating != null) params.set('minRating', String(q.minRating));
   if (q.sort && q.sort !== 'CREATED_DESC') params.set('sort', q.sort);
   if (q.page != null && q.page > 1) params.set('page', String(q.page));
+  if (q.allProducts) params.set('allProducts', 'true');
   const s = params.toString();
   return s ? `?${s}` : '';
 }

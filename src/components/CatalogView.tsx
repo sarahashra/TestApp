@@ -49,8 +49,9 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
   useEffect(() => {
     let active = true;
     setLoading(true);
+    const limit = query.allProducts ? 100 : 12;
     const params = new URLSearchParams({
-      page: String(query.page || 1), limit: '12', status: 'ACTIVE',
+      page: String(query.page || 1), limit: String(limit), status: 'ACTIVE',
       sort: query.sort || 'CREATED_DESC', for: 'storefront',
     });
     if (query.category) params.set('category', query.category);
@@ -62,12 +63,22 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
     if (query.maxPrice != null) params.set('maxPrice', String(query.maxPrice));
     if (query.minRating != null) params.set('minRating', String(query.minRating));
     api.get(`/api/products?${params}`, { skipCache: true })
-      .then((res) => {
+      .then(async (res) => {
         if (!active) return;
-        setProducts(normalizeProducts(res.data));
         const pg = res.pagination;
-        setTotal(pg?.total ?? normalizeProducts(res.data).length);
-        setTotalPages(pg?.totalPages ?? 1);
+        let allProducts = normalizeProducts(res.data);
+        if (query.allProducts && pg && pg.totalPages > 1) {
+          const pages = await Promise.all(Array.from({ length: pg.totalPages - 1 }, (_, i) => {
+            const pageParams = new URLSearchParams(params);
+            pageParams.set('page', String(i + 2));
+            return api.get(`/api/products?${pageParams}`, { skipCache: true });
+          }));
+          allProducts = allProducts.concat(...pages.map((page) => normalizeProducts(page.data)));
+        }
+        if (!active) return;
+        setProducts(allProducts);
+        setTotal(pg?.total ?? allProducts.length);
+        setTotalPages(query.allProducts ? 1 : (pg?.totalPages ?? 1));
         setLoading(false);
       })
       .catch(() => { if (active) { setProducts([]); setLoading(false); } });

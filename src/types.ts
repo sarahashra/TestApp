@@ -203,6 +203,7 @@ export interface CatalogQuery {
   minRating?: number;
   sort?: string;
   page?: number;
+  allProducts?: boolean;
 }
 
 export type AccountPage =
@@ -242,6 +243,6 @@ export type RouteState =
 /** @deprecated navigation shim — prefer router helpers in src/router.ts */
 export type LegacyRouteState =
   | { view: 'home' }
-  | { view: 'catalog'; category?: string; search?: string }
+  | { view: 'catalog'; category?: string; search?: string; allProducts?: boolean }
   | { view: 'wishlist' }
   | { view: 'page'; slug: string };

@@ -193,7 +193,7 @@ export function App() {
         navigate({
           view: 'catalog',
           lang,
-          query: { category: next.category, search: next.search },
+          query: { category: next.category, search: next.search, allProducts: next.allProducts },
         });
         break;
       case 'wishlist':
