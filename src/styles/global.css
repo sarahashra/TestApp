@@ -1440,6 +1440,21 @@ html[data-nisa-theme='dark'] {
     width: min(100%, 266px);
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .home-best-sellers .product-wishlist-btn {
+    top: 8px;
+    inset-inline-end: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .home-best-sellers .product-quick-add {
+    inset-inline: 8px;
+    bottom: 9px;
+    padding: 6px 10px;
+    font-size: 10px;
+    line-height: 15px;
+  }
 }
 .home-promo .promo-banner-subtitle, .home-promo .hero-btn { display:none; }
 .home-collections .collections-grid { grid-template-columns:1fr 1fr; grid-template-rows:47.875rem 47.875rem; gap:3px; }
