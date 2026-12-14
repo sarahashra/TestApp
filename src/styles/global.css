@@ -1412,8 +1412,8 @@ html[data-nisa-theme='dark'] {
 .home-best-sellers .best-sellers-grid { max-width:1096px; margin-inline:auto; }
 @media (max-width: 480px) {
   .home-best-sellers .best-sellers-header {
-    gap: 8px;
-    margin-bottom: 28px;
+    gap: 10px;
+    margin-bottom: 32px;
   }
 
   .home-best-sellers .kicker-pill {
