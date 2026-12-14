@@ -112,9 +112,7 @@ export function HomeView({
             <button
               type="button"
               className="btn hero-btn"
-              onClick={() =>
-                onNavigate({ view: 'catalog', category: activeSlide.ctaCategory || undefined })
-              }
+              onClick={() => onNavigate({ view: 'catalog' })}
             >
               {activeSlide.ctaLabel[lang] || activeSlide.ctaLabel.en}
             </button>
