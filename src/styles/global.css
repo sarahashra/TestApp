@@ -1413,7 +1413,7 @@ html[data-nisa-theme='dark'] {
 @media (max-width: 480px) {
   .home-best-sellers .best-sellers-header {
     gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 28px;
   }
 
   .home-best-sellers .kicker-pill {
@@ -1431,8 +1431,8 @@ html[data-nisa-theme='dark'] {
   .home-best-sellers .best-sellers-copy {
     max-width: none;
     color: #999;
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.4;
     letter-spacing: -0.02em;
   }
 
