@@ -25,9 +25,7 @@ body {
   font-family: var(--font-arabic);
 }
 
-[lang='ar'] .hero-title-last,
 [lang='ar'] .promo-banner-title,
-[dir='rtl'] .hero-title-last,
 [dir='rtl'] .promo-banner-title {
   font-style: normal;
 }
@@ -317,12 +315,6 @@ button {
   font-weight: 400;
   line-height: 1.08;
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.28);
-}
-
-.hero-title-last {
-  font-family: inherit;
-  font-style: normal;
-  font-size: 1em;
 }
 
 .hero-subtitle {

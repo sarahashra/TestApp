@@ -54,10 +54,6 @@ export function HomeView({
 
   const activeSlide = slides[slideIdx] || slides[0];
   const heroTitleText = activeSlide?.title[lang] || activeSlide?.title.en || 'Not for every eye.';
-  const words = heroTitleText.split(' ');
-  const splitIdx = Math.max(1, words.length - 2);
-  const titleLead = words.slice(0, splitIdx).join(' ');
-  const titleTail = words.slice(splitIdx).join(' ');
 
   const scrollTrack = (ref: React.RefObject<HTMLDivElement | null>, dir: -1 | 1) => {
     if (!ref.current) return;
@@ -106,7 +102,7 @@ export function HomeView({
 
           <div className="hero-content">
             <h1 className="hero-title">
-              {titleLead} <span className="hero-title-last">{titleTail}</span>
+              {heroTitleText}
             </h1>
             <p className="hero-subtitle">{activeSlide.subtitle[lang] || activeSlide.subtitle.en}</p>
             <button
