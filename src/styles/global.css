@@ -1408,6 +1408,37 @@ html[data-nisa-theme='dark'] {
 .home-arrivals .slider-item, .home-featured .slider-item { flex-basis:calc((100% - 32px) / 3); }
 .home-arrivals .product-media, .home-featured .product-media, .home-best-sellers .product-media { height:47.875rem; aspect-ratio:auto; }
 .home-best-sellers .best-sellers-grid { max-width:1096px; margin-inline:auto; }
+@media (max-width: 480px) {
+  .home-best-sellers .best-sellers-header {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .home-best-sellers .kicker-pill {
+    padding: 4px 11px;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+  }
+
+  .home-best-sellers .section-title {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .home-best-sellers .best-sellers-copy {
+    max-width: none;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+  }
+
+  .home-best-sellers .best-sellers-grid {
+    width: min(100%, 266px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .home-promo .promo-banner-subtitle, .home-promo .hero-btn { display:none; }
 .home-collections .collections-grid { grid-template-columns:1fr 1fr; grid-template-rows:47.875rem 47.875rem; gap:3px; }
 .home-collections .collection-card { aspect-ratio:auto; }
