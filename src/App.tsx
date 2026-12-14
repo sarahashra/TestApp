@@ -234,9 +234,9 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeData.store.comingSoonMode, storeData.store.underConstructionMode, route.view, isAdminRoute]);
 
-  const openProduct = (product: Product) => {
+  const openProduct = (product: Product, color?: string) => {
     trackEvent('ViewContent', { content_ids: [product.id], value: product.discountPrice ?? product.price, currency: 'EGP' });
-    navigate({ view: 'product', lang, idOrSlug: product.slug[lang] || product.slug.en || product.id });
+    navigate({ view: 'product', lang, idOrSlug: product.slug[lang] || product.slug.en || product.id, ...(color ? { color } : {}) });
   };
 
   const addToCart = (product: Product, color: string, size: string, quantity = 1) => {

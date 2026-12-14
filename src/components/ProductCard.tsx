@@ -9,9 +9,10 @@ interface ProductCardProps {
   lang: Lang;
   currencySymbol: string;
   isWishlisted: boolean;
-  onSelect: (product: Product) => void;
+  onSelect: (product: Product, color?: string) => void;
   onToggleWishlist: (productId: string) => void;
   onQuickAdd: (product: Product, color: string, size: string) => void;
+  initialColor?: string;
 }
 
 /**
@@ -28,21 +29,41 @@ export const ProductCard = memo(function ProductCard({
   onSelect,
   onToggleWishlist,
   onQuickAdd,
+  initialColor,
 }: ProductCardProps) {
   const t = UI_COPY[lang];
+  const matchedInitialColor = initialColor
+    ? product.colors.find((c) => c.color.trim().toLowerCase() === initialColor.trim().toLowerCase())?.color
+    : undefined;
+  const defaultImageColor = product.defaultImage
+    ? product.colors.find((c) => c.imageUrl && c.imageUrl === product.defaultImage)?.color
+    : undefined;
   const firstAvailableColor =
+    matchedInitialColor ||
+    defaultImageColor ||
     product.colors.find((c) => c.available && !c.outOfStock)?.color ||
     product.colors[0]?.color ||
     'Default';
   const [selectedColor, setSelectedColor] = useState(firstAvailableColor);
-  const [colorChosen, setColorChosen] = useState(false);
+  const [colorChosen, setColorChosen] = useState(Boolean(matchedInitialColor));
   const [sharpReady, setSharpReady] = useState(false);
+
+  useEffect(() => {
+    if (matchedInitialColor) {
+      setSelectedColor(matchedInitialColor);
+      setColorChosen(true);
+    } else {
+      setSelectedColor(firstAvailableColor);
+      setColorChosen(false);
+    }
+  }, [product.id, matchedInitialColor, firstAvailableColor]);
 
   const activeColorObj = product.colors.find((c) => c.color === selectedColor);
   const cardImage = colorChosen ? activeColorObj?.imageUrl || product.defaultImage : product.defaultImage;
   const sharpMain = sharpUrl(cardImage);
   const thumbMain = thumbnailUrl(cardImage);
-  const sharpHover = product.hoverImage ? sharpUrl(product.hoverImage) : '';
+  const showDefaultHover = !colorChosen || cardImage === product.defaultImage;
+  const sharpHover = showDefaultHover && product.hoverImage ? sharpUrl(product.hoverImage) : '';
   const hoverImage = sharpHover && sharpHover !== sharpMain ? sharpHover : '';
 
   const hasSale =
@@ -89,7 +110,7 @@ export const ProductCard = memo(function ProductCard({
 
   return (
     <article className="product-card">
-      <div className="product-media" onClick={() => onSelect(product)}>
+      <div className="product-media" onClick={() => onSelect(product, colorChosen ? selectedColor : undefined)}>
         {thumbMain && (
           <img
             {...responsiveProps}
@@ -142,7 +163,7 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <div className="product-info">
-        <h3 className="product-name" onClick={() => onSelect(product)}>
+        <h3 className="product-name" onClick={() => onSelect(product, colorChosen ? selectedColor : undefined)}>
           {product.name[lang] || product.name.en}
         </h3>
         {product.ratingCount > 0 && <div className="product-card-rating" aria-label={`${product.averageRating} out of 5 stars, ${product.ratingCount} ratings`}><span>★★★★★</span> ({product.ratingCount})</div>}

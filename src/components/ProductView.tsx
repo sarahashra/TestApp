@@ -100,15 +100,25 @@ export function ProductView(props: ProductViewProps) {
         const p = normalizeProduct(raw);
         if (!active) return;
         setProduct(p);
+        const matchedInitial = initialColor
+          ? p.colors.find((c) => c.color.trim().toLowerCase() === initialColor.trim().toLowerCase())
+          : undefined;
         const defColor =
-          (initialColor && p.colors.find((c) => c.color.toLowerCase() === initialColor.toLowerCase())?.color) ||
+          matchedInitial?.color ||
+          (p.defaultImage && p.colors.find((c) => c.imageUrl && c.imageUrl === p.defaultImage)?.color) ||
           p.colors.find((c) => c.available && !c.outOfStock)?.color ||
           p.colors[0]?.color ||
           'Default';
+        const defImg =
+          matchedInitial?.imageUrl ||
+          p.colors.find((c) => c.color === defColor)?.imageUrl ||
+          p.defaultImage ||
+          p.images?.[0] ||
+          '';
         setSelectedColor(defColor);
         setSelectedSize(p.sizes[0] || 'One Size');
         setQuantity(1);
-        setActiveImg(p.defaultImage || p.images?.[0] || '');
+        setActiveImg(defImg);
         setLoading(false);
         // Warm every variant up front (no scroll/hover gating).
         preloadImages([

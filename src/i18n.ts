@@ -249,29 +249,67 @@ export const INFO_PAGES: Record<
 
 const COLOR_MAP: Record<string, string> = {
   black: '#1c1c1e',
+  'washed black': '#38383b',
+  'black stripe': '#2c2d30',
   'navy blue': '#1d3557',
   navy: '#1d3557',
+  'dark blue': '#1e3a5f',
+  'baby blue': '#a7c7e7',
+  blue: '#43698d',
   beige: '#d8c7b2',
+  'light beige': '#e6dac8',
+  'soft beige': '#dfd2c0',
+  'stone beige': '#c6bdb0',
+  'beige stripe': '#cbb89d',
   'olive beige': '#8b856b',
   'army green': '#4b5842',
+  'forest green': '#244232',
+  'olive green': '#55623d',
+  'light olive green': '#8c9674',
+  olive: '#6b7044',
+  'mint green': '#a8d5ba',
+  kiwi: '#8da45c',
   green: '#3d5a45',
   brown: '#5b3c2c',
+  chocolate: '#4a2c1d',
+  'chocolate brown': '#4a2c1d',
+  mocha: '#7b5e4b',
+  havana: '#8b5a3c',
   greige: '#b8b0a4',
   ivory: '#f5f1e6',
+  'pure white': '#ffffff',
   white: '#fafafa',
+  'off white': '#f4efe6',
   offwhite: '#f4efe6',
+  'baby yellow': '#f6eab3',
+  yellow: '#e6c96e',
+  'deep grey': '#36393f',
+  'deep gray': '#36393f',
+  'dark grey': '#4a4e54',
+  'dark gray': '#4a4e54',
   'medium grey': '#8d9096',
+  'medium gray': '#8d9096',
   grey: '#8d9096',
   gray: '#8d9096',
   burgundy: '#662432',
   maroon: '#5c1d28',
   rose: '#c78c93',
-  blue: '#43698d',
+  pink: '#d9a7b0',
+  lavander: '#c4b5d6',
+  lavender: '#c4b5d6',
 };
 
+const COLOR_KEYS_BY_LENGTH = Object.keys(COLOR_MAP).sort((a, b) => b.length - a.length);
+
 export function getColorHex(colorName: string): string {
-  const key = colorName.trim().toLowerCase();
-  return COLOR_MAP[key] || '#8f9aa6';
+  const key = colorName.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
+  if (COLOR_MAP[key]) return COLOR_MAP[key];
+  const compact = key.replace(/\s+/g, '');
+  if (COLOR_MAP[compact]) return COLOR_MAP[compact];
+  for (const candidate of COLOR_KEYS_BY_LENGTH) {
+    if (key.includes(candidate)) return COLOR_MAP[candidate];
+  }
+  return '#8f9aa6';
 }
 
 export function stripHtml(html: string): string {

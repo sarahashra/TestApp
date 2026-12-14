@@ -14,7 +14,7 @@ interface CatalogViewProps {
   query: CatalogQuery;
   wishlistIds: string[];
   onToggleWishlist: (productId: string) => void;
-  onSelectProduct: (product: Product) => void;
+  onSelectProduct: (product: Product, color?: string) => void;
   onQuickAdd: (product: Product, color: string, size: string) => void;
 }
 
@@ -204,6 +204,7 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
             {products.map((product) => (
               <ProductCard key={product.id} product={product} lang={lang} currencySymbol={currencySymbol}
                 isWishlisted={wishlistIds.includes(product.id)}
+                initialColor={query.color}
                 onSelect={onSelectProduct} onToggleWishlist={onToggleWishlist} onQuickAdd={onQuickAdd} />
             ))}
           </div>
