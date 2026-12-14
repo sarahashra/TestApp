@@ -496,47 +496,6 @@ button {
   }
 }
 
-.slider-arrow {
-  position: absolute;
-  top: 40%;
-  transform: translateY(-50%);
-  z-index: 4;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-tint);
-  color: var(--color-neutral-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.slider-arrow:hover {
-  background: var(--color-accent);
-  color: #fff;
-}
-
-.slider-arrow-left {
-  inset-inline-start: -16px;
-}
-
-.slider-arrow-right {
-  inset-inline-end: -16px;
-}
-
-@media (max-width: 768px) {
-  .slider-arrow-left {
-    inset-inline-start: 6px;
-  }
-  .slider-arrow-right {
-    inset-inline-end: 6px;
-  }
-}
-
 /* Product Card */
 .product-card {
   display: flex;

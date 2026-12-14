@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Lang, Product, LegacyRouteState, StoreData } from '../types';
 import { UI_COPY } from '../i18n';
@@ -30,8 +30,6 @@ export function HomeView({
   const t = UI_COPY[lang];
   const slides = storeData.heroSlides;
   const [slideIdx, setSlideIdx] = useState(0);
-  const arrivalsRef = useRef<HTMLDivElement | null>(null);
-  const promoSliderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isActive || slides.length <= 1) return;
@@ -54,12 +52,6 @@ export function HomeView({
 
   const activeSlide = slides[slideIdx] || slides[0];
   const heroTitleText = activeSlide?.title[lang] || activeSlide?.title.en || 'Not for every eye.';
-
-  const scrollTrack = (ref: React.RefObject<HTMLDivElement | null>, dir: -1 | 1) => {
-    if (!ref.current) return;
-    const step = ref.current.clientWidth * 0.78;
-    ref.current.scrollBy({ left: dir * step * (lang === 'ar' ? -1 : 1), behavior: 'smooth' });
-  };
 
   return (
     <div className="home-view">
@@ -144,15 +136,7 @@ export function HomeView({
             </button>
           </div>
           <div className="slider-wrapper">
-            <button
-              type="button"
-              className="slider-arrow slider-arrow-left"
-              onClick={() => scrollTrack(arrivalsRef, -1)}
-              aria-label="Scroll left"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <div ref={arrivalsRef} className="slider-track">
+            <div className="slider-track">
               {newArrivals.map((product) => (
                 <div key={product.id} className="slider-item">
                   <ProductCard
@@ -167,14 +151,6 @@ export function HomeView({
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              className="slider-arrow slider-arrow-right"
-              onClick={() => scrollTrack(arrivalsRef, 1)}
-              aria-label="Scroll right"
-            >
-              <ChevronRight size={18} />
-            </button>
           </div>
         </section>
       )}
@@ -280,15 +256,7 @@ export function HomeView({
             </button>
           </div>
           <div className="slider-wrapper">
-            <button
-              type="button"
-              className="slider-arrow slider-arrow-left"
-              onClick={() => scrollTrack(promoSliderRef, -1)}
-              aria-label="Scroll left"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <div ref={promoSliderRef} className="slider-track">
+            <div className="slider-track">
               {promoProducts.map((product) => (
                 <div key={product.id} className="slider-item">
                   <ProductCard
@@ -303,14 +271,6 @@ export function HomeView({
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              className="slider-arrow slider-arrow-right"
-              onClick={() => scrollTrack(promoSliderRef, 1)}
-              aria-label="Scroll right"
-            >
-              <ChevronRight size={18} />
-            </button>
           </div>
         </section>
       )}
