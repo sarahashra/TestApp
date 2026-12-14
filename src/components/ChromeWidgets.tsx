@@ -349,10 +349,50 @@ export function SeasonalLayer({ enabled, icons }: { enabled?: boolean; icons?: s
   if (!enabled || !icons?.length) return null;
   return (
     <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1, overflow: 'hidden' }}>
-      {icons.slice(0, 22).map((icon, i) => (
-        <span key={i} style={{ position: 'absolute', left: `${(i * 37) % 96}%`, top: `${(i * 53) % 90}%`, fontSize: 14 + (i % 3) * 4, opacity: 0.55, animation: `nisa-float ${14 + (i % 5) * 3}s linear ${-(i * 1.7) % 14}s infinite` }}>{icon}</span>
+      {Array.from({ length: 18 }, (_, i) => (
+        <span
+          key={i}
+          className="seasonal-floating-icon"
+          style={{
+            position: 'absolute',
+            top: -50,
+            left: `${(i * 2.1 + (i % 3) * 0.5) % 98}%`,
+            fontSize: 'clamp(0.75rem, 1.8vw, 1rem)',
+            lineHeight: 1,
+            willChange: 'transform, opacity',
+            animationName: i % 2 === 0 ? 'nisa-float-a' : 'nisa-float-b',
+            animationTimingFunction: 'linear',
+            animationDelay: `${(i % 19) * 0.55}s`,
+            animationDuration: `${18 + (i % 11)}s`,
+            animationIterationCount: 'infinite',
+          }}
+        >
+          {icons[i % icons.length]}
+        </span>
       ))}
-      <style>{`@keyframes nisa-float { 0% { transform: translateY(0) } 50% { transform: translateY(18px) } 100% { transform: translateY(0) } }`}</style>
+      <style>{`
+        @keyframes nisa-float-a {
+          0% { transform: translate3d(0, -8vh, 0) scale(.92); opacity: 0; }
+          6% { transform: translate3d(6px, 2vh, 0) scale(1); opacity: .5; }
+          25% { transform: translate3d(-8px, 28vh, 0) scale(1.04); opacity: .85; }
+          50% { transform: translate3d(10px, 55vh, 0) scale(.98); opacity: .9; }
+          75% { transform: translate3d(-6px, 82vh, 0) scale(1.02); opacity: .7; }
+          94% { transform: translate3d(4px, 102vh, 0) scale(.96); opacity: .35; }
+          100% { transform: translate3d(-2px, 108vh, 0) scale(.94); opacity: 0; }
+        }
+        @keyframes nisa-float-b {
+          0% { transform: translate3d(0, -6vh, 0) scale(.94); opacity: 0; }
+          8% { transform: translate3d(-5px, 5vh, 0) scale(1.02); opacity: .55; }
+          30% { transform: translate3d(9px, 32vh, 0) scale(.97); opacity: .88; }
+          55% { transform: translate3d(-11px, 58vh, 0) scale(1.03); opacity: .88; }
+          78% { transform: translate3d(7px, 85vh, 0) scale(.99); opacity: .6; }
+          96% { transform: translate3d(-4px, 104vh, 0) scale(.95); opacity: .2; }
+          100% { transform: translate3d(2px, 110vh, 0) scale(.92); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .seasonal-floating-icon { animation: none !important; opacity: .25 !important; }
+        }
+      `}</style>
     </div>
   );
 }
