@@ -356,14 +356,14 @@ export function SeasonalLayer({ enabled, icons }: { enabled?: boolean; icons?: s
           style={{
             position: 'absolute',
             top: -50,
-            left: `${(i * 2.1 + (i % 3) * 0.5) % 98}%`,
+            left: `${(i * 37) % 96}%`,
             fontSize: 'clamp(0.75rem, 1.8vw, 1rem)',
             lineHeight: 1,
             willChange: 'transform, opacity',
             animationName: i % 2 === 0 ? 'nisa-float-a' : 'nisa-float-b',
             animationTimingFunction: 'linear',
-            animationDelay: `${(i % 19) * 0.55}s`,
-            animationDuration: `${18 + (i % 11)}s`,
+            animationDelay: `${i * 0.35}s`,
+            animationDuration: `${12 + (i % 5) * 2}s`,
             animationIterationCount: 'infinite',
           }}
         >
@@ -390,7 +390,7 @@ export function SeasonalLayer({ enabled, icons }: { enabled?: boolean; icons?: s
           100% { transform: translate3d(2px, 110vh, 0) scale(.92); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .seasonal-floating-icon { animation: none !important; opacity: .25 !important; }
+          .seasonal-floating-icon { animation-duration: 36s !important; }
         }
       `}</style>
     </div>
