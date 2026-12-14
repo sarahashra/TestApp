@@ -320,9 +320,9 @@ button {
 }
 
 .hero-title-last {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: 1.12em;
+  font-family: inherit;
+  font-style: normal;
+  font-size: 1em;
 }
 
 .hero-subtitle {
@@ -1260,13 +1260,6 @@ button {
   font-weight: 400;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Vonique 43';
-  src: url('/fonts/Vonique43_D.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-.hero-title-last { font-family: 'Vonique 43', var(--font-editorial); }
 .product-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
