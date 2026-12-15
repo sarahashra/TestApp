@@ -152,6 +152,15 @@ export function HomeView({
               ))}
             </div>
           </div>
+          <div className="section-cta-wrap">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+            >
+              {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
+            </button>
+          </div>
         </section>
       )}
 
@@ -283,19 +292,22 @@ export function HomeView({
             <h2 className="section-title">{t.bestSellers}</h2>
             <p className="best-sellers-copy">{lang === 'ar' ? t.bestSellersSubtitle : 'Discover the pieces shoppers choose again and again.'}</p>
           </div>
-          <div className="best-sellers-grid">
-            {bestSellers.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                lang={lang}
-                currencySymbol={storeData.store.currencySymbol}
-                isWishlisted={wishlistIds.includes(product.id)}
-                onSelect={onSelectProduct}
-                onToggleWishlist={onToggleWishlist}
-                onQuickAdd={onQuickAdd}
-              />
-            ))}
+          <div className="slider-wrapper">
+            <div className="slider-track">
+              {bestSellers.map((product) => (
+                <div key={product.id} className="slider-item">
+                  <ProductCard
+                    product={product}
+                    lang={lang}
+                    currencySymbol={storeData.store.currencySymbol}
+                    isWishlisted={wishlistIds.includes(product.id)}
+                    onSelect={onSelectProduct}
+                    onToggleWishlist={onToggleWishlist}
+                    onQuickAdd={onQuickAdd}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
