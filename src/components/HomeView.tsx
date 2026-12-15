@@ -309,6 +309,15 @@ export function HomeView({
               ))}
             </div>
           </div>
+          <div className="section-cta-wrap">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+            >
+              {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
+            </button>
+          </div>
         </section>
       )}
 
