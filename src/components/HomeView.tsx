@@ -150,16 +150,18 @@ export function HomeView({
                   />
                 </div>
               ))}
+              <div className="slider-item slider-item-more">
+                <button
+                  type="button"
+                  className="slider-more-card"
+                  onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+                >
+                  <span className="slider-more-label">{lang === 'ar' ? 'المزيد' : 'More'}</span>
+                  <span className="slider-more-sub">{lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}</span>
+                  <span className="slider-more-arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="section-cta-wrap">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
-            >
-              {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
-            </button>
           </div>
         </section>
       )}
@@ -307,16 +309,18 @@ export function HomeView({
                   />
                 </div>
               ))}
+              <div className="slider-item slider-item-more">
+                <button
+                  type="button"
+                  className="slider-more-card"
+                  onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+                >
+                  <span className="slider-more-label">{lang === 'ar' ? 'المزيد' : 'More'}</span>
+                  <span className="slider-more-sub">{lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}</span>
+                  <span className="slider-more-arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="section-cta-wrap">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
-            >
-              {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
-            </button>
           </div>
         </section>
       )}
