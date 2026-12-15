@@ -1328,6 +1328,9 @@ html[data-nisa-theme='dark'] {
 .product-breadcrumb { margin-bottom:18px; color:var(--color-primary); font-size:14px; }
 .product-page-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; }
 .product-detail-info .product-category { display:none; }
+.product-gallery-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; -webkit-overflow-scrolling:touch; background:#efeaea; }
+.product-gallery-track::-webkit-scrollbar { display:none; }
+.product-gallery-slide { flex:0 0 100%; width:100%; scroll-snap-align:start; scroll-snap-stop:always; }
 .product-detail-info .section-title { font-size:28px; font-weight:500; }
 .product-detail-info .price-sale { color:var(--color-primary); }
 .product-detail-save { display:inline-block; padding:7px 10px; margin-inline-start:12px; border-radius:3px; background:#b93147; color:white; font-size:11px; font-weight:700; }

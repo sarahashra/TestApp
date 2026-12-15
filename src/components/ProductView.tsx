@@ -83,6 +83,9 @@ export function ProductView(props: ProductViewProps) {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewNote, setReviewNote] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  const galleryTrackRef = useRef<HTMLDivElement | null>(null);
+  const isProgrammaticScroll = useRef(false);
+  const scrollTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     abortRef.current?.abort();
@@ -193,6 +196,32 @@ export function ProductView(props: ProductViewProps) {
     return Array.from(new Set(all));
   }, [product]);
 
+  const activeColorObj = product?.colors.find((c) => c.color === selectedColor);
+  const colorGallery = activeColorObj?.imageUrl;
+
+  const displayGallery = useMemo(() => {
+    if (!product) return [];
+    if (gallery.length > 0) return gallery;
+    const fallback = activeImg || colorGallery || product.defaultImage;
+    return fallback ? [fallback] : [];
+  }, [product, gallery, activeImg, colorGallery]);
+
+  useEffect(() => {
+    const el = galleryTrackRef.current;
+    if (!el || !product || displayGallery.length <= 1) return;
+    const targetUrl = activeImg || colorGallery || product.defaultImage;
+    const idx = displayGallery.indexOf(targetUrl);
+    if (idx < 0) return;
+    const targetLeft = idx * el.clientWidth;
+    if (Math.abs(el.scrollLeft - targetLeft) < 4) return;
+    isProgrammaticScroll.current = true;
+    el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScroll.current = false;
+    }, 450);
+  }, [product, activeImg, colorGallery, displayGallery]);
+
   if (loading) {
     return <section className="section"><p role="status">…</p></section>;
   }
@@ -211,8 +240,6 @@ export function ProductView(props: ProductViewProps) {
   const canAdd = variantStock > 0;
   const lowStockAt = props.lowStockThreshold ?? 5;
   const stockInfoAt = props.stockInfoThreshold ?? 10;
-  const activeColorObj = product.colors.find((c) => c.color === selectedColor);
-  const colorGallery = activeColorObj?.imageUrl;
 
   const submitRestock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -269,21 +296,41 @@ export function ProductView(props: ProductViewProps) {
     }
   };
 
+  const handleGalleryScroll = () => {
+    if (isProgrammaticScroll.current) return;
+    const el = galleryTrackRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    const nextImg = displayGallery[idx];
+    if (nextImg && nextImg !== activeImg) {
+      setActiveImg(nextImg);
+    }
+  };
+
   return (
     <section className="section product-detail-page">
       <nav className="product-breadcrumb"><a href={`/${lang}`}>{lang === 'ar' ? 'الرئيسية' : 'Home'}</a> › <a href={`/${lang}/catalog`}>{lang === 'ar' ? 'المتجر' : 'Shop'}</a> › {product.name[lang] || product.name.en}</nav>
       <div className="product-page-grid">
         <div>
-          <div style={{ background: '#efeaea', overflow: 'hidden' }}>
-            <ResponsiveImage
-              src={sharpUrl(activeImg || colorGallery || product.defaultImage)}
-              fallbackSizes="(max-width: 768px) 92vw, 620px"
-              alt={product.name[lang] || product.name.en}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }}
-            />
+          <div
+            ref={galleryTrackRef}
+            dir="ltr"
+            className="product-gallery-track"
+            onScroll={handleGalleryScroll}
+          >
+            {displayGallery.map((img, i) => (
+              <div key={img} className="product-gallery-slide">
+                <ResponsiveImage
+                  src={sharpUrl(img)}
+                  fallbackSizes="(max-width: 768px) 92vw, 620px"
+                  alt={product.name[lang] || product.name.en}
+                  loading="eager"
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover', display: 'block' }}
+                />
+              </div>
+            ))}
           </div>
           {(product.videos || []).length > 0 && (
             <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
