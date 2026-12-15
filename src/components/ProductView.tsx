@@ -340,12 +340,15 @@ export function ProductView(props: ProductViewProps) {
             </div>
           )}
           {gallery.length > 1 && (
-            <div style={{ display: 'flex', gap: 8, padding: '10px 0', overflowX: 'auto' }}>
+            <div dir="ltr" className="product-gallery-thumbs">
               {gallery.map((img) => (
-                <button key={img} type="button" onClick={() => setActiveImg(img)}
-                  style={{ width: 64, height: 84, padding: 0, flexShrink: 0, cursor: 'pointer', overflow: 'hidden',
-                    border: activeImg === img ? '2px solid var(--color-primary)' : '1px solid var(--color-border)' }}>
-                  <img src={thumbnailUrl(img)} alt="" loading="eager" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <button
+                  key={img}
+                  type="button"
+                  onClick={() => setActiveImg(img)}
+                  className={`product-gallery-thumb ${activeImg === img ? 'active' : ''}`}
+                >
+                  <img src={thumbnailUrl(img)} alt="" loading="eager" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 </button>
               ))}
             </div>
