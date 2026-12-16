@@ -7,9 +7,20 @@ import { getResponsiveImageProps } from '../utils/responsiveImage';
 import { trackPixelEvent } from '../api/account';
 import { navigateTo } from '../router';
 
-interface City { _id: string; name: { en: string; ar: string }; deliveryFee: number }
-interface ShipMethod { _id: string; name: { en: string; ar: string }; description?: string; price: number; freeShippingThreshold: number; estimatedDays?: { min: number; max: number } }
-interface PayMethod { id: string; name: { en: string; ar: string }; instaPayNumber?: string }
+interface City { _id: string; name: { en: string; ar: string } | string; deliveryFee: number }
+interface ShipMethod { _id: string; name: { en: string; ar: string } | string; description?: { en?: string; ar?: string } | string; price: number; freeShippingThreshold: number; estimatedDays?: { min: number; max: number } }
+interface PayMethod { id: string; name: { en: string; ar: string } | string; instaPayNumber?: string }
+
+function pickText(val: unknown, lang: Lang): string {
+  if (typeof val === 'string') return val;
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    if (typeof obj[lang] === 'string' && obj[lang]) return obj[lang] as string;
+    if (typeof obj.en === 'string' && obj.en) return obj.en;
+    if (typeof obj.ar === 'string' && obj.ar) return obj.ar;
+  }
+  return '';
+}
 
 interface CheckoutViewProps {
   lang: Lang;
@@ -135,7 +146,7 @@ export function CheckoutView(props: CheckoutViewProps) {
       const res = await api.post<{ order: Record<string, unknown> }>('/api/checkout', {
         firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), phone: phone.trim(),
         cityId,
-        shippingAddress: { address: address.trim(), city: city?.name.en || '' },
+        shippingAddress: { address: address.trim(), city: pickText(city?.name, 'en') },
         ...(methodId ? { shippingMethodId: methodId } : {}),
         paymentMethod: paymentId,
         ...(discount ? { discountCode: discount.code } : welcome?.publicCode && welcomeAmount > 0 ? { discountCode: welcome.publicCode } : {}),
@@ -199,23 +210,26 @@ export function CheckoutView(props: CheckoutViewProps) {
             <legend style={{ fontWeight: 600, paddingInline: 6 }}>{lang === 'ar' ? 'التوصيل' : 'Delivery'}</legend>
             <select required value={cityId} onChange={(e) => setCityId(e.target.value)} style={inputStyle} aria-label={lang === 'ar' ? 'المحافظة' : 'Governorate'}>
               {cities.map((c) => (
-                <option key={c._id} value={c._id}>{c.name[lang] || c.name.en} — {c.deliveryFee} {currencySymbol}</option>
+                <option key={c._id} value={c._id}>{pickText(c.name, lang)} — {c.deliveryFee} {currencySymbol}</option>
               ))}
             </select>
             <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={lang === 'ar' ? 'العنوان بالتفصيل' : 'Full address'} style={inputStyle} />
             {methods.length > 0 && (
               <div style={{ display: 'grid', gap: 8 }}>
-                {methods.map((m) => (
+                {methods.map((m) => {
+                  const desc = pickText(m.description, lang);
+                  return (
                   <label key={m._id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: methodId === m._id ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)', padding: 10, cursor: 'pointer' }}>
                     <input type="radio" name="shipping-method" checked={methodId === m._id} onChange={() => setMethodId(m._id)} />
                     <span style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', fontSize: '0.9rem' }}>{m.name[lang] || m.name.en}</strong>
-                      {m.description && <span style={{ fontSize: '0.82rem', color: 'var(--color-neutral-muted)' }}>{m.description}</span>}
+                      <strong style={{ display: 'block', fontSize: '0.9rem' }}>{pickText(m.name, lang)}</strong>
+                      {desc && <span style={{ fontSize: '0.82rem', color: 'var(--color-neutral-muted)' }}>{desc}</span>}
                       {m.estimatedDays && <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--color-neutral-muted)' }}>{m.estimatedDays.min}–{m.estimatedDays.max} {lang === 'ar' ? 'أيام' : 'days'}</span>}
                     </span>
                     <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>{m.freeShippingThreshold > 0 && subtotal >= m.freeShippingThreshold ? (lang === 'ar' ? 'مجاني' : 'Free') : `${m.price} ${currencySymbol}`}</span>
                   </label>
-                ))}
+                  );
+                })}
               </div>
             )}
             <input value={specialInstructions} onChange={(e) => setSpecialInstructions(e.target.value)} placeholder={lang === 'ar' ? 'ملاحظات خاصة (اختياري)' : 'Special instructions (optional)'} style={inputStyle} />
@@ -226,7 +240,7 @@ export function CheckoutView(props: CheckoutViewProps) {
             {payments.map((p) => (
               <label key={p.id} style={{ display: 'flex', gap: 10, alignItems: 'center', border: paymentId === p.id ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)', padding: 10, cursor: 'pointer' }}>
                 <input type="radio" name="payment" checked={paymentId === p.id} onChange={() => setPaymentId(p.id)} />
-                <span>{p.name[lang] || p.name.en}{p.instaPayNumber ? ` · ${p.instaPayNumber}` : ''}</span>
+                <span>{pickText(p.name, lang)}{p.instaPayNumber ? ` · ${p.instaPayNumber}` : ''}</span>
               </label>
             ))}
             {payments.length === 0 && <p style={{ fontSize: '0.86rem' }}>COD</p>}
