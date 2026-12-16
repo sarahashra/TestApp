@@ -39,16 +39,15 @@ export function HomeView({
     return () => window.clearInterval(timer);
   }, [isActive, slides.length]);
 
-  const { newArrivals, bestSellers, promoProducts } = useMemo(() => {
+  const { newArrivals, bestSellers } = useMemo(() => {
     const productMap = new Map(storeData.products.map((p) => [p.id, p]));
     const pick = (ids: string[]) =>
       ids.map((id) => productMap.get(id)).filter((p): p is Product => Boolean(p));
     return {
       newArrivals: pick(storeData.newArrivalIds),
       bestSellers: pick(storeData.bestSellerIds),
-      promoProducts: pick(storeData.promoProductIds),
     };
-  }, [storeData.products, storeData.newArrivalIds, storeData.bestSellerIds, storeData.promoProductIds]);
+  }, [storeData.products, storeData.newArrivalIds, storeData.bestSellerIds]);
 
   const activeSlide = slides[slideIdx] || slides[0];
   const heroTitleText = activeSlide?.title[lang] || activeSlide?.title.en || 'Not for every eye.';
@@ -249,39 +248,6 @@ export function HomeView({
             >
               {storeData.promoBanner.ctaLabel[lang] || storeData.promoBanner.ctaLabel.en}
             </button>
-          </div>
-        </section>
-      )}
-
-      {/* 5. Featured Promo Products */}
-      {promoProducts.length > 0 && (
-        <section className="section home-featured">
-          <div className="section-header">
-            <h2 className="section-title">{t.featuredPieces}</h2>
-            <button
-              type="button"
-              className="section-link"
-              onClick={() => onNavigate({ view: 'catalog' })}
-            >
-              {t.viewAll}
-            </button>
-          </div>
-          <div className="slider-wrapper">
-            <div className="slider-track">
-              {promoProducts.map((product) => (
-                <div key={product.id} className="slider-item">
-                  <ProductCard
-                    product={product}
-                    lang={lang}
-                    currencySymbol={storeData.store.currencySymbol}
-                    isWishlisted={wishlistIds.includes(product.id)}
-                    onSelect={onSelectProduct}
-                    onToggleWishlist={onToggleWishlist}
-                    onQuickAdd={onQuickAdd}
-                  />
-                </div>
-              ))}
-            </div>
           </div>
         </section>
       )}
