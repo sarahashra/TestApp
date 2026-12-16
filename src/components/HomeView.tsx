@@ -96,6 +96,13 @@ export function HomeView({
               {heroTitleText}
             </h1>
             <p className="hero-subtitle">{activeSlide.subtitle[lang] || activeSlide.subtitle.en}</p>
+            <button
+              type="button"
+              className="btn hero-btn"
+              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+            >
+              {activeSlide.ctaLabel[lang] || activeSlide.ctaLabel.en}
+            </button>
           </div>
 
           {slides.length > 1 && (
@@ -244,19 +251,6 @@ export function HomeView({
           </div>
         </section>
       )}
-
-      <div
-        className="home-full-collection-cta"
-        style={{ display: 'flex', justifyContent: 'center', padding: '12px 24px 28px' }}
-      >
-        <button
-          type="button"
-          className="btn"
-          onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
-        >
-          {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
-        </button>
-      </div>
 
       {/* 6. Best Sellers */}
       {bestSellers.length > 0 && (
