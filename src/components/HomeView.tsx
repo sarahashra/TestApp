@@ -96,13 +96,6 @@ export function HomeView({
               {heroTitleText}
             </h1>
             <p className="hero-subtitle">{activeSlide.subtitle[lang] || activeSlide.subtitle.en}</p>
-            <button
-              type="button"
-              className="btn hero-btn"
-              onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
-            >
-              {activeSlide.ctaLabel[lang] || activeSlide.ctaLabel.en}
-            </button>
           </div>
 
           {slides.length > 1 && (
