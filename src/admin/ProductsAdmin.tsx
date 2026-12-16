@@ -13,7 +13,72 @@ interface Props {
   onMutated: (banner: string) => Promise<void>;
 }
 
-const PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 20;
+
+function MoveOrderControl({
+  currentPosition,
+  totalCount,
+  disabled,
+  lang,
+  onMove,
+}: {
+  currentPosition: number;
+  totalCount: number;
+  disabled: boolean;
+  lang: 'en' | 'ar';
+  onMove: (targetPosition: number) => void;
+}) {
+  const [value, setValue] = useState(String(currentPosition));
+
+  useEffect(() => {
+    setValue(String(currentPosition));
+  }, [currentPosition]);
+
+  const submit = () => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed) || parsed < 1) return;
+    onMove(parsed);
+  };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        paddingTop: 6,
+        borderTop: '1px solid #e6dfd3',
+      }}
+    >
+      <label style={{ fontSize: 11, color: '#5f6d7a', whiteSpace: 'nowrap' }}>
+        {lang === 'ar' ? 'الترتيب #' : 'Order #'}
+      </label>
+      <input
+        type="number"
+        min={1}
+        max={totalCount}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        style={{ width: 58, padding: '4px 6px', fontSize: 12 }}
+      />
+      <button
+        type="button"
+        className="button small secondary"
+        disabled={disabled}
+        onClick={submit}
+      >
+        {lang === 'ar' ? 'نقل' : 'Move'}
+      </button>
+    </div>
+  );
+}
 
 const COPY = {
   en: {
@@ -162,6 +227,7 @@ export function ProductsAdmin({
   const [vendorFilter, setVendorFilter] = useState('');
   const [saleOnly, setSaleOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -170,6 +236,7 @@ export function ProductsAdmin({
   const [orderedProducts, setOrderedProducts] = useState<Product[]>(products);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragOverPage, setDragOverPage] = useState<number | null>(null);
 
   useEffect(() => {
     setOrderedProducts(products);
@@ -245,10 +312,11 @@ export function ProductsAdmin({
     saleOnly,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const effectivePageSize = pageSize <= 0 ? Math.max(1, filtered.length) : pageSize;
+  const totalPages = pageSize <= 0 ? 1 : Math.max(1, Math.ceil(filtered.length / effectivePageSize));
   const currentPage = Math.min(page, totalPages);
-  const startIdx = (currentPage - 1) * PAGE_SIZE;
-  const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+  const startIdx = (currentPage - 1) * effectivePageSize;
+  const visible = filtered.slice(startIdx, startIdx + effectivePageSize);
   const allVisibleSelected = visible.length > 0 && visible.every((p) => selected.includes(p.id));
 
   const clearFilters = () => {
@@ -385,22 +453,12 @@ export function ProductsAdmin({
 
   const canDragReorder = !sortBy && !busy;
 
-  async function handleDropReorder(targetId: string) {
-    if (!draggedId || draggedId === targetId || !canDragReorder) {
-      setDraggedId(null);
-      setDragOverId(null);
-      return;
-    }
-    const fromIndex = orderedProducts.findIndex((p) => p.id === draggedId);
-    const toIndex = orderedProducts.findIndex((p) => p.id === targetId);
-    if (fromIndex < 0 || toIndex < 0) return;
-
+  async function moveProductByIndex(fromIndex: number, toIndex: number) {
+    if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
     const next = [...orderedProducts];
     const [moved] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, moved);
     setOrderedProducts(next);
-    setDraggedId(null);
-    setDragOverId(null);
 
     const res = await apiFetch('/api/admin/products/reorder', {
       method: 'PUT',
@@ -409,6 +467,35 @@ export function ProductsAdmin({
     if (res.success) {
       await onMutated(lang === 'ar' ? 'تم حفظ ترتيب المنتجات.' : 'Product order saved.');
     }
+  }
+
+  async function handleDropReorder(targetId: string) {
+    const sourceId = draggedId;
+    setDraggedId(null);
+    setDragOverId(null);
+    setDragOverPage(null);
+    if (!sourceId || sourceId === targetId || !canDragReorder) return;
+    const fromIndex = orderedProducts.findIndex((p) => p.id === sourceId);
+    const toIndex = orderedProducts.findIndex((p) => p.id === targetId);
+    await moveProductByIndex(fromIndex, toIndex);
+  }
+
+  async function moveProductToPosition(productId: string, targetPosition1Based: number) {
+    if (!canDragReorder) return;
+    const fromIndex = orderedProducts.findIndex((p) => p.id === productId);
+    const clampedPos = Math.max(1, Math.min(orderedProducts.length, Math.round(targetPosition1Based)));
+    await moveProductByIndex(fromIndex, clampedPos - 1);
+  }
+
+  async function handleDropToPage(targetPageNum: number) {
+    const sourceId = draggedId;
+    setDraggedId(null);
+    setDragOverId(null);
+    setDragOverPage(null);
+    if (!sourceId || !canDragReorder) return;
+    const fromIndex = orderedProducts.findIndex((p) => p.id === sourceId);
+    const toIndex = Math.min(orderedProducts.length - 1, (targetPageNum - 1) * effectivePageSize);
+    await moveProductByIndex(fromIndex, toIndex);
   }
 
   return (
@@ -734,6 +821,7 @@ export function ProductsAdmin({
                         onDragEnd={() => {
                           setDraggedId(null);
                           setDragOverId(null);
+                          setDragOverPage(null);
                         }}
                         style={{
                           opacity: isDragging ? 0.5 : 1,
@@ -864,6 +952,15 @@ export function ProductsAdmin({
                               >
                                 {t.deleteBtn}
                               </button>
+                              {canDragReorder && (
+                                <MoveOrderControl
+                                  currentPosition={orderedProducts.findIndex((item) => item.id === p.id) + 1}
+                                  totalCount={orderedProducts.length}
+                                  disabled={busy}
+                                  lang={lang}
+                                  onMove={(pos) => void moveProductToPosition(p.id, pos)}
+                                />
+                              )}
                             </div>
                           </details>
                         </td>
@@ -874,39 +971,70 @@ export function ProductsAdmin({
               </table>
             </div>
 
-            {totalPages > 1 && (
+            {filtered.length > DEFAULT_PAGE_SIZE && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, flexWrap: 'wrap', gap: 10 }}>
-                <span style={{ fontSize: 13, color: '#5f6d7a' }}>
-                  {t.showing} {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filtered.length)} {t.of} {filtered.length}
-                </span>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button
-                    type="button"
-                    className="button small secondary"
-                    disabled={currentPage <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 13, color: '#5f6d7a' }}>
+                    {t.showing} {startIdx + 1}–{Math.min(startIdx + effectivePageSize, filtered.length)} {t.of} {filtered.length}
+                  </span>
+                  <select
+                    aria-label={lang === 'ar' ? 'عدد المنتجات في الصفحة' : 'Products per page'}
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setPage(1);
+                    }}
+                    style={{ padding: '4px 8px', fontSize: 12, borderRadius: 6 }}
                   >
-                    ‹
-                  </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      className={`button small ${num === currentPage ? 'primary' : 'secondary'}`}
-                      onClick={() => setPage(num)}
-                    >
-                      {num}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="button small secondary"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  >
-                    ›
-                  </button>
+                    <option value={20}>{lang === 'ar' ? '20 / صفحة' : '20 / page'}</option>
+                    <option value={50}>{lang === 'ar' ? '50 / صفحة' : '50 / page'}</option>
+                    <option value={0}>{lang === 'ar' ? 'عرض الكل' : 'Show all'}</option>
+                  </select>
                 </div>
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="button small secondary"
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      ‹
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        className={`button small ${num === currentPage ? 'primary' : 'secondary'}`}
+                        onClick={() => setPage(num)}
+                        onDragOver={(e) => {
+                          if (!canDragReorder || !draggedId) return;
+                          e.preventDefault();
+                          if (dragOverPage !== num) setDragOverPage(num);
+                        }}
+                        onDragLeave={() => {
+                          if (dragOverPage === num) setDragOverPage(null);
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          void handleDropToPage(num);
+                        }}
+                        style={dragOverPage === num ? { outline: '2px solid #204566', outlineOffset: 1 } : undefined}
+                        title={draggedId && canDragReorder ? (lang === 'ar' ? `إفلات لنقل المنتج إلى صفحة ${num}` : `Drop to move to page ${num}`) : undefined}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="button small secondary"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </>
