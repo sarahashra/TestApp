@@ -9,9 +9,11 @@ const recipients = (config, event) => config.email || (event === 'newOrders' ? c
 export async function sendTransactionalEmail(to, subject, text, env = process.env) {
   if (!validEmail(to)) throw new Error('Enter a notification email address.');
   const from = env.NOTIFICATION_FROM || env.SMTP_FROM || env.SMTP_USER;
-  if (env.SMTP_HOST && from) {
-    const port = Number(env.SMTP_PORT || 587);
-    const transport = nodemailer.createTransport({ host: env.SMTP_HOST, port, secure: port === 465,
+  const gmailUser = typeof env.SMTP_USER === 'string' && /@gmail\.com$/i.test(env.SMTP_USER.trim());
+  const smtpHost = env.SMTP_HOST || (gmailUser && env.SMTP_PASS ? 'smtp.gmail.com' : '');
+  if (smtpHost && from) {
+    const port = Number(env.SMTP_PORT || (smtpHost === 'smtp.gmail.com' && !env.SMTP_HOST ? 465 : 587));
+    const transport = nodemailer.createTransport({ host: smtpHost, port, secure: port === 465,
       ...(env.SMTP_USER && { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } }),
       connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
     await transport.sendMail({ from, to, subject, text });

@@ -37,6 +37,15 @@ interface AdminUser {
   role: string;
 }
 
+export interface OrderNotification {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  total: number;
+  currency?: string;
+  createdAt: string;
+}
+
 interface OverviewStats {
   revenue: number;
   ordersCount: number;
@@ -44,6 +53,7 @@ interface OverviewStats {
   pendingRestockCount?: number;
   unreadContactCount?: number;
   overduePendingOrders?: number;
+  unreadOrderNotifications?: OrderNotification[];
   lowStockThreshold?: number;
   productsCount: number;
   activeProducts: number;
@@ -396,8 +406,15 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
     sidebarCounts[route as AdminTab] = orderStatusCounts.get(status) ?? 0;
   }
 
+  const markOrderNotificationsRead = useCallback(async () => {
+    setStats((prev) => (prev ? { ...prev, unreadOrderNotifications: [] } : prev));
+    await apiFetch('/api/admin/notifications/orders/read', { method: 'POST' });
+  }, [apiFetch]);
+
   return (
     <AdminShell tab={tab} user={user} metrics={metrics} counts={sidebarCounts} overduePendingOrders={stats?.overduePendingOrders}
+      unreadOrderNotifications={stats?.unreadOrderNotifications ?? []}
+      onMarkOrderNotificationsRead={markOrderNotificationsRead}
       onNavigate={navigate} onLogout={handleLogout} onGoStorefront={onGoStorefront}>
       {statusBanner && <div className="admin-status" role="status"><span className="admin-pill delivered">{statusBanner}</span></div>}
       <dialog

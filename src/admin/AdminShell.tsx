@@ -119,28 +119,64 @@ const sections: { label: string; ar: string; items: NavEntry[] }[] = [
   ] },
 ];
 
+interface OrderNotification {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  total: number;
+  currency?: string;
+  createdAt: string;
+}
+
 interface Props {
   tab: AdminTab;
   user: { name: string; email: string };
   metrics: Metric[];
   counts: Partial<Record<AdminTab, number>>;
   overduePendingOrders?: number;
+  unreadOrderNotifications?: OrderNotification[];
+  onMarkOrderNotificationsRead?: () => void;
   onNavigate: (tab: AdminTab) => void;
   onLogout: () => void;
   onGoStorefront: () => void;
   children: ReactNode;
 }
 
-export function AdminShell({ tab, user, metrics, counts, overduePendingOrders = 0, onNavigate, onLogout, onGoStorefront, children }: Props) {
+export function AdminShell({
+  tab,
+  user,
+  metrics,
+  counts,
+  overduePendingOrders = 0,
+  unreadOrderNotifications = [],
+  onMarkOrderNotificationsRead,
+  onNavigate,
+  onLogout,
+  onGoStorefront,
+  children,
+}: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 760px)').matches);
   const [language, setLanguage] = useState(() => localStorage.getItem('nisa_admin_language') === 'ar' ? 1 : 0);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [notifications, setNotifications] = useState(false);
+  const [openedOrderAlerts, setOpenedOrderAlerts] = useState<OrderNotification[]>([]);
   const label = (target: AdminTab) => labels[target][language];
+
+  function toggleNotifications() {
+    const next = !notifications;
+    if (next && unreadOrderNotifications.length > 0) {
+      setOpenedOrderAlerts(unreadOrderNotifications);
+      onMarkOrderNotificationsRead?.();
+    } else if (!next) {
+      setOpenedOrderAlerts([]);
+    }
+    setNotifications(next);
+  }
 
   function navigate(target: AdminTab) {
     onNavigate(target);
     setNotifications(false);
+    setOpenedOrderAlerts([]);
     if (window.matchMedia('(max-width: 760px)').matches) setSidebarOpen(false);
   }
 
@@ -203,17 +239,55 @@ export function AdminShell({ tab, user, metrics, counts, overduePendingOrders = 
             <div className="admin-top-metrics">
               {metrics.map(metric => <button type="button" key={metric.tab} className={`admin-chip ${metric.tone}`} onClick={() => navigate(metric.tab)}>{(!language && metric.label) || label(metric.tab)}: {metric.value}</button>)}
               <div className="admin-notifications">
-                <button type="button" className="admin-icon-button" aria-label="Notifications" aria-expanded={notifications}
-                  onClick={() => setNotifications(!notifications)}><Bell size={15} /></button>
+                <button
+                  type="button"
+                  className="admin-icon-button"
+                  aria-label="Notifications"
+                  aria-expanded={notifications}
+                  onClick={toggleNotifications}
+                  style={{ position: 'relative' }}
+                >
+                  <Bell size={15} />
+                  {unreadOrderNotifications.length > 0 && (
+                    <span
+                      aria-label={`${unreadOrderNotifications.length} unread order notifications`}
+                      style={{
+                        position: 'absolute',
+                        top: -5,
+                        right: -5,
+                        minWidth: 17,
+                        height: 17,
+                        padding: '0 4px',
+                        borderRadius: 999,
+                        background: '#dc2626',
+                        color: '#ffffff',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        lineHeight: '17px',
+                        textAlign: 'center',
+                        boxShadow: '0 0 0 2px #fff',
+                      }}
+                    >
+                      {unreadOrderNotifications.length > 99 ? '99+' : unreadOrderNotifications.length}
+                    </span>
+                  )}
+                </button>
                 {notifications && <div className="admin-card admin-notification-panel">
                   <strong>{language ? 'الإشعارات' : 'Notifications'}</strong>
+                  {openedOrderAlerts.map((alert) => (
+                    <button key={alert.id} type="button" onClick={() => navigate('orders')}>
+                      {language ? `طلب جديد #${alert.orderNumber}` : `New order #${alert.orderNumber}`} · {alert.customerName} · {alert.total} {alert.currency || 'LE'}
+                    </button>
+                  ))}
                   {overduePendingOrders > 0 && <button type="button" onClick={() => navigate('pending-orders')}>
                     {language ? 'طلبات معلقة متأخرة' : 'Overdue pending orders'}: {overduePendingOrders}
                   </button>}
                   {metrics.filter(metric => metric.tab !== 'products' && metric.value > 0).map(metric => (
                     <button type="button" key={metric.tab} onClick={() => navigate(metric.tab)}>{label(metric.tab)}: {metric.value}</button>
                   ))}
-                  {!overduePendingOrders && metrics.every(metric => metric.tab === 'products' || !metric.value) && <p>No alerts</p>}
+                  {!openedOrderAlerts.length && !overduePendingOrders && metrics.every(metric => metric.tab === 'products' || !metric.value) && (
+                    <p>{language ? 'لا توجد إشعارات جديدة' : 'No alerts'}</p>
+                  )}
                 </div>}
               </div>
             </div>

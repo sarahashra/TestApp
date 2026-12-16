@@ -540,7 +540,37 @@ export function createStorefront({store, requireAdmin, getCustomer = () => null}
       if (reward) Object.assign(result, {discountCode:reward.coupon.code, discountAmount:reward.amount});
       if (welcomeApplied) Object.assign(result, {discountCode:intro.config.code, discountAmount:intro.amount});
       store.setSetting(`referenceOrder:${order.id}`, result);
-      await notifyStore(store, 'newOrders', 'Order ' + order.orderNumber + ' · ' + order.total + ' ' + readStoreSettings(store).currency);
+      const currency = readStoreSettings(store).currency || 'EGP';
+      const unreadOrderNotifications = store.getSetting('unreadOrderNotifications', []);
+      store.setSetting(
+        'unreadOrderNotifications',
+        [
+          {
+            id: order.id,
+            orderNumber: order.orderNumber,
+            customerName: result.customerName || `${body.firstName} ${body.lastName || ''}`.trim(),
+            total: order.total,
+            currency,
+            createdAt: order.createdAt || new Date().toISOString(),
+          },
+          ...(Array.isArray(unreadOrderNotifications) ? unreadOrderNotifications : []),
+        ].slice(0, 50)
+      );
+      const itemSummary = result.items
+        .map((item) => `- ${item.product?.name?.en || item.productId} (${item.color || '-'} / ${item.size || '-'}) x${item.quantity}`)
+        .join('\n');
+      const orderEmailText = [
+        `New Order: ${order.orderNumber}`,
+        `Customer: ${result.customerName || `${body.firstName} ${body.lastName || ''}`.trim()}`,
+        `Phone: ${body.phone || '-'}`,
+        `City: ${city.name.en} — ${shipping.address}`,
+        `Payment: ${paymentMethod}`,
+        `Total: ${order.total} ${currency}`,
+        '',
+        'Items:',
+        itemSummary,
+      ].join('\n');
+      await notifyStore(store, 'newOrders', orderEmailText);
       void sendMetaCapiEvent(store, {
         eventName: 'Purchase',
         eventId: 'nisa-order-' + order.id,

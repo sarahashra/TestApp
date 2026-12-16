@@ -316,6 +316,7 @@ export function createApp({ store, serveStatic = true }) {
   });
 
   app.get('/api/admin/overview', requireAdmin, (_req, res) => {
+    const unreadOrderNotifications = store.getSetting('unreadOrderNotifications', []);
     res.json({
       success: true,
       data: {
@@ -324,11 +325,17 @@ export function createApp({ store, serveStatic = true }) {
           pendingRestockCount: store.getSetting('restockRequests', []).filter(request => request.status === 'pending').length,
           unreadContactCount: store.getSetting('contactInbox', []).filter(message => !message.read).length,
           overduePendingOrders: overdueOrders(store).length,
+          unreadOrderNotifications: Array.isArray(unreadOrderNotifications) ? unreadOrderNotifications : [],
           lowStockThreshold: readStoreSettings(store).lowStockThreshold,
         },
         recentOrders: store.listOrders(6),
       },
     });
+  });
+
+  app.post('/api/admin/notifications/orders/read', requireAdmin, (_req, res) => {
+    store.setSetting('unreadOrderNotifications', []);
+    res.json({ success: true, data: { unreadOrderNotifications: [] } });
   });
 
   app.get('/api/admin/products', requireAdmin, (_req, res) => {
