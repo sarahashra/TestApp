@@ -2,7 +2,7 @@
 
 Both the public storefront and the React administration panel are native React + TypeScript apps built on demand by Vite (`index.html` → `src/main.tsx`, `admin.html` → `src/admin-main.tsx`). There are no prebuilt/dumped bundles in `public/` — only real assets (`uploads/`, `fonts/`, `icons/`, manifest). The storefront replicates the original Angular bundle's behavior 1:1 (routes `/{en|ar}/...`, catalog/checkout/auth/account/AI-chat/reviews/promo/consent/analytics); see `docs/migration-parity.md`.
 
-`server/reference-storefront.mjs` adapts the public API contracts to the local database, and `server/account-storefront.mjs` serves customer orders/wishlist/addresses. The 36-product catalog data is captured in `server/data/reference-snapshot.json`; images and fonts are served locally.
+`server/storefront.mjs` serves the public storefront API from the local database, and `server/account-storefront.mjs` serves customer orders/wishlist/addresses. Initial catalog seed data lives in `server/data/store-seed.json` (and `src/data/store.json` as client fallback); images and fonts are served locally.
 
 ## Performance & edge delivery
 
@@ -46,23 +46,9 @@ Guest browsing, product variants, search/filtering, wishlist, shopping bag, news
 Validation:
 
 ```bash
-node --test tests/reference-storefront.test.mjs
+node --test tests/storefront.test.mjs
 npm run build
 npm run check:budgets
-```
-
-To refresh public catalog data and assets without resetting the database:
-
-```bash
-node scripts/capture-store-data.mjs
-```
-
-`scripts/import-reference.mjs` imports the pinned public frontend assets; `scripts/prepare-reference.mjs` prepares its independent entry point and same-origin API transport. The captured reference HTML and original asset checksum manifest are in `output/reference/`. Run `node scripts/sync-reference-data.mjs` only when you intend to replace local product/settings/feedback values with the captured reference; it preserves orders and subscribers.
-
-The older collector is retained for the original React storefront data format:
-
-```bash
-npm run collect
 ```
 
 ## Customer email/password accounts
@@ -127,7 +113,7 @@ This project is pre-configured via `netlify.toml`, `public/_redirects`, and `net
    npx netlify-cli deploy --build --prod
    ```
 
-> **Note on Netlify serverless persistence:** Locally (`npm run dev` / `npm start`), data is stored persistently in SQLite (`server/data/nisa.db`). On Netlify Functions, the API uses `server/memory-store.mjs` seeded from `server/data/collected-snapshot.json` and writes mutations to `/tmp/nisa-netlify-store.json` (which persists across warm function invocations and resets on cold starts). For durable cloud database writes across cold starts, swap `createMemoryStore()` in `netlify/functions/api.mjs` for an external database such as Turso/LibSQL or Neon Postgres.
+> **Note on Netlify serverless persistence:** Locally (`npm run dev` / `npm start`), data is stored persistently in SQLite (`server/data/nisa.db`). On Netlify Functions, the API uses `server/memory-store.mjs` seeded from `server/data/store-seed.json` and writes mutations to `/tmp/nisa-netlify-store.json` (which persists across warm function invocations and resets on cold starts). For durable cloud database writes across cold starts, swap `createMemoryStore()` in `netlify/functions/api.mjs` for an external database such as Turso/LibSQL or Neon Postgres.
 "# TestApp" 
 "# fff" 
 "# fff" 

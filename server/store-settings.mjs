@@ -231,7 +231,7 @@ function pageContent(input, slug) {
   return entry;
 }
 
-function sectionData(store, section, capturedHome, capturedContent) {
+function sectionData(store, section, defaultHome, defaultContent) {
   const settings = readStoreSettings(store);
   if (section === 'general') {
     const { callMeBotKey, ...notification } = readNotifications(store);
@@ -245,23 +245,23 @@ function sectionData(store, section, capturedHome, capturedContent) {
   }
   if (section === 'content-pages') {
     const local = store.listPages();
-    return { pages: contentSlugs.map(slug => local.find(page => page.slug === slug) ?? capturedContent[slug] ?? { slug }) };
+    return { pages: contentSlugs.map(slug => local.find(page => page.slug === slug) ?? defaultContent[slug] ?? { slug }) };
   }
-  const features = readHomeFeatures(store, Object.fromEntries(Object.keys(homeDefaults).filter(key => Object.hasOwn(capturedHome,key)).map(key => [key,capturedHome[key]])));
+  const features = readHomeFeatures(store, Object.fromEntries(Object.keys(homeDefaults).filter(key => Object.hasOwn(defaultHome,key)).map(key => [key,defaultHome[key]])));
   return {
     announcementBar: settings.announcementBar ?? { enabled: false, text: { en: '', ar: '' }, backgroundColor: defaultGradient },
     seasonalFloatingIcons: settings.seasonalFloatingIcons ?? { enabled: false, mode: 'multiple', icons: [] },
-    hero: store.getSetting('hero', capturedHome.hero ?? { sections: [] }),
-    promoBanner: store.getSetting('promoBanner', capturedHome.promoBanner ?? {}),
-    homeCollections: store.getSetting('homeCollections', capturedHome.homeCollections ?? []),
+    hero: store.getSetting('hero', defaultHome.hero ?? { sections: [] }),
+    promoBanner: store.getSetting('promoBanner', defaultHome.promoBanner ?? {}),
+    homeCollections: store.getSetting('homeCollections', defaultHome.homeCollections ?? []),
     promoProductIds: store.getSetting('promoProductIds', []), features,
   };
 }
 
-export function registerStoreSettings(app, store, requireAdmin, { capturedHome = {}, capturedContent = {} } = {}) {
+export function registerStoreSettings(app, store, requireAdmin, { defaultHome = {}, defaultContent = {} } = {}) {
   registerSettingsMedia(app, store, requireAdmin);
   const sections = new Set(['general', 'home', 'content-pages', 'ai']);
-  const reply = (res, section) => res.set('Cache-Control', 'no-store').json({ success: true, data: sectionData(store, section, capturedHome, capturedContent) });
+  const reply = (res, section) => res.set('Cache-Control', 'no-store').json({ success: true, data: sectionData(store, section, defaultHome, defaultContent) });
   app.get(path + '/:section', requireAdmin, (req, res) => sections.has(req.params.section) ? reply(res, req.params.section) : res.sendStatus(404));
   app.put(path + '/:section', requireAdmin, (req, res) => {
     const section = req.params.section;

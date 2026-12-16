@@ -1,8 +1,7 @@
 # React Migration Parity Checklist
 
-Branch: `feat/react-storefront-migration` · Source of truth: Angular bundle in
-`public/` (main-7B2C8OWX.js route table) + live server contracts in
-`server/reference-storefront.mjs` / `server/customer-auth.mjs` etc.
+Standalone React + TypeScript storefront (`src/`) backed by the Express API
+(`server/storefront.mjs`, `server/customer-auth.mjs`, `server/account-storefront.mjs`, etc.).
 Merge gate: every row implemented + verified.
 
 ## Routes (/{:lang=en|ar}/...), exact from bundle route table

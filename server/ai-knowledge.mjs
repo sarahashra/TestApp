@@ -1,4 +1,4 @@
-import { capturedContent } from './reference-storefront.mjs';
+import { defaultContent } from './storefront.mjs';
 import { readAiSettings, readStoreSettings } from './store-settings.mjs';
 
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
@@ -277,7 +277,7 @@ function getDeliveryCities(store) {
 }
 
 function getPageSummary(store, slug, language) {
-  const page = store.getPage?.(slug) ?? capturedContent[slug];
+  const page = store.getPage?.(slug) ?? defaultContent[slug];
   if (!page) return '';
   const raw = language === 'ar' ? (page.content_ar || page.content_en) : (page.content_en || page.content_ar);
   return stripHtml(raw);

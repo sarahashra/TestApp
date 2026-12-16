@@ -53,7 +53,7 @@ export function getResponsiveImageProps(
 
 /**
  * Rewrite an uploads URL to the requested width variant (`?w=`), mirroring
- * server/reference-storefront.mjs responsiveImageUrl. Returns the URL
+ * server/storefront.mjs responsiveImageUrl. Returns the URL
  * unchanged for external/non-image URLs.
  */
 export function withWidth(url: string | undefined, width: number): string {

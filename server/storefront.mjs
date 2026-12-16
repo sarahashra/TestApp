@@ -9,20 +9,27 @@ import { contentSlugs, readHomeFeatures, readStoreSettings, signupEligible } fro
 import { notifyStore } from './store-notifications.mjs';
 import { sendMetaCapiEvent } from './meta-capi.mjs';
 
-const snapshot = JSON.parse(fs.readFileSync(path.resolve('server/data/reference-snapshot.json'), 'utf8'));
-export const capturedHome = snapshot['/api/store/home'].data.home;
-export const capturedContent = Object.fromEntries(contentSlugs.flatMap(slug => {
-  const page = snapshot['/api/store/page/' + slug]?.data?.page;
-  return page ? [[slug, { slug, title_en: page.title?.en, title_ar: page.title?.ar, content_en: page.content?.en, content_ar: page.content?.ar }]] : [];
-}));
-const rawProducts = new Map(snapshot['/api/products?page=1&limit=100'].data.map(p => [p._id, {
-  ...p, ...snapshot[`/api/products/${p._id}`]?.data?.product,
-}]));
+function loadStoreSeed() {
+  const candidates = [
+    path.resolve(process.cwd(), 'server/data/store-seed.json'),
+    process.env.LAMBDA_TASK_ROOT
+      ? path.join(process.env.LAMBDA_TASK_ROOT, 'server/data/store-seed.json')
+      : '',
+  ].filter(Boolean);
+  const resolved = candidates.find(p => fs.existsSync(p));
+  return resolved ? JSON.parse(fs.readFileSync(resolved, 'utf8')) : {};
+}
+
+const seed = loadStoreSeed();
+export const defaultHome = seed.home || {};
+export const defaultContent = seed.pages || {};
+const seedCategories = new Map((seed.categories || []).map(c => [c._id || c.id, c]));
+const seedProducts = new Map((seed.products || []).map(p => [p._id || p.id, p]));
 
 const colorKey = value => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/[\s_-]+/g, ' ');
 
 function productForStorefront(product, selectedColor) {
-  const original = rawProducts.get(product.id) || {};
+  const original = seedProducts.get(product.id) || {};
   const colorsByKey = new Map();
   for (const entry of product.colors) {
     const value = typeof entry === 'string' ? entry : entry.color;
@@ -134,7 +141,7 @@ function normalizeStorefrontValue(value, widths) {
   return value;
 }
 
-export function createReferenceStorefront({store, requireAdmin, getCustomer = () => null}) {
+export function createStorefront({store, requireAdmin, getCustomer = () => null}) {
   const router = express.Router();
   const withRating = (product, rows) => {
     const summary = ratingSummary(rows.filter(row => row.productId === product.id && row.approved));
@@ -186,7 +193,7 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
   });
   router.get(['/store/settings', '/settings'], (_req, res) => res.json({success:true,data:{settings:readStoreSettings(store)}}));
   router.get('/store/page/:slug', (req, res) => {
-    const page = store.getPage?.(req.params.slug) ?? capturedContent[req.params.slug];
+    const page = store.getPage?.(req.params.slug) ?? defaultContent[req.params.slug];
     if (!page) return res.status(404).json({ success: false, message: 'Page not found.' });
     return res.json({success:true,data:{page:{ slug: page.slug, title: { en: page.title_en, ar: page.title_ar },
       content: { en: page.content_en, ar: page.content_ar } }}});
@@ -194,7 +201,7 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
   router.get('/categories', (_req, res) => {
     const meta = store.getSetting('categoryMeta', {});
     res.json({success:true,data:{categories:store.listCategories({visibleOnly:true}).map(c => {
-      const original = snapshot['/api/categories'].data.categories.find(value => value._id === c._id);
+      const original = seedCategories.get(c._id);
       return {...c, slug: original?.slug ?? c.slug, comingSoon: Boolean(meta[c.id]?.comingSoon)};
     })}});
   });
@@ -203,9 +210,9 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
     const byId = new Map(products().map(p => [p._id, p]));
     const pick = key => store.getSetting(key, []).map(id => byId.get(id)).filter(Boolean);
     const settings = readStoreSettings(store);
-    const hero = store.getSetting('hero', capturedHome.hero);
-    const features = readHomeFeatures(store, { bestSellersEnabled: capturedHome.bestSellersEnabled, bestSellersLimit: capturedHome.bestSellersLimit,
-      feedbackSectionEnabled: capturedHome.feedbackSectionEnabled, feedbackDisplayLimit: capturedHome.feedbackDisplayLimit });
+    const hero = store.getSetting('hero', defaultHome.hero);
+    const features = readHomeFeatures(store, { bestSellersEnabled: defaultHome.bestSellersEnabled, bestSellersLimit: defaultHome.bestSellersLimit,
+      feedbackSectionEnabled: defaultHome.feedbackSectionEnabled, feedbackDisplayLimit: defaultHome.feedbackDisplayLimit });
     const sales = new Map();
     for (const order of store.listOrders?.() ?? []) {
       if (!['confirmed', 'shipped', 'delivered'].includes(order.status)) continue;
@@ -214,17 +221,17 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
     const best = sales.size ? [...sales].sort((a,b) => b[1] - a[1]).map(([id]) => byId.get(id)) : pick('bestSellerIds');
     const feedbacks = homeFeedback(store);
     res.json({success:true, data:{home:{
-      ...capturedHome, ...features,
-      store: {...capturedHome.store, ...settings}, announcementBar: settings.announcementBar ?? capturedHome.announcementBar,
-      hero, heroEnabled: Array.isArray(hero.sections) ? hero.sections.some(block => block.enabled !== false) : capturedHome.heroEnabled,
-      homeCollections: store.getSetting('homeCollections', capturedHome.homeCollections),
-      promoBanner: store.getSetting('promoBanner', capturedHome.promoBanner),
+      ...defaultHome, ...features,
+      store: {...defaultHome.store, ...settings}, announcementBar: settings.announcementBar ?? defaultHome.announcementBar,
+      hero, heroEnabled: Array.isArray(hero.sections) ? hero.sections.some(block => block.enabled !== false) : defaultHome.heroEnabled,
+      homeCollections: store.getSetting('homeCollections', defaultHome.homeCollections),
+      promoBanner: store.getSetting('promoBanner', defaultHome.promoBanner),
       newArrivals: pick('newArrivalIds'), bestSellers: features.bestSellersEnabled ? best.slice(0, features.bestSellersLimit) : [],
       promoBannerProducts: pick('promoProductIds'),
       feedbacks: features.feedbackSectionEnabled ? feedbacks : [], feedbackDisplayLimit: features.feedbackDisplayLimit || feedbacks.length,
     }}});
   });
-  router.get('/products/filters/sort', (_req, res) => res.json(snapshot['/api/products/filters/sort']));
+  router.get('/products/filters/sort', (_req, res) => res.json(seed.sortOptions || { success: true, data: [] }));
   router.get('/products/filters/colors', (_req, res) => {
     const counts = new Map();
     for (const product of products()) for (const color of product.colors) {
@@ -329,8 +336,8 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
     res.json({success:true,data:{product: req.query.color ? formatted : applyCustomOverrides(p, formatted)}});
   });
   const deliveryLists = {
-    cities: {setting: 'deliveryCities', fee: 'deliveryFee', defaults: snapshot['/api/cities'].data.cities},
-    'shipping-methods': {setting: 'deliveryMethods', fee: 'price', defaults: snapshot['/api/shipping-methods'].shippingMethods},
+    cities: {setting: 'deliveryCities', fee: 'deliveryFee', defaults: seed.cities || []},
+    'shipping-methods': {setting: 'deliveryMethods', fee: 'price', defaults: seed.shippingMethods || []},
   };
   const deliveryRows = type => {
     const {setting, defaults} = deliveryLists[type];
@@ -340,7 +347,7 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
   router.get('/shipping-methods', (_req, res) => res.json({shippingMethods:deliveryRows('shipping-methods').filter(row => row.enabled)}));
   const payments = () => {
     const settings = readStoreSettings(store).payment;
-    const result = settings.cod ? [...snapshot['/api/payment-methods'].data.paymentMethods] : [];
+    const result = settings.cod ? [...(seed.paymentMethods || [])] : [];
     if (settings.instapay && settings.instapayNumber) result.push({id:'INSTAPAY', name:{en:'InstaPay',ar:'إنستاباي'}, instaPayNumber:settings.instapayNumber});
     return result;
   };
@@ -441,7 +448,7 @@ export function createReferenceStorefront({store, requireAdmin, getCustomer = ()
       res.json({success:true, data:{rows:next}});
     });
   }
-  router.get('/store/version', (_req, res) => res.json({success:true,data:{version:'nisa-reference-2026-11-27'}}));
+  router.get('/store/version', (_req, res) => res.json({success:true,data:{version:'nisa-storefront-2026-12-16'}}));
   router.get('/store/cookie-consent', (req, res) => {
     const cookie = String(req.headers.cookie || '').match(/(?:^|; )nisa_cookie_preference=([^;]+)/)?.[1];
     res.json({success:true,data:{consent:cookie || 'unset'}});

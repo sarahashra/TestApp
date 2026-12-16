@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
-export const SNAPSHOT_PATH = path.join(DATA_DIR, 'collected-snapshot.json');
+export const SNAPSHOT_PATH = path.join(DATA_DIR, 'store-seed.json');
 
 export function hashPassword(password) {
   return crypto.createHash('sha256').update(password).digest('hex');
@@ -67,33 +67,20 @@ export function slugify(str) {
 export function parseSnapshotData(snapshotPath = SNAPSHOT_PATH) {
   const candidates = [
     snapshotPath,
-    path.resolve(process.cwd(), 'server/data/collected-snapshot.json'),
+    path.resolve(process.cwd(), 'server/data/store-seed.json'),
     process.env.LAMBDA_TASK_ROOT
-      ? path.join(process.env.LAMBDA_TASK_ROOT, 'server/data/collected-snapshot.json')
+      ? path.join(process.env.LAMBDA_TASK_ROOT, 'server/data/store-seed.json')
       : '',
   ].filter(Boolean);
   const resolved = candidates.find((p) => fs.existsSync(p));
   if (!resolved) return null;
-  const snap = JSON.parse(fs.readFileSync(resolved, 'utf-8'));
+  const seed = JSON.parse(fs.readFileSync(resolved, 'utf-8'));
   const now = new Date().toISOString();
-  const settings = snap.settings?.data?.settings || {};
-  const home = snap.home?.data?.home || {};
-  const promotion = snap.promotion?.data || {};
-  const categoriesRaw = snap.categories?.data?.categories || [];
-
-  const rawProducts = [
-    ...(snap.products_p1?.data || []),
-    ...(snap.products_p2?.data || []),
-  ];
-  const seen = new Set(rawProducts.map((p) => p._id));
-  for (const listName of ['newArrivals', 'bestSellers', 'promoBannerProducts']) {
-    for (const p of home[listName] || []) {
-      if (!seen.has(p._id)) {
-        seen.add(p._id);
-        rawProducts.push(p);
-      }
-    }
-  }
+  const settings = seed.settings || {};
+  const home = seed.home || {};
+  const promotion = seed.promotion || {};
+  const categoriesRaw = seed.categories || [];
+  const rawProducts = seed.products || [];
 
   const categories = categoriesRaw.map((c, idx) => ({
     id: c._id,
@@ -152,30 +139,14 @@ export function parseSnapshotData(snapshotPath = SNAPSHOT_PATH) {
     };
   });
 
-  const pages = [];
-  for (const key of ['page_privacy', 'page_return_policy', 'page_shipping_policy', 'page_about']) {
-    const pg = snap[key]?.data?.page;
-    if (pg) {
-      pages.push({
-        slug: pg.slug,
-        title_en: pg.title?.en || pg.slug,
-        title_ar: pg.title?.ar || pg.slug,
-        content_en: pg.content?.en || '',
-        content_ar: pg.content?.ar || '',
-        updated_at: now,
-      });
-    }
-  }
-  pages.push({
-    slug: 'contact',
-    title_en: 'Contact Us',
-    title_ar: 'تواصلي معنا',
-    content_en:
-      '<p>For sizing guidance, order inquiries, or styling assistance, reach us on WhatsApp (+20 101 180 0886) or Instagram (@nisa.modest.wear).</p>',
-    content_ar:
-      '<p>للاستفسار عن المقاسات أو الطلبات، تواصلي معنا عبر واتساب (+20 101 180 0886) أو إنستغرام (@nisa.modest.wear).</p>',
+  const pages = Object.values(seed.pages || {}).map((pg) => ({
+    slug: pg.slug,
+    title_en: pg.title_en || pg.slug,
+    title_ar: pg.title_ar || pg.slug,
+    content_en: pg.content_en || '',
+    content_ar: pg.content_ar || '',
     updated_at: now,
-  });
+  }));
 
   const feedbacks = (home.feedbacks || []).map((fb, idx) => ({
     id: idx + 1,
@@ -195,9 +166,11 @@ export function parseSnapshotData(snapshotPath = SNAPSHOT_PATH) {
       homeCollections: home.homeCollections || [],
       promoBanner: home.promoBanner || {},
       promotion,
-      newArrivalIds: (home.newArrivals || []).map((p) => p._id),
-      bestSellerIds: (home.bestSellers || []).map((p) => p._id),
-      promoProductIds: (home.promoBannerProducts || []).map((p) => p._id),
+      newArrivalIds: (home.newArrivals || []).map((p) => p._id || p),
+      bestSellerIds: (home.bestSellers || []).map((p) => p._id || p),
+      promoProductIds: (home.promoBannerProducts || []).map((p) => p._id || p),
+      deliveryCities: seed.cities || [],
+      deliveryMethods: seed.shippingMethods || [],
     },
     categories,
     products,

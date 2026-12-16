@@ -9,7 +9,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = process.env.NISA_DB_PATH
   ? path.resolve(process.env.NISA_DB_PATH)
   : path.join(DATA_DIR, 'nisa.db');
-const SNAPSHOT_PATH = path.join(DATA_DIR, 'collected-snapshot.json');
+const SNAPSHOT_PATH = path.join(DATA_DIR, 'store-seed.json');
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
@@ -170,26 +170,12 @@ export function seedFromSnapshot(force = false) {
     return;
   }
 
-  const snap = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf-8'));
-  const settings = snap.settings?.data?.settings || {};
-  const home = snap.home?.data?.home || {};
-  const promotion = snap.promotion?.data || {};
-  const categories = snap.categories?.data?.categories || [];
-  const rawProducts = [
-    ...(snap.products_p1?.data || []),
-    ...(snap.products_p2?.data || []),
-  ];
-
-  // Merge any home products not in paginated list
-  const seen = new Set(rawProducts.map((p) => p._id));
-  for (const listName of ['newArrivals', 'bestSellers', 'promoBannerProducts']) {
-    for (const p of home[listName] || []) {
-      if (!seen.has(p._id)) {
-        seen.add(p._id);
-        rawProducts.push(p);
-      }
-    }
-  }
+  const seed = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf-8'));
+  const settings = seed.settings || {};
+  const home = seed.home || {};
+  const promotion = seed.promotion || {};
+  const categories = seed.categories || [];
+  const rawProducts = seed.products || [];
 
   const upsertSetting = db.prepare(
     'INSERT OR REPLACE INTO store_settings (key, json, updated_at) VALUES (?, ?, ?)'
@@ -214,6 +200,12 @@ export function seedFromSnapshot(force = false) {
     JSON.stringify((home.promoBannerProducts || []).map((p) => p._id)),
     now
   );
+  if (Array.isArray(seed.cities)) {
+    upsertSetting.run('deliveryCities', JSON.stringify(seed.cities), now);
+  }
+  if (Array.isArray(seed.shippingMethods)) {
+    upsertSetting.run('deliveryMethods', JSON.stringify(seed.shippingMethods), now);
+  }
 
   const upsertCat = db.prepare(`
     INSERT OR REPLACE INTO categories
@@ -298,27 +290,16 @@ export function seedFromSnapshot(force = false) {
     INSERT OR REPLACE INTO pages (slug, title_en, title_ar, content_en, content_ar, updated_at)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
-  for (const key of ['page_privacy', 'page_return_policy', 'page_shipping_policy', 'page_about']) {
-    const page = snap[key]?.data?.page;
-    if (page) {
-      upsertPage.run(
-        page.slug,
-        page.title?.en || page.slug,
-        page.title?.ar || page.slug,
-        page.content?.en || '',
-        page.content?.ar || '',
-        now
-      );
-    }
+  for (const pg of Object.values(seed.pages || {})) {
+    upsertPage.run(
+      pg.slug,
+      pg.title_en || pg.slug,
+      pg.title_ar || pg.slug,
+      pg.content_en || '',
+      pg.content_ar || '',
+      now
+    );
   }
-  upsertPage.run(
-    'contact',
-    'Contact Us',
-    'تواصلي معنا',
-    '<p>For sizing guidance, order inquiries, or styling assistance, reach us on WhatsApp (+20 101 180 0886) or Instagram (@nisa.modest.wear).</p>',
-    '<p>للاستفسار عن المقاسات أو الطلبات، تواصلي معنا عبر واتساب (+20 101 180 0886) أو إنستغرام (@nisa.modest.wear).</p>',
-    now
-  );
 
   const fbCount = db.prepare('SELECT COUNT(*) AS cnt FROM feedbacks').get().cnt;
   if (fbCount === 0 || force) {

@@ -3,7 +3,7 @@ import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
 import { slugify } from './seed-helpers.mjs';
-import { capturedContent, capturedHome, createReferenceStorefront } from './reference-storefront.mjs';
+import { defaultContent, defaultHome, createStorefront } from './storefront.mjs';
 import { createResponsiveUploadsMiddleware } from './responsive-uploads.mjs';
 import { registerCustomerAuth } from './customer-auth.mjs';
 import { registerMetaPixelSettings } from './meta-pixel-settings.mjs';
@@ -33,19 +33,16 @@ import { edgeApiCacheMiddleware } from './edge-cache.mjs';
 const ROOT_DIR = process.cwd();
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
-const SNAPSHOT_PATH = path.join(ROOT_DIR, 'server', 'data', 'reference-snapshot.json');
+const SEED_PATH = path.join(ROOT_DIR, 'server', 'data', 'store-seed.json');
 
-let rawSnapshotProducts = new Map();
+let seedProducts = new Map();
 try {
-  const snap = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-  for (const p of snap['/api/products?page=1&limit=100']?.data || []) {
-    rawSnapshotProducts.set(p._id, {
-      ...p,
-      ...snap[`/api/products/${p._id}`]?.data?.product,
-    });
+  const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+  for (const p of seed.products || []) {
+    seedProducts.set(p._id || p.id, p);
   }
 } catch {
-  rawSnapshotProducts = new Map();
+  seedProducts = new Map();
 }
 
 export function createApp({ store, serveStatic = true }) {
@@ -114,10 +111,10 @@ export function createApp({ store, serveStatic = true }) {
   registerContactInbox(app, store, requireAdmin);
   registerPromoModals(app, store, requireAdmin);
   registerProductFeedback(app, store, requireAdmin, getCustomer);
-  registerStoreSettings(app, store, requireAdmin, { capturedHome, capturedContent });
+  registerStoreSettings(app, store, requireAdmin, { defaultHome, defaultContent });
   registerAccountStorefront(app, store, getCustomer);
   registerReminderJob(app, store);
-  app.use('/api', createReferenceStorefront({ store, requireAdmin, getCustomer }));
+  app.use('/api', createStorefront({ store, requireAdmin, getCustomer }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, status: 'ok', time: new Date().toISOString() });
@@ -339,7 +336,7 @@ export function createApp({ store, serveStatic = true }) {
     const customImages = store.getSetting('productImages', {});
     const customMeta = store.getSetting('productMeta', {});
     const products = store.listProducts({ activeOnly: false }).map((p) => {
-      const orig = rawSnapshotProducts.get(p.id) || {};
+      const orig = seedProducts.get(p.id) || {};
       const meta = customMeta[p.id] || {};
       const fallbackImgs = Array.isArray(orig.images) && orig.images.length
         ? orig.images

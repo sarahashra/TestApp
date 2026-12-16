@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import express from 'express';
 import {parseSnapshotData, formatCategory, formatProduct} from '../server/seed-helpers.mjs';
-import {createReferenceStorefront} from '../server/reference-storefront.mjs';
-import {responsiveImageUrl} from '../server/reference-storefront.mjs';
-import {MOBILE_IMAGE_WIDTHS} from '../server/reference-storefront.mjs';
+import {createStorefront} from '../server/storefront.mjs';
+import {responsiveImageUrl} from '../server/storefront.mjs';
+import {MOBILE_IMAGE_WIDTHS} from '../server/storefront.mjs';
 import {edgeApiCacheMiddleware, rewriteEdgeApiRequest} from '../server/edge-cache.mjs';
 import {registerCustomerAuth} from '../server/customer-auth.mjs';
 import {mergeReferenceRestock, registerRestockRequests} from '../server/restock-requests.mjs';
@@ -125,7 +125,7 @@ const getTestCustomer = registerCustomerAuth(app, {
 registerProductFeedback(app, store, requireTestAdmin, getTestCustomer);
 registerSettingsMedia(app, store, requireTestAdmin);
 registerAiChats(app, store, requireTestAdmin, getTestCustomer);
-app.use('/api',createReferenceStorefront({store, requireAdmin(req, res, next) {
+app.use('/api',createStorefront({store, requireAdmin(req, res, next) {
   if (req.get('Authorization') === 'Bearer test-admin') return next();
   res.sendStatus(401);
 }}));

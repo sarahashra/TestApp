@@ -5,7 +5,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const STORE_JSON = path.join(ROOT, 'src', 'data', 'store.json');
-const SNAPSHOT_JSON = path.join(ROOT, 'server', 'data', 'reference-snapshot.json');
+const SNAPSHOT_JSON = path.join(ROOT, 'server', 'data', 'store-seed.json');
 const MANIFEST_OUT = path.join(ROOT, 'src', 'data', 'image-variants.json');
 
 const store = JSON.parse(fs.readFileSync(STORE_JSON, 'utf8'));

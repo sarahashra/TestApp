@@ -111,7 +111,6 @@ export function CartDrawer({
           </button>
           <div className="cart-drawer-cols">
             <span>{t.productCol}</span>
-            <span>{t.totalCol}</span>
           </div>
         </div>
 

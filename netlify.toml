@@ -8,7 +8,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["server/data/collected-snapshot.json", "server/data/reference-snapshot.json"]
+  included_files = ["server/data/store-seed.json"]
 
 [[redirects]]
   from = "/api/*"
