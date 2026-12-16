@@ -6,14 +6,23 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  width: 100%;
 }
 
 body {
   margin: 0;
+  width: 100%;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+main {
+  width: 100%;
+  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -103,6 +112,8 @@ button {
   position: sticky;
   top: 0;
   z-index: 100;
+  width: 100%;
+  max-width: 100%;
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
 }
@@ -111,6 +122,7 @@ button {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  width: 100%;
   height: 72px;
   padding-inline: 24px;
   max-width: 1520px;
