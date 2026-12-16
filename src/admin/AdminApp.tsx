@@ -235,6 +235,11 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
     if (sb.success) setSubscribers(sb.data.subscribers);
   }, [apiFetch, token]);
 
+  const markOrderNotificationsRead = useCallback(async () => {
+    setStats((prev) => (prev ? { ...prev, unreadOrderNotifications: [] } : prev));
+    await apiFetch('/api/admin/notifications/orders/read', { method: 'POST' });
+  }, [apiFetch]);
+
   useEffect(() => {
     if (!token) {
       setLoadingAuth(false);
@@ -405,11 +410,6 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
   for (const [route, status] of Object.entries(orderFilters)) {
     sidebarCounts[route as AdminTab] = orderStatusCounts.get(status) ?? 0;
   }
-
-  const markOrderNotificationsRead = useCallback(async () => {
-    setStats((prev) => (prev ? { ...prev, unreadOrderNotifications: [] } : prev));
-    await apiFetch('/api/admin/notifications/orders/read', { method: 'POST' });
-  }, [apiFetch]);
 
   return (
     <AdminShell tab={tab} user={user} metrics={metrics} counts={sidebarCounts} overduePendingOrders={stats?.overduePendingOrders}
