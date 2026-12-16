@@ -345,99 +345,49 @@ export function ScrollChrome() {
   );
 }
 
-const LEAF_COLORS = ['#c9a96e', '#8c9674', '#b5a48b'] as const;
-
-function DelicateLeafSvg({ variant, color }: { variant: number; color: string }) {
-  if (variant % 3 === 0) {
-    return (
-      <svg width="18" height="24" viewBox="0 0 18 24" fill="none" aria-hidden="true">
-        <path
-          d="M9 1C5 5.5 3.5 11.5 9 20.5C14.5 11.5 13 5.5 9 1Z"
-          fill={color}
-          fillOpacity="0.16"
-          stroke={color}
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M9 4V23" stroke={color} strokeWidth="1" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (variant % 3 === 1) {
-    return (
-      <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true">
-        <path
-          d="M16.5 2.5C9.5 3 4.5 8 3.5 16.5C11.5 15.5 16 10.5 16.5 2.5Z"
-          fill={color}
-          fillOpacity="0.15"
-          stroke={color}
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M15 4L2 20" stroke={color} strokeWidth="1" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="16" height="24" viewBox="0 0 16 24" fill="none" aria-hidden="true">
-      <path
-        d="M8 1.5C4.5 6.5 4.2 13 8 19.5C11.8 13 11.5 6.5 8 1.5Z"
-        fill={color}
-        fillOpacity="0.14"
-        stroke={color}
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M8 5V22.5M8 10L5.8 7.8M8 13.5L10.2 11.3" stroke={color} strokeWidth="0.95" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function SeasonalLayer({ enabled, icons }: { enabled?: boolean; icons?: string[] }) {
   if (!enabled || !icons?.length) return null;
   return (
     <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1, overflow: 'hidden' }}>
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 8 }, (_, i) => (
         <span
           key={i}
           className="seasonal-floating-icon"
           style={{
             position: 'absolute',
             top: -50,
-            left: `${(i * 39 + 5) % 94}%`,
-            lineHeight: 0,
+            left: `${(i * 41 + 7) % 92}%`,
+            fontSize: 'clamp(0.7rem, 1.5vw, 0.95rem)',
+            lineHeight: 1,
             willChange: 'transform, opacity',
             animationName: i % 2 === 0 ? 'nisa-float-a' : 'nisa-float-b',
             animationTimingFunction: 'linear',
-            animationDelay: `${i * 0.65}s`,
-            animationDuration: `${15 + (i % 5) * 2.5}s`,
+            animationDelay: `${i * 0.9}s`,
+            animationDuration: `${14 + (i % 4) * 2.5}s`,
             animationIterationCount: 'infinite',
           }}
         >
-          <DelicateLeafSvg variant={i} color={LEAF_COLORS[i % LEAF_COLORS.length]} />
+          ✨
         </span>
       ))}
       <style>{`
         @keyframes nisa-float-a {
-          0% { transform: translate3d(0, -8vh, 0) rotate(-12deg) scale(.9); opacity: 0; }
-          8% { transform: translate3d(8px, 4vh, 0) rotate(6deg) scale(1); opacity: .38; }
-          28% { transform: translate3d(-12px, 28vh, 0) rotate(-16deg) scale(1.02); opacity: .52; }
-          52% { transform: translate3d(14px, 55vh, 0) rotate(14deg) scale(.96); opacity: .52; }
-          76% { transform: translate3d(-9px, 82vh, 0) rotate(-10deg) scale(1); opacity: .4; }
-          94% { transform: translate3d(6px, 102vh, 0) rotate(8deg) scale(.94); opacity: .18; }
-          100% { transform: translate3d(-2px, 108vh, 0) rotate(-4deg) scale(.9); opacity: 0; }
+          0% { transform: translate3d(0, -8vh, 0) scale(.9); opacity: 0; }
+          8% { transform: translate3d(6px, 4vh, 0) scale(1); opacity: .45; }
+          28% { transform: translate3d(-8px, 28vh, 0) scale(1.04); opacity: .65; }
+          52% { transform: translate3d(10px, 55vh, 0) scale(.98); opacity: .65; }
+          76% { transform: translate3d(-6px, 82vh, 0) scale(1.02); opacity: .45; }
+          94% { transform: translate3d(4px, 102vh, 0) scale(.95); opacity: .2; }
+          100% { transform: translate3d(-2px, 108vh, 0) scale(.9); opacity: 0; }
         }
         @keyframes nisa-float-b {
-          0% { transform: translate3d(0, -6vh, 0) rotate(10deg) scale(.92); opacity: 0; }
-          10% { transform: translate3d(-7px, 6vh, 0) rotate(-8deg) scale(1); opacity: .4; }
-          32% { transform: translate3d(12px, 32vh, 0) rotate(16deg) scale(.96); opacity: .5; }
-          56% { transform: translate3d(-14px, 58vh, 0) rotate(-14deg) scale(1.02); opacity: .5; }
-          78% { transform: translate3d(9px, 85vh, 0) rotate(10deg) scale(.98); opacity: .35; }
-          96% { transform: translate3d(-5px, 104vh, 0) rotate(-6deg) scale(.94); opacity: .14; }
-          100% { transform: translate3d(2px, 110vh, 0) rotate(4deg) scale(.9); opacity: 0; }
+          0% { transform: translate3d(0, -6vh, 0) scale(.92); opacity: 0; }
+          10% { transform: translate3d(-5px, 6vh, 0) scale(1); opacity: .45; }
+          32% { transform: translate3d(9px, 32vh, 0) scale(.97); opacity: .62; }
+          56% { transform: translate3d(-10px, 58vh, 0) scale(1.03); opacity: .62; }
+          78% { transform: translate3d(7px, 85vh, 0) scale(.99); opacity: .42; }
+          96% { transform: translate3d(-4px, 104vh, 0) scale(.95); opacity: .16; }
+          100% { transform: translate3d(2px, 110vh, 0) scale(.9); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
           .seasonal-floating-icon { animation-duration: 36s !important; }
