@@ -447,6 +447,7 @@ export function App() {
         onClearCart={() => setCart([])}
         onOrderCreated={refreshStoreFromBackend}
         onKeepShopping={() => navigate({ view: 'catalog', lang, query: {} })}
+        onCheckout={() => { setCartOpen(false); navigate({ view: 'checkout', lang }); }}
       />
 
       <ProductModal

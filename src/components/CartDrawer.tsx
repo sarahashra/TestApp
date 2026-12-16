@@ -16,6 +16,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
   onOrderCreated: () => void;
   onKeepShopping: () => void;
+  onCheckout?: () => void;
 }
 
 export function CartDrawer({
@@ -30,6 +31,7 @@ export function CartDrawer({
   onClearCart,
   onOrderCreated,
   onKeepShopping,
+  onCheckout,
 }: CartDrawerProps) {
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'shipping' | 'done'>('cart');
   const [orderNumber, setOrderNumber] = useState('');
@@ -338,7 +340,7 @@ export function CartDrawer({
               type="button"
               className="btn btn-primary"
               style={{ width: '100%' }}
-              onClick={() => setCheckoutStep('shipping')}
+              onClick={() => (onCheckout ? onCheckout() : setCheckoutStep('shipping'))}
             >
               {t.checkout}
             </button>

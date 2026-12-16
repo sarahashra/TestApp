@@ -183,7 +183,7 @@ export function CheckoutView(props: CheckoutViewProps) {
         <div style={{ display: 'grid', gap: 28, minWidth: 0 }}>
           <fieldset style={{ border: '1px solid var(--color-border)', padding: 16, display: 'grid', gap: 10 }}>
             <legend style={{ fontWeight: 600, paddingInline: 6 }}>{lang === 'ar' ? 'بيانات التواصل' : 'Contact'}</legend>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
               <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={lang === 'ar' ? 'الاسم الأول' : 'First name'} style={inputStyle} />
               <input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder={lang === 'ar' ? 'اسم العائلة' : 'Last name'} style={inputStyle} />
             </div>
@@ -242,8 +242,30 @@ export function CheckoutView(props: CheckoutViewProps) {
                 </p>
               )}
               <div style={{ display: 'flex', gap: 8 }}>
-                <input value={discountInput} onChange={(e) => setDiscountInput(e.target.value)} placeholder={lang === 'ar' ? 'كود الخصم' : 'Discount code'} style={{ ...inputStyle, flex: 1 }} />
-                <button type="button" className="btn" onClick={applyDiscount} disabled={promoBusy || !discountInput.trim()}>{promoBusy ? '…' : (lang === 'ar' ? 'تطبيق' : 'Apply')}</button>
+                <input
+                  value={discountInput}
+                  onChange={(e) => setDiscountInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (discountInput.trim() && !promoBusy) void applyDiscount();
+                    }
+                  }}
+                  placeholder={lang === 'ar' ? 'كود الخصم' : 'Discount code'}
+                  style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                />
+                <button type="button" className="btn" onClick={applyDiscount} disabled={promoBusy || !discountInput.trim()}>
+                  {promoBusy ? '…' : (lang === 'ar' ? 'تطبيق' : 'Apply')}
+                </button>
+                {discount && (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => { setDiscount(null); setDiscountInput(''); setDiscountNote(''); }}
+                  >
+                    {lang === 'ar' ? 'إزالة' : 'Remove'}
+                  </button>
+                )}
               </div>
               {discountNote && <div style={{ fontSize: '0.84rem' }}>{discountNote}</div>}
             </fieldset>
