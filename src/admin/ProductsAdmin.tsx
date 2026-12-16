@@ -435,7 +435,7 @@ export function ProductsAdmin({
       >
         <div>
           <h1 className="admin-page-title">{t.title}</h1>
-          <p style={{ margin: '6px 0 0', color: '#64748b' }}>{t.subtitle}</p>
+          <p style={{ margin: '6px 0 0', color: '#5f6d7a' }}>{t.subtitle}</p>
         </div>
         <button type="button" className="button primary" onClick={onNewProduct}>
           <Plus size={16} />
@@ -446,7 +446,7 @@ export function ProductsAdmin({
       {/* Import from Excel Card */}
       <div className="card" style={{ marginBottom: 16 }}>
         <h3 style={{ marginTop: 0, marginBottom: 10 }}>{t.importTitle}</h3>
-        <p style={{ fontSize: 14, color: '#64748b', marginTop: 0, marginBottom: 12 }}>{t.importHelp}</p>
+        <p style={{ fontSize: 14, color: '#5f6d7a', marginTop: 0, marginBottom: 12 }}>{t.importHelp}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <button type="button" className="button secondary" onClick={handleDownloadTemplate}>
             {t.downloadTemplate}
@@ -633,7 +633,7 @@ export function ProductsAdmin({
         {/* Bulk Actions */}
         {visible.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: 13, color: '#64748b' }}>{t.selectedCount(selected.length)}</span>
+            <span style={{ fontSize: 13, color: '#5f6d7a' }}>{t.selectedCount(selected.length)}</span>
             <button
               type="button"
               className="button secondary"
@@ -737,14 +737,14 @@ export function ProductsAdmin({
                         }}
                         style={{
                           opacity: isDragging ? 0.5 : 1,
-                          background: isDragOver ? '#eff6ff' : undefined,
-                          boxShadow: isDragOver ? 'inset 0 2px 0 #2563eb' : undefined,
+                          background: isDragOver ? '#f0ece3' : undefined,
+                          boxShadow: isDragOver ? 'inset 0 2px 0 #204566' : undefined,
                         }}
                       >
                         <td
                           style={{
                             cursor: canDragReorder ? 'grab' : 'not-allowed',
-                            color: canDragReorder ? '#64748b' : '#cbd5e1',
+                            color: canDragReorder ? '#5f6d7a' : '#cfc4b0',
                             textAlign: 'center',
                           }}
                           title={
@@ -786,7 +786,7 @@ export function ProductsAdmin({
                         <td>
                           <span style={{ fontWeight: 500 }}>{lang === 'ar' ? p.name.ar || p.name.en : p.name.en}</span>
                           {p.isNewArrival && (
-                            <span className="badge" style={{ marginInlineStart: 8, background: '#dbeafe', color: '#1d4ed8' }}>
+                            <span className="badge" style={{ marginInlineStart: 8, background: '#dce6ee', color: '#1a3a57' }}>
                               {t.newBadge}
                             </span>
                           )}
@@ -798,7 +798,7 @@ export function ProductsAdmin({
                               p.status === 'DRAFT'
                                 ? { background: '#fef3c7', color: '#92400e' }
                                 : p.status !== 'ACTIVE'
-                                  ? { background: '#f1f5f9', color: '#475569' }
+                                  ? { background: '#f3eee4', color: '#4c5a67' }
                                   : undefined
                             }
                           >
@@ -876,7 +876,7 @@ export function ProductsAdmin({
 
             {totalPages > 1 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, flexWrap: 'wrap', gap: 10 }}>
-                <span style={{ fontSize: 13, color: '#64748b' }}>
+                <span style={{ fontSize: 13, color: '#5f6d7a' }}>
                   {t.showing} {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filtered.length)} {t.of} {filtered.length}
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
@@ -911,9 +911,9 @@ export function ProductsAdmin({
             )}
           </>
         ) : (
-          <div style={{ textAlign: 'center', padding: '40px 16px', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '40px 16px', color: '#5f6d7a' }}>
             <Tag size={36} style={{ opacity: 0.5, marginBottom: 8 }} />
-            <h3 style={{ margin: '0 0 6px', color: '#0f172a' }}>{t.noProducts}</h3>
+            <h3 style={{ margin: '0 0 6px', color: '#1f2d3b' }}>{t.noProducts}</h3>
             <p style={{ margin: '0 0 16px' }}>{hasFilters ? t.noProductsFilter : t.noProductsDesc}</p>
             {!hasFilters && (
               <button type="button" className="button primary" onClick={onNewProduct}>

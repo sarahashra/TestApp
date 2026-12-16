@@ -261,7 +261,7 @@ export function StoresAdmin({ apiFetch }: Props) {
           {t.backStores}
         </button>
         <h1 className="admin-page-title">{isEdit ? t.editStore : t.newStore}</h1>
-        <p style={{ color: '#64748b', marginTop: 6, marginBottom: 20 }}>
+        <p style={{ color: '#5f6d7a', marginTop: 6, marginBottom: 20 }}>
           {isEdit ? t.editSubtitle : t.createSubtitle}
         </p>
 
@@ -300,7 +300,7 @@ export function StoresAdmin({ apiFetch }: Props) {
                       }
                       placeholder="e.g. store1"
                     />
-                    <span style={{ color: '#64748b' }}>{suffix}</span>
+                    <span style={{ color: '#5f6d7a' }}>{suffix}</span>
                   </div>
                   <p className="settings-hint">
                     {t.storeUrlAfter}:{' '}
@@ -449,7 +449,7 @@ export function StoresAdmin({ apiFetch }: Props) {
       >
         <div>
           <h1 className="admin-page-title">{t.title}</h1>
-          <p style={{ margin: '6px 0 0', color: '#64748b' }}>{t.subtitle}</p>
+          <p style={{ margin: '6px 0 0', color: '#5f6d7a' }}>{t.subtitle}</p>
         </div>
         <button type="button" className="button primary" onClick={() => edit(blank)} disabled={!rows || busy}>
           <Plus size={16} />
@@ -502,7 +502,7 @@ export function StoresAdmin({ apiFetch }: Props) {
         {/* Bulk actions */}
         {visible.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12, alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: '#64748b' }}>{t.selectedCount(selected.length)}</span>
+            <span style={{ fontSize: 13, color: '#5f6d7a' }}>{t.selectedCount(selected.length)}</span>
             <button
               type="button"
               className="button secondary"
@@ -625,18 +625,18 @@ export function StoresAdmin({ apiFetch }: Props) {
                       <td><strong>{row.name}</strong></td>
                       <td><span className="badge">{row.plan || 'Default'}</span></td>
                       <td>
-                        <a href={url(row)} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb' }}>
+                        <a href={url(row)} target="_blank" rel="noopener noreferrer" style={{ color: '#204566' }}>
                           {url(row)}
                         </a>
                       </td>
                       <td>
                         <span className={sub.cls}>{sub.text}</span>
                       </td>
-                      <td style={{ color: '#64748b' }}>
+                      <td style={{ color: '#5f6d7a' }}>
                         {row.interval === 'Yearly' ? t.yearly : row.interval === 'Monthly' ? t.monthly : '—'}
                       </td>
                       <td>
-                        <span className={`badge ${st === 'Active' ? 'badge-success' : ''}`} style={st !== 'Active' ? { background: '#f1f5f9', color: '#475569' } : undefined}>
+                        <span className={`badge ${st === 'Active' ? 'badge-success' : ''}`} style={st !== 'Active' ? { background: '#f3eee4', color: '#4c5a67' } : undefined}>
                           {st === 'Active' ? t.active : st === 'Suspended' ? t.suspended : t.trial}
                         </span>
                       </td>
@@ -684,9 +684,9 @@ export function StoresAdmin({ apiFetch }: Props) {
             </table>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '40px 16px', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '40px 16px', color: '#5f6d7a' }}>
             <StoreIcon size={36} style={{ opacity: 0.5, marginBottom: 8 }} />
-            <h3 style={{ margin: '0 0 6px', color: '#0f172a' }}>{rows ? t.noMatches : t.noStores}</h3>
+            <h3 style={{ margin: '0 0 6px', color: '#1f2d3b' }}>{rows ? t.noMatches : t.noStores}</h3>
             <p style={{ margin: '0 0 16px' }}>{rows ? '' : t.noStoresDesc}</p>
             <button type="button" className="button primary" onClick={() => edit(blank)} disabled={!rows || busy}>
               {t.newStore}

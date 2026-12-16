@@ -11,7 +11,7 @@
 .promo-admin-header p,
 .promo-admin-note {
   margin: 7px 0 0;
-  color: #526175;
+  color: #5c6a77;
   font-size: 14px;
 }
 
@@ -29,7 +29,7 @@
   gap: 10px;
   padding: 12px 16px;
   background: #f7f9fb;
-  border: 1px solid #edf0f5;
+  border: 1px solid #ebe4d7;
   border-radius: 10px;
 }
 
@@ -48,40 +48,40 @@
 .promo-admin-button {
   padding: 10px 18px;
   min-height: 36px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid #e3dccd;
   border-radius: 8px;
   background: white;
-  color: #172235;
+  color: #22303f;
   font: inherit;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
-.promo-admin-button:hover:enabled { background: #f1f5f9; }
+.promo-admin-button:hover:enabled { background: #f3eee4; }
 .promo-admin button:disabled, .promo-admin-dialog button:disabled { opacity: .5; cursor: default; }
-.promo-admin input[type="checkbox"], .promo-admin-dialog input[type="checkbox"] { accent-color: #2563eb; }
+.promo-admin input[type="checkbox"], .promo-admin-dialog input[type="checkbox"] { accent-color: #204566; }
 
 .promo-admin-table-wrap {
-  border: 1px solid #e3e8ef;
+  border: 1px solid #e3dccd;
   border-radius: 10px;
 }
 
 .promo-admin-table { min-width: 700px; font-size: 16px; }
-.promo-admin-table th { padding: 10px 12px; background: #f6f8fb; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+.promo-admin-table th { padding: 10px 12px; background: #faf7f0; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
 .promo-admin-table td { padding: 12px; font-size: 14px; }
 .promo-admin-table tr:last-child td { border-bottom: 0; }
 .promo-admin-table td:nth-child(5) { white-space: nowrap; }
 .promo-admin-table .admin-select { min-width: 98px; }
 .promo-admin :is(.admin-input, .admin-select) { padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-.promo-admin-subtitle { margin-top: 4px; color: #64748b; }
+.promo-admin-subtitle { margin-top: 4px; color: #5f6d7a; }
 
 .promo-admin-more {
   display: inline-grid;
   place-items: center;
   min-height: 34px;
   padding: 7px;
-  background: #f1f5f9;
+  background: #f3eee4;
 }
 
 .promo-admin-menu {
@@ -90,10 +90,10 @@
   width: 136px;
   display: grid;
   padding: 4px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid #e3dccd;
   border-radius: 8px;
   background: #fff;
-  box-shadow: 0 6px 18px #0f172a1a;
+  box-shadow: 0 6px 18px #2045661a;
 }
 
 .promo-admin-menu button {
@@ -106,7 +106,7 @@
   cursor: pointer;
 }
 
-.promo-admin-menu button:hover { background: #f1f5f9; }
+.promo-admin-menu button:hover { background: #f3eee4; }
 .promo-admin-menu button:last-child { color: #b42318; }
 
 .promo-admin-dialog {
@@ -114,21 +114,21 @@
   max-height: 90vh;
   overflow: auto;
   padding: 0;
-  border: 1px solid #e3e8ef;
+  border: 1px solid #e3dccd;
   border-radius: 15px;
-  color: #172235;
+  color: #22303f;
   background: #fff;
-  box-shadow: 0 14px 30px #0f172a27;
+  box-shadow: 0 14px 30px #20456627;
 }
 
-.promo-admin-dialog::backdrop { background: #0f172a99; backdrop-filter: blur(2px); }
+.promo-admin-dialog::backdrop { background: #20456699; backdrop-filter: blur(2px); }
 .promo-admin-form { padding: 26px; display: grid; gap: 12px; }
 .promo-admin-form h3 { margin: 0 0 8px; font-size: 17px; }
 .promo-admin-form label, .promo-admin-field { display: grid; gap: 8px; }
-.promo-admin-form label, .promo-admin-field, .promo-admin-colors legend { color: #374456; font-size: 13px; }
+.promo-admin-form label, .promo-admin-field, .promo-admin-colors legend { color: #3d4b59; font-size: 13px; }
 
 .promo-admin-form :is(.admin-input, .admin-textarea, .admin-select) {
-  border-color: #d9dde4;
+  border-color: #d9d1c1;
   border-radius: 8px;
   min-height: 39px;
   font-size: 13px;

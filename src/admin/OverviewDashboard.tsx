@@ -45,11 +45,11 @@ const GA4_STORAGE_KEY = 'nisa_ga4_property_id';
 const GA4_URL = 'https://analytics.google.com/analytics/web/';
 const STATUS_COLORS: Record<string, string> = {
   pending: '#f59e0b',
-  confirmed: '#3b82f6',
-  shipped: '#6366f1',
+  confirmed: '#3a6182',
+  shipped: '#204566',
   delivered: '#22c55e',
   cancelled: '#ef4444',
-  refunded: '#64748b',
+  refunded: '#5f6d7a',
 };
 const STATUS_LIST = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'] as const;
 const EDITABLE_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] as const;
@@ -682,7 +682,7 @@ export function OverviewDashboard({
                     className="dashboard-status-segment"
                     style={{
                       width: `${(item.count / computed.totalStatusCount) * 100}%`,
-                      backgroundColor: STATUS_COLORS[item.status] ?? '#94a3b8',
+                      backgroundColor: STATUS_COLORS[item.status] ?? '#9aa5b0',
                     }}
                     title={`${item.status}: ${item.count}`}
                   />
@@ -691,7 +691,7 @@ export function OverviewDashboard({
               <div className="dashboard-status-legend">
                 {computed.statusBreakdown.map((item) => (
                   <div key={item.status} className="dashboard-status-legend-item">
-                    <span className="dashboard-status-dot" style={{ backgroundColor: STATUS_COLORS[item.status] ?? '#94a3b8' }} />
+                    <span className="dashboard-status-dot" style={{ backgroundColor: STATUS_COLORS[item.status] ?? '#9aa5b0' }} />
                     <span style={{ textTransform: 'capitalize' }}>{item.status}</span>
                     <span className="badge" style={{ marginInlineStart: 4 }}>{item.count}</span>
                   </div>
@@ -714,8 +714,8 @@ export function OverviewDashboard({
             <svg viewBox="0 0 640 240" className="dashboard-svg-chart" role="img" aria-label={t.ordersPerDay}>
               <defs>
                 <linearGradient id="ordersBarGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.85" />
+                  <stop offset="0%" stopColor="#204566" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#1a3a57" stopOpacity="0.85" />
                 </linearGradient>
               </defs>
               {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
@@ -723,8 +723,8 @@ export function OverviewDashboard({
                 const val = Math.round(ratio * computed.maxDayOrders);
                 return (
                   <g key={ratio}>
-                    <line x1="36" y1={y} x2="628" y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <text x="28" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">{val}</text>
+                    <line x1="36" y1={y} x2="628" y2={y} stroke="#e3dccd" strokeDasharray="3 3" />
+                    <text x="28" y={y + 4} textAnchor="end" fontSize="10" fill="#5f6d7a">{val}</text>
                   </g>
                 );
               })}
@@ -742,7 +742,7 @@ export function OverviewDashboard({
                     width={barW}
                     height={h}
                     rx={3}
-                    fill={d.count > 0 ? 'url(#ordersBarGrad)' : '#f1f5f9'}
+                    fill={d.count > 0 ? 'url(#ordersBarGrad)' : '#f3eee4'}
                     onMouseEnter={() => setHoveredDay({ isoDate: d.isoDate, count: d.count, x: x + barW / 2, y })}
                     onMouseLeave={() => setHoveredDay(null)}
                   />
@@ -754,7 +754,7 @@ export function OverviewDashboard({
                 const barSlot = 590 / computed.ordersPerDay.length;
                 const x = 38 + idx * barSlot + barSlot / 2;
                 return (
-                  <text key={d.isoDate} x={x} y={222} textAnchor="middle" fontSize="10" fill="#64748b">
+                  <text key={d.isoDate} x={x} y={222} textAnchor="middle" fontSize="10" fill="#5f6d7a">
                     {formatShortDate(d.isoDate, lang)}
                   </text>
                 );
@@ -883,7 +883,7 @@ export function OverviewDashboard({
             {!hasAttention && (
               <li className="dashboard-attention-item">
                 <span className="attention-icon attention-icon--success"><CheckCircle2 /></span>
-                <span className="attention-text" style={{ color: '#64748b' }}>{t.allGood}</span>
+                <span className="attention-text" style={{ color: '#5f6d7a' }}>{t.allGood}</span>
               </li>
             )}
           </ul>

@@ -225,7 +225,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
     const t = ISSUE_COPY[lang];
     return (
       <div className="dashboard-overview">
-        <p style={{ marginTop: 0, color: '#64748b' }}>{t.subtitle}</p>
+        <p style={{ marginTop: 0, color: '#5f6d7a' }}>{t.subtitle}</p>
         {error && (
           <div className="admin-card" role="alert" style={{ color: '#b91c1c', marginBottom: 16 }}>
             {t.loadFailed}
@@ -243,18 +243,18 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
           }}
         >
           <div>
-            <div style={{ color: '#64748b', fontSize: 13 }}>{t.affectedUsers24h}</div>
+            <div style={{ color: '#5f6d7a', fontSize: 13 }}>{t.affectedUsers24h}</div>
             <strong style={{ fontSize: '1.4rem' }}>{entries ? stats24h.affectedUsers : '—'}</strong>
           </div>
           <div>
-            <div style={{ color: '#64748b', fontSize: 13 }}>{t.topApi}</div>
+            <div style={{ color: '#5f6d7a', fontSize: 13 }}>{t.topApi}</div>
             <strong style={{ wordBreak: 'break-all' }}>
               {entries ? stats24h.topEndpoint.slice(0, 40) : '—'}
             </strong>
-            <div style={{ color: '#64748b', fontSize: 12 }}>{entries ? `${stats24h.topCount}×` : ''}</div>
+            <div style={{ color: '#5f6d7a', fontSize: 12 }}>{entries ? `${stats24h.topCount}×` : ''}</div>
           </div>
           <div>
-            <div style={{ color: '#64748b', fontSize: 13 }}>{t.errors24h}</div>
+            <div style={{ color: '#5f6d7a', fontSize: 13 }}>{t.errors24h}</div>
             <strong style={{ fontSize: '1.4rem' }}>{entries ? stats24h.errorsLast24h : '—'}</strong>
           </div>
         </div>
@@ -263,7 +263,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
         <form className="card" style={{ marginBottom: 16 }} onSubmit={apply}>
           <div className="filters" style={{ marginBottom: 0, background: 'transparent', border: 0, padding: 0, alignItems: 'flex-end' }}>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterEndpoint}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterEndpoint}</span>
               <input
                 className="admin-input"
                 value={filters.path}
@@ -272,7 +272,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               />
             </label>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterUser}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterUser}</span>
               <input
                 className="admin-input"
                 value={filters.actor}
@@ -280,7 +280,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               />
             </label>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterStatus}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterStatus}</span>
               <input
                 className="admin-input"
                 value={filters.status}
@@ -290,7 +290,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               />
             </label>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterFrom}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterFrom}</span>
               <input
                 className="admin-input"
                 type="datetime-local"
@@ -299,7 +299,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               />
             </label>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterTo}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterTo}</span>
               <input
                 className="admin-input"
                 type="datetime-local"
@@ -308,7 +308,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               />
             </label>
             <label>
-              <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginBottom: 4 }}>{t.filterSource}</span>
+              <span style={{ display: 'block', fontSize: 12, color: '#5f6d7a', marginBottom: 4 }}>{t.filterSource}</span>
               <select
                 className="admin-select"
                 value={filters.source}
@@ -342,10 +342,10 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               </thead>
               <tbody>
                 {!entries && !error && (
-                  <tr><td colSpan={7} style={{ color: '#64748b' }}>Loading…</td></tr>
+                  <tr><td colSpan={7} style={{ color: '#5f6d7a' }}>Loading…</td></tr>
                 )}
                 {entries && visible.length === 0 && (
-                  <tr><td colSpan={7} style={{ color: '#64748b' }}>{t.empty}</td></tr>
+                  <tr><td colSpan={7} style={{ color: '#5f6d7a' }}>{t.empty}</td></tr>
                 )}
                 {visible.map((entry) => (
                   <tr
@@ -386,7 +386,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
             >
               {t.prev}
             </button>
-            <span style={{ color: '#64748b', fontSize: 13 }}>
+            <span style={{ color: '#5f6d7a', fontSize: 13 }}>
               {t.page} {currentPage} {t.of} {pages}
             </span>
             <button
@@ -407,7 +407,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
               position: 'fixed',
               inset: 0,
               zIndex: 100,
-              background: 'rgba(15, 23, 42, 0.45)',
+              background: 'rgba(32, 69, 102, 0.45)',
               display: 'flex',
               justifyContent: 'flex-end',
             }}
@@ -422,7 +422,7 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
                 background: '#fff',
                 padding: 24,
                 overflowY: 'auto',
-                boxShadow: '-8px 0 24px rgba(15, 23, 42, 0.14)',
+                boxShadow: '-8px 0 24px rgba(32, 69, 102, 0.14)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -444,8 +444,8 @@ export function AdminMonitoring({ type, apiFetch }: Props) {
                   [t.colLastSeen, new Date(activeIssue.createdAt).toLocaleString()],
                   [t.colMessage, activeIssue.message || '—'],
                 ].map(([label, value]) => (
-                  <div key={String(label)} style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                    <dt style={{ color: '#64748b', fontSize: 12, marginBottom: 2 }}>{label}</dt>
+                  <div key={String(label)} style={{ borderBottom: '1px solid #f3eee4', paddingBottom: 8 }}>
+                    <dt style={{ color: '#5f6d7a', fontSize: 12, marginBottom: 2 }}>{label}</dt>
                     <dd style={{ margin: 0, fontWeight: 500, wordBreak: 'break-word' }}>{String(value)}</dd>
                   </div>
                 ))}

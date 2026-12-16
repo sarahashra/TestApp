@@ -195,7 +195,7 @@ export function TrafficAnalytics({ apiFetch }: Props) {
           marginBottom: 20,
         }}
       >
-        <p style={{ margin: 0, color: '#64748b' }}>{t.subtitle}</p>
+        <p style={{ margin: 0, color: '#5f6d7a' }}>{t.subtitle}</p>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
@@ -203,8 +203,8 @@ export function TrafficAnalytics({ apiFetch }: Props) {
             disabled={loading}
             className="button"
             style={{
-              background: '#f3f4f6',
-              color: '#374151',
+              background: '#f4efe6',
+              color: '#3d4b59',
               border: 'none',
               padding: '6px 14px',
               borderRadius: 8,
@@ -221,8 +221,8 @@ export function TrafficAnalytics({ apiFetch }: Props) {
               onClick={() => setDays(r.days)}
               className="button"
               style={{
-                background: r.days === days ? '#1f2937' : '#f3f4f6',
-                color: r.days === days ? '#fff' : '#374151',
+                background: r.days === days ? '#2b3a49' : '#f4efe6',
+                color: r.days === days ? '#fff' : '#3d4b59',
                 border: 'none',
                 padding: '6px 14px',
                 borderRadius: 8,
@@ -244,19 +244,19 @@ export function TrafficAnalytics({ apiFetch }: Props) {
       {/* 4 KPI Cards */}
       <div className="card-grid">
         <div className="card stat-card stat-card--indigo" style={{ padding: 16 }}>
-          <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.totalViews}</h3>
+          <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.totalViews}</h3>
           <p className="card-value" style={{ margin: '6px 0 0' }}>
             {loading ? '…' : (data?.views ?? 0).toLocaleString()}
           </p>
         </div>
         <div className="card stat-card stat-card--green" style={{ padding: 16 }}>
-          <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.uniqueSessions}</h3>
+          <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.uniqueSessions}</h3>
           <p className="card-value" style={{ margin: '6px 0 0' }}>
             {loading ? '…' : (data?.sessions ?? 0).toLocaleString()}
           </p>
         </div>
         <div className="card stat-card stat-card--blue" style={{ padding: 16 }}>
-          <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.topPage}</h3>
+          <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.topPage}</h3>
           <p
             className="card-value"
             style={{
@@ -272,7 +272,7 @@ export function TrafficAnalytics({ apiFetch }: Props) {
           </p>
         </div>
         <div className="card stat-card stat-card--amber" style={{ padding: 16 }}>
-          <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.rangeLabel}</h3>
+          <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.rangeLabel}</h3>
           <p className="card-value" style={{ margin: '6px 0 0', fontSize: 18 }}>
             {days} {days === 1 ? t.day : t.days}
           </p>
@@ -282,25 +282,25 @@ export function TrafficAnalytics({ apiFetch }: Props) {
       {/* App Update Prompt Card */}
       <div className="card" style={{ padding: 16, marginBottom: 24 }}>
         <h3 style={{ marginTop: 0, marginBottom: 4 }}>{t.promptTitle}</h3>
-        <p style={{ marginTop: 4, marginBottom: 16, color: '#6b7280', fontSize: 14 }}>{t.promptSubtitle}</p>
+        <p style={{ marginTop: 4, marginBottom: 16, color: '#5f6d7a', fontSize: 14 }}>{t.promptSubtitle}</p>
         <div className="card-grid" style={{ marginBottom: 16 }}>
           <div className="card stat-card" style={{ padding: 16 }}>
-            <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.promptImpressions}</h3>
+            <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.promptImpressions}</h3>
             <p className="card-value" style={{ margin: '6px 0 0' }}>
               {loading ? '…' : (data?.prompts ?? 0).toLocaleString()}
             </p>
           </div>
           <div className="card stat-card" style={{ padding: 16 }}>
-            <h3 style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>{t.promptSessions}</h3>
+            <h3 style={{ margin: 0, color: '#5f6d7a', fontSize: 13 }}>{t.promptSessions}</h3>
             <p className="card-value" style={{ margin: '6px 0 0' }}>
               {loading ? '…' : (data?.promptSessions ?? 0).toLocaleString()}
             </p>
           </div>
         </div>
         {loading ? (
-          <p style={{ color: '#6b7280' }}>…</p>
+          <p style={{ color: '#5f6d7a' }}>…</p>
         ) : (data?.prompts ?? 0) === 0 ? (
-          <p style={{ color: '#6b7280', margin: 0 }}>{t.promptNoData}</p>
+          <p style={{ color: '#5f6d7a', margin: 0 }}>{t.promptNoData}</p>
         ) : null}
       </div>
 
@@ -308,15 +308,15 @@ export function TrafficAnalytics({ apiFetch }: Props) {
       <div className="card" style={{ padding: 16, marginBottom: 24 }}>
         <h3 style={{ marginTop: 0 }}>{t.viewsPerDay}</h3>
         {daily.length === 0 ? (
-          <p style={{ color: '#6b7280', margin: 0 }}>{t.noData}</p>
+          <p style={{ color: '#5f6d7a', margin: 0 }}>{t.noData}</p>
         ) : (
           <svg viewBox="0 0 640 245" className="dashboard-svg-chart" role="img" aria-label={t.viewsPerDay}>
             {[0, 0.25, 0.5, 0.75, 1].map((r) => {
               const y = 210 - r * 185;
               return (
                 <g key={r}>
-                  <line x1="36" y1={y} x2="620" y2={y} stroke="#e5e7eb" strokeDasharray="3 3" />
-                  <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                  <line x1="36" y1={y} x2="620" y2={y} stroke="#e3dccd" strokeDasharray="3 3" />
+                  <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#5f6d7a">
                     {Math.round(r * maxDaily)}
                   </text>
                 </g>
@@ -330,11 +330,11 @@ export function TrafficAnalytics({ apiFetch }: Props) {
               const y = 210 - h;
               return (
                 <g key={date}>
-                  <rect x={x} y={y} width={barW} height={h} rx="4" fill="#6366f1">
+                  <rect x={x} y={y} width={barW} height={h} rx="4" fill="#204566">
                     <title>{`${formatDay(date, lang)}: ${count} ${t.views}`}</title>
                   </rect>
                   {(daily.length <= 10 || idx === 0 || idx === daily.length - 1 || idx % Math.ceil(daily.length / 6) === 0) && (
-                    <text x={x + barW / 2} y={232} textAnchor="middle" fontSize="10" fill="#64748b">
+                    <text x={x + barW / 2} y={232} textAnchor="middle" fontSize="10" fill="#5f6d7a">
                       {formatDay(date, lang)}
                     </text>
                   )}
@@ -372,12 +372,12 @@ export function TrafficAnalytics({ apiFetch }: Props) {
         </div>
 
         {filteredPages.length === 0 ? (
-          <p style={{ color: '#6b7280', margin: 0 }}>{t.noData}</p>
+          <p style={{ color: '#5f6d7a', margin: 0 }}>{t.noData}</p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
-                <tr style={{ textAlign: 'start', borderBottom: '1px solid #e5e7eb' }}>
+                <tr style={{ textAlign: 'start', borderBottom: '1px solid #e3dccd' }}>
                   <th style={{ padding: '10px 6px', width: 32 }}>#</th>
                   <th style={{ padding: '10px 6px' }}>{t.page}</th>
                   <th style={{ padding: '10px 6px', width: 120, textAlign: 'end' }}>{t.views}</th>
@@ -388,8 +388,8 @@ export function TrafficAnalytics({ apiFetch }: Props) {
                 {filteredPages.map(([page, count], idx) => {
                   const pct = Math.max(0, Math.min(100, (count / maxViews) * 100));
                   return (
-                    <tr key={page} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                      <td style={{ padding: '10px 6px', color: '#6b7280' }}>{idx + 1}</td>
+                    <tr key={page} style={{ borderBottom: '1px solid #f4efe6' }}>
+                      <td style={{ padding: '10px 6px', color: '#5f6d7a' }}>{idx + 1}</td>
                       <td
                         style={{
                           padding: '10px 6px',
@@ -407,8 +407,8 @@ export function TrafficAnalytics({ apiFetch }: Props) {
                         {count.toLocaleString()}
                       </td>
                       <td style={{ padding: '10px 6px' }}>
-                        <div style={{ height: 8, background: '#f1f5f9', borderRadius: 999, overflow: 'hidden' }}>
-                          <div style={{ width: `${pct}%`, height: '100%', background: '#6366f1', borderRadius: 999 }} />
+                        <div style={{ height: 8, background: '#f3eee4', borderRadius: 999, overflow: 'hidden' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', background: '#204566', borderRadius: 999 }} />
                         </div>
                       </td>
                     </tr>

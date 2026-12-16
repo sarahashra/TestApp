@@ -350,7 +350,7 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
       >
         <div>
           <h1 className="admin-page-title">{t.title}</h1>
-          <p style={{ margin: '6px 0 0', color: '#64748b' }}>{t.subtitle}</p>
+          <p style={{ margin: '6px 0 0', color: '#5f6d7a' }}>{t.subtitle}</p>
         </div>
         <button type="button" className="button primary" onClick={openNew}>
           {t.addCategory}
@@ -387,7 +387,7 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
 
         {visibleRows.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: 13, color: '#64748b' }}>{t.selectedCount(selected.length)}</span>
+            <span style={{ fontSize: 13, color: '#5f6d7a' }}>{t.selectedCount(selected.length)}</span>
             <button type="button" className="button secondary" disabled={!selected.length || busy} onClick={() => void bulkVisibility('visible')}>
               {t.showSelected}
             </button>
@@ -431,7 +431,7 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
             <tbody>
               {visibleRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ color: '#64748b' }}>{t.noCategories}</td>
+                  <td colSpan={6} style={{ color: '#5f6d7a' }}>{t.noCategories}</td>
                 </tr>
               )}
               {visibleRows.map((c) => {
@@ -532,14 +532,14 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
                 <X size={16} />
               </button>
             </div>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#64748b' }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#5f6d7a' }}>
               {lang === 'ar'
                 ? 'اسحب المنتجات أو استخدم أزرار ↑/↓ لتحديد ترتيب ظهورها داخل هذا القسم.'
                 : 'Drag products or use ↑/↓ to set their display order inside this category.'}
             </p>
             <div style={{ flex: 1, overflowY: 'auto', display: 'grid', gap: 8, marginBottom: 16 }}>
               {reorderItems.length === 0 ? (
-                <p style={{ color: '#64748b', margin: '12px 0' }}>
+                <p style={{ color: '#5f6d7a', margin: '12px 0' }}>
                   {lang === 'ar' ? 'لا توجد منتجات في هذا القسم.' : 'No products in this category.'}
                 </p>
               ) : (
@@ -568,13 +568,13 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
                       gap: 10,
                       padding: '8px 12px',
                       borderRadius: 10,
-                      border: `1px solid ${dragOverProdIdx === idx ? '#2563eb' : '#e2e8f0'}`,
-                      background: dragProdIdx === idx ? '#eff6ff' : '#f8fafc',
+                      border: `1px solid ${dragOverProdIdx === idx ? '#204566' : '#e3dccd'}`,
+                      background: dragProdIdx === idx ? '#f0ece3' : '#faf7f0',
                       cursor: 'grab',
                     }}
                   >
-                    <GripVertical size={16} style={{ color: '#64748b', flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#2563eb', minWidth: 26 }}>#{idx + 1}</span>
+                    <GripVertical size={16} style={{ color: '#5f6d7a', flexShrink: 0 }} />
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#204566', minWidth: 26 }}>#{idx + 1}</span>
                     {p.defaultImage ? (
                       <img
                         src={p.defaultImage}
@@ -582,13 +582,13 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
                         style={{ width: 42, height: 42, objectFit: 'cover', borderRadius: 8, background: '#fff' }}
                       />
                     ) : (
-                      <span style={{ width: 42, height: 42, borderRadius: 8, background: '#e2e8f0', display: 'inline-block' }} />
+                      <span style={{ width: 42, height: 42, borderRadius: 8, background: '#e3dccd', display: 'inline-block' }} />
                     )}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {lang === 'ar' ? p.name.ar || p.name.en : p.name.en}
                       </div>
-                      <div style={{ fontSize: 12, color: '#64748b' }}>EGP {p.discountPrice ?? p.price}</div>
+                      <div style={{ fontSize: 12, color: '#5f6d7a' }}>EGP {p.discountPrice ?? p.price}</div>
                     </div>
                     <button
                       type="button"

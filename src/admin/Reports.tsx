@@ -14,14 +14,14 @@ type Props = {
   apiFetch: (path: string, options?: RequestInit) => Promise<{ success: boolean; data?: CostData }>;
 };
 
-const PALETTE = ['#6366f1', '#22c55e', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6', '#ef4444'];
+const PALETTE = ['#204566', '#22c55e', '#f59e0b', '#3a6182', '#ec4899', '#56697c', '#14b8a6', '#ef4444'];
 const STATUS_COLORS: Record<string, string> = {
   pending: '#f59e0b',
-  confirmed: '#3b82f6',
-  shipped: '#6366f1',
+  confirmed: '#3a6182',
+  shipped: '#204566',
   delivered: '#22c55e',
   cancelled: '#ef4444',
-  refunded: '#64748b',
+  refunded: '#5f6d7a',
 };
 
 const COPY = {
@@ -225,8 +225,8 @@ function SvgLineChart({ rows, color, emptyText }: { rows: [string, number][]; co
         const y = 210 - r * 185;
         return (
           <g key={r}>
-            <line x1="36" y1={y} x2="620" y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-            <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+            <line x1="36" y1={y} x2="620" y2={y} stroke="#e3dccd" strokeDasharray="3 3" />
+            <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#5f6d7a">
               {Math.round(r * max)}
             </text>
           </g>
@@ -241,7 +241,7 @@ function SvgLineChart({ rows, color, emptyText }: { rows: [string, number][]; co
       {[0, Math.floor((pts.length - 1) / 2), pts.length - 1]
         .filter((v, idx, arr) => arr.indexOf(v) === idx)
         .map((idx) => (
-          <text key={idx} x={pts[idx].x} y={232} textAnchor="middle" fontSize="10" fill="#64748b">
+          <text key={idx} x={pts[idx].x} y={232} textAnchor="middle" fontSize="10" fill="#5f6d7a">
             {pts[idx].label.slice(5)}
           </text>
         ))}
@@ -260,8 +260,8 @@ function SvgBarChart({ rows, color, emptyText }: { rows: [string, number][]; col
         const y = 210 - r * 185;
         return (
           <g key={r}>
-            <line x1="36" y1={y} x2="620" y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-            <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+            <line x1="36" y1={y} x2="620" y2={y} stroke="#e3dccd" strokeDasharray="3 3" />
+            <text x="30" y={y + 4} textAnchor="end" fontSize="10" fill="#5f6d7a">
               {Math.round(r * max)}
             </text>
           </g>
@@ -277,7 +277,7 @@ function SvgBarChart({ rows, color, emptyText }: { rows: [string, number][]; col
               <title>{`${label}: ${val.toLocaleString()}`}</title>
             </rect>
             {(rows.length <= 10 || i === 0 || i === rows.length - 1 || i % Math.ceil(rows.length / 6) === 0) && (
-              <text x={x + barW / 2} y={232} textAnchor="middle" fontSize="10" fill="#64748b">
+              <text x={x + barW / 2} y={232} textAnchor="middle" fontSize="10" fill="#5f6d7a">
                 {label.length > 10 ? label.slice(5) : label}
               </text>
             )}
@@ -329,7 +329,7 @@ function SvgPieChart({
 
 function HorizontalBars({
   rows,
-  color = '#8b5cf6',
+  color = '#56697c',
   formatVal = String,
   emptyText,
 }: {
@@ -536,7 +536,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
 
   return (
     <div className="reports-page">
-      <p style={{ marginTop: 0, color: '#64748b' }}>{t.subtitle}</p>
+      <p style={{ marginTop: 0, color: '#5f6d7a' }}>{t.subtitle}</p>
 
       {/* Date Range + Search/Export Card */}
       <div className="card reports-date-card">
@@ -638,7 +638,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
               <h3>{t.ordersOverTime}</h3>
               <SvgBarChart
                 rows={group(all, (o) => cairoDate(o.created_at)).sort()}
-                color="#6366f1"
+                color="#204566"
                 emptyText={t.noData}
               />
             </div>
@@ -657,7 +657,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
                   (item) => catalog.get(item.productId)?.categoryName?.en || 'Uncategorised',
                   (item) => item.lineTotal ?? (item.unitPrice ?? 0) * item.quantity
                 )}
-                color="#8b5cf6"
+                color="#56697c"
                 formatVal={money}
                 emptyText={t.noData}
               />
@@ -716,7 +716,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
             </div>
             <div className="card reports-chart-card">
               <h3>{t.ordersByPayment}</h3>
-              <SvgBarChart rows={group(selected, method)} color="#3b82f6" emptyText={t.noData} />
+              <SvgBarChart rows={group(selected, method)} color="#3a6182" emptyText={t.noData} />
             </div>
           </div>
 
@@ -770,7 +770,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
             <h3>{t.productsByCategory}</h3>
             <SvgBarChart
               rows={group(productRows, (row) => row.product.categoryName?.en || 'Uncategorised')}
-              color="#6366f1"
+              color="#204566"
               emptyText={t.noData}
             />
           </div>
@@ -921,7 +921,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
               <h3>{t.newCustomersOverTime}</h3>
               <SvgLineChart
                 rows={group(newCustomers, (r) => r.first).sort()}
-                color="#3b82f6"
+                color="#3a6182"
                 emptyText={t.noData}
               />
             </div>
@@ -929,7 +929,7 @@ export function Reports({ orders, products, apiFetch }: Props) {
               <h3>{t.orderFrequency}</h3>
               <SvgBarChart
                 rows={group(customers, (r) => `${r.orders}x`)}
-                color="#8b5cf6"
+                color="#56697c"
                 emptyText={t.noData}
               />
             </div>
