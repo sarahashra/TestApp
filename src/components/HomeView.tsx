@@ -252,6 +252,19 @@ export function HomeView({
         </section>
       )}
 
+      <div
+        className="home-full-collection-cta"
+        style={{ display: 'flex', justifyContent: 'center', padding: '12px 24px 28px' }}
+      >
+        <button
+          type="button"
+          className="btn"
+          onClick={() => onNavigate({ view: 'catalog', allProducts: true })}
+        >
+          {lang === 'ar' ? 'تسوقي المجموعة الكاملة' : 'Shop Full Collection'}
+        </button>
+      </div>
+
       {/* 6. Best Sellers */}
       {bestSellers.length > 0 && (
         <section className="section home-best-sellers">
