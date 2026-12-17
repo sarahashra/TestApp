@@ -249,8 +249,20 @@ export function createStorefront({store, requireAdmin, getCustomer = () => null}
     let hasCustomOrder = Array.isArray(store.getSetting('productOrder', [])) && store.getSetting('productOrder', []).length > 0;
     if (q.category) {
       const term = String(q.category);
-      const matched = store.listCategories().filter(c => c.id === term || c.slug === term ||
-        originalSlug(c.name.en) === term || normalized(c.name.en) === normalized(term));
+      const normTerm = normalized(term);
+      const matched = store.listCategories().filter(c => {
+        const normName = normalized(c.name.en);
+        return (
+          c.id === term ||
+          c.slug === term ||
+          originalSlug(c.name.en) === term ||
+          normName === normTerm ||
+          ((normTerm.includes('rzgr') || normTerm.includes('ruzgar')) && normName.includes('ruzgar')) ||
+          ((normTerm.includes('dou') || normTerm.includes('dogus')) && normName.includes('dogus')) ||
+          (normTerm.includes('miras') && normName.includes('miras')) ||
+          (normTerm.includes('toprak') && normName.includes('toprak'))
+        );
+      });
       const categoryIds = new Set(matched.map(c => c.id));
       const extraCats = store.getSetting('productCategories', {});
       items = items.filter(p => categoryIds.has(p.categoryId) ||

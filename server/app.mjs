@@ -515,6 +515,45 @@ export function createApp({ store, serveStatic = true }) {
     res.json({ success: true, data: { productIds } });
   });
 
+  app.put('/api/admin/categories/:id/products', requireAdmin, (req, res) => {
+    const categoryId = req.params.id;
+    const category = store.listCategories({ visibleOnly: false }).find((c) => c.id === categoryId);
+    if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
+    const productIds = req.body?.productIds;
+    if (!Array.isArray(productIds) || !productIds.every((id) => typeof id === 'string' && id.trim())) {
+      return res.status(400).json({ success: false, message: 'Provide a valid list of product IDs.' });
+    }
+    const targetSet = new Set(productIds);
+    const extraCats = { ...store.getSetting('productCategories', {}) };
+
+    for (const p of store.listProducts({ activeOnly: false })) {
+      const currentExtra = Array.isArray(extraCats[p.id]) ? extraCats[p.id] : [];
+      if (targetSet.has(p.id)) {
+        if (p.categoryId !== categoryId && !currentExtra.includes(categoryId)) {
+          extraCats[p.id] = [...currentExtra, categoryId];
+        }
+      } else {
+        const filteredExtra = currentExtra.filter((id) => id !== categoryId);
+        if (filteredExtra.length !== currentExtra.length) {
+          extraCats[p.id] = filteredExtra;
+        }
+        if (p.categoryId === categoryId) {
+          const nextPrimary = filteredExtra[0] || '';
+          store.updateProduct(p.id, { categoryId: nextPrimary });
+        }
+      }
+    }
+    store.setSetting('productCategories', extraCats);
+
+    const catOrders = store.getSetting('categoryProductOrder', {});
+    const existingOrder = Array.isArray(catOrders[categoryId]) ? catOrders[categoryId].filter((id) => targetSet.has(id)) : [];
+    const existingOrderSet = new Set(existingOrder);
+    const nextOrder = [...existingOrder, ...productIds.filter((id) => !existingOrderSet.has(id))];
+    store.setSetting('categoryProductOrder', { ...catOrders, [categoryId]: nextOrder });
+
+    res.json({ success: true, data: { productIds: [...targetSet] } });
+  });
+
   app.post('/api/admin/categories', requireAdmin, (req, res) => {
     const b = req.body || {};
     if (!b.name?.en) {

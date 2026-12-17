@@ -101,6 +101,9 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
   const [reorderItems, setReorderItems] = useState<Product[]>([]);
   const [dragProdIdx, setDragProdIdx] = useState<number | null>(null);
   const [dragOverProdIdx, setDragOverProdIdx] = useState<number | null>(null);
+  const [manageCat, setManageCat] = useState<AdminCategory | null>(null);
+  const [manageIds, setManageIds] = useState<Set<string>>(new Set());
+  const [manageSearch, setManageSearch] = useState('');
   const [form, setForm] = useState({
     nameEn: '',
     nameAr: '',
@@ -187,6 +190,38 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
       if (res.success) {
         setReorderCat(null);
         await onMutated(lang === 'ar' ? 'تم حفظ ترتيب المنتجات داخل القسم.' : 'Category product order saved.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openManageProducts(c: AdminCategory) {
+    setManageCat(c);
+    setManageIds(new Set(productsForCategory(c).map((p) => p.id)));
+    setManageSearch('');
+  }
+
+  function toggleManageProduct(productId: string) {
+    setManageIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) next.delete(productId);
+      else next.add(productId);
+      return next;
+    });
+  }
+
+  async function saveManageProducts() {
+    if (!manageCat) return;
+    setBusy(true);
+    try {
+      const res = await apiFetch(`/api/admin/categories/${manageCat.id}/products`, {
+        method: 'PUT',
+        body: JSON.stringify({ productIds: [...manageIds] }),
+      });
+      if (res.success) {
+        setManageCat(null);
+        await onMutated(lang === 'ar' ? 'تم تحديث منتجات القسم.' : 'Category products updated.');
       }
     } finally {
       setBusy(false);
@@ -452,13 +487,22 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
                     <strong>{lang === 'ar' ? c.name.ar || c.name.en : c.name.en}</strong>
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="button small secondary"
-                      onClick={() => openReorder(c)}
-                    >
-                      {lang === 'ar' ? `ترتيب (${catProducts.length})` : `Reorder (${catProducts.length})`}
-                    </button>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="button small secondary"
+                        onClick={() => openManageProducts(c)}
+                      >
+                        {lang === 'ar' ? `المنتجات (${catProducts.length})` : `Products (${catProducts.length})`}
+                      </button>
+                      <button
+                        type="button"
+                        className="button small secondary"
+                        onClick={() => openReorder(c)}
+                      >
+                        {lang === 'ar' ? 'ترتيب' : 'Reorder'}
+                      </button>
+                    </div>
                   </td>
                   <td>
                     <select
@@ -488,6 +532,9 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
                     <details>
                       <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{t.actions}</summary>
                       <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+                        <button type="button" className="button small secondary" onClick={() => openManageProducts(c)}>
+                          {lang === 'ar' ? 'إضافة / إزالة منتجات' : 'Manage products'}
+                        </button>
                         <button type="button" className="button small secondary" onClick={() => openReorder(c)}>
                           {lang === 'ar' ? 'ترتيب المنتجات' : 'Reorder products'}
                         </button>
@@ -513,6 +560,104 @@ export function CategoriesAdmin({ categories, products, apiFetch, onMutated }: P
           </table>
         </div>
       </div>
+
+      {/* Manage Category Products Modal */}
+      {manageCat && (() => {
+        const mq = manageSearch.trim().toLowerCase();
+        const filteredProducts = mq
+          ? products.filter((p) => `${p.name.en} ${p.name.ar}`.toLowerCase().includes(mq))
+          : products;
+        return (
+          <div className="modal-overlay" onClick={() => setManageCat(null)}>
+            <div
+              className="admin-card"
+              style={{ width: 'min(640px, 100%)', maxHeight: '85dvh', display: 'flex', flexDirection: 'column' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <h3 style={{ margin: 0 }}>
+                  {lang === 'ar'
+                    ? `منتجات قسم "${manageCat.name.ar || manageCat.name.en}" (${manageIds.size})`
+                    : `Products in "${manageCat.name.en}" (${manageIds.size})`}
+                </h3>
+                <button type="button" className="admin-icon-button" aria-label="Close" onClick={() => setManageCat(null)}>
+                  <X size={16} />
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+                <input
+                  type="search"
+                  value={manageSearch}
+                  onChange={(e) => setManageSearch(e.target.value)}
+                  placeholder={lang === 'ar' ? 'ابحث عن منتج...' : 'Search products...'}
+                  style={{ flex: 1, minWidth: 180 }}
+                />
+                <button
+                  type="button"
+                  className="button small secondary"
+                  onClick={() => setManageIds(new Set(products.map((p) => p.id)))}
+                >
+                  {lang === 'ar' ? 'تحديد الكل' : 'Select all'}
+                </button>
+                <button
+                  type="button"
+                  className="button small secondary"
+                  onClick={() => setManageIds(new Set())}
+                >
+                  {lang === 'ar' ? 'إلغاء الكل' : 'Clear all'}
+                </button>
+              </div>
+              <div style={{ flex: 1, overflowY: 'auto', display: 'grid', gap: 6, marginBottom: 16 }}>
+                {filteredProducts.map((p) => {
+                  const checked = manageIds.has(p.id);
+                  return (
+                    <label
+                      key={p.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '8px 10px',
+                        border: '1px solid #d9d0c1',
+                        borderRadius: 8,
+                        background: checked ? '#f5f1e8' : '#fff',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleManageProduct(p.id)}
+                      />
+                      {p.defaultImage && (
+                        <img
+                          src={p.defaultImage}
+                          alt=""
+                          style={{ width: 34, height: 42, objectFit: 'cover', borderRadius: 5, flexShrink: 0 }}
+                        />
+                      )}
+                      <span style={{ flex: 1, fontWeight: 600, fontSize: 13 }}>
+                        {lang === 'ar' ? p.name.ar || p.name.en : p.name.en}
+                      </span>
+                      <span style={{ fontSize: 11, color: '#5f6d7a' }}>
+                        {p.categoryName?.[lang] || p.categoryName?.en || ''}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button type="button" className="button secondary" onClick={() => setManageCat(null)}>
+                  {t.cancel}
+                </button>
+                <button type="button" className="button primary" disabled={busy} onClick={() => void saveManageProducts()}>
+                  {lang === 'ar' ? 'حفظ' : 'Save'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Reorder Category Products Modal */}
       {reorderCat && (

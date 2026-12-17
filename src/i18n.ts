@@ -384,13 +384,15 @@ export function matchCategorySlug(productCategoryName: string, filterSlug: strin
   if (!filterSlug) return true;
   const norm = (s: string) =>
     s
-      .toLowerCase()
       .replace(/[İı]/g, 'i')
       .replace(/[ğ]/g, 'g')
       .replace(/[ü]/g, 'u')
       .replace(/[ş]/g, 's')
       .replace(/[ö]/g, 'o')
       .replace(/[ç]/g, 'c')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
       .replace(/[^a-z0-9]/g, '');
 
   const pNorm = norm(productCategoryName);

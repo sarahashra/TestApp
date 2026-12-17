@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Lang, Product, LegacyRouteState, StoreData } from '../types';
-import { UI_COPY } from '../i18n';
+import { matchCategorySlug, UI_COPY } from '../i18n';
 import { HeroOverlay } from './HeroOverlay';
 import { ProductCard } from './ProductCard';
 import { ResponsiveImage } from './ResponsiveImage';
@@ -179,18 +179,25 @@ export function HomeView({
             </button>
           </div>
           <div className="collections-grid">
-            {storeData.collections.map((col) => (
+            {storeData.collections.map((col) => {
+              const matchedCat = col.ctaCategory
+                ? storeData.categories.find(
+                    (c) => c.slug === col.ctaCategory || matchCategorySlug(c.name.en, col.ctaCategory)
+                  )
+                : storeData.categories.find((c) => matchCategorySlug(c.name.en, col.title.en));
+              const targetCategory = matchedCat?.slug || col.ctaCategory || undefined;
+              return (
               <div
                 key={col.title.en}
                 className="collection-card"
                 role="button"
                 tabIndex={0}
                 onClick={() =>
-                  onNavigate({ view: 'catalog', category: col.ctaCategory || undefined })
+                  onNavigate({ view: 'catalog', category: targetCategory })
                 }
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
-                    onNavigate({ view: 'catalog', category: col.ctaCategory || undefined });
+                    onNavigate({ view: 'catalog', category: targetCategory });
                   }
                 }}
               >
@@ -218,7 +225,8 @@ export function HomeView({
                   <span className="collection-cta">{lang === 'ar' ? 'تسوق الآن' : 'Shop Now'}</span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
