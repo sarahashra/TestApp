@@ -104,13 +104,24 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id, isAdminRoute]);
 
-  // Route-change SEO + pageview.
+  // Disable browser scroll restoration so Back/Forward never lands on the footer during loading.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  // Route-change SEO + pageview + scroll to top (covers both navigation and browser Back).
+  const routeKey = `${route.view}|${'idOrSlug' in route ? route.idOrSlug : ''}|${'page' in route ? route.page : ''}|${'slug' in route ? route.slug : ''}|${route.view === 'catalog' ? JSON.stringify(route.query) : ''}`;
   useEffect(() => {
     if (isAdminRoute) return;
+    window.scrollTo({ top: 0, left: 0 });
+    const raf = window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0 }));
     applySeo(route, storeData);
     trackPageView(window.location.pathname);
+    return () => window.cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, isAdminRoute]);
+  }, [routeKey, isAdminRoute]);
 
   // Product-view SEO with product data.
   useEffect(() => {
@@ -181,7 +192,7 @@ export function App() {
 
   const navigate = (next: RouteState) => {
     navigateTo(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, left: 0 });
   };
 
   // Adapter for existing components that speak the legacy internal routes.
