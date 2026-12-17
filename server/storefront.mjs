@@ -512,9 +512,41 @@ export function createStorefront({store, requireAdmin, getCustomer = () => null}
       const items = body.items.map(item => {
         const p = store.getProductByIdOrSlug(item.product);
         if (!p) throw new Error('Product not found');
-        const variant = p.variants.find(v => item.variantLabel?.includes(v.color) && item.variantLabel?.includes(v.size)) || p.variants.find(v => v.stock > 0);
-        if (!Number.isInteger(item.quantity) || item.quantity <= 0 || item.quantity > p.stock || (variant && item.quantity > variant.stock)) throw new Error('Requested quantity is unavailable');
-        return {productId:p.id, quantity:item.quantity, color:variant?.color || p.colors[0]?.color || '', size:variant?.size || p.sizes[0] || ''};
+        const labelParts = typeof item.variantLabel === 'string' && item.variantLabel.trim()
+          ? item.variantLabel.split('/').map(part => part.trim())
+          : [];
+        const requestedColor = labelParts[0] || '';
+        const requestedSize = labelParts[1] || '';
+        if (requestedColor) {
+          const colorKey = Object.keys(p.colorAvailability || {}).find(
+            k => k.trim().toLowerCase() === requestedColor.toLowerCase()
+          );
+          const colorMeta = colorKey ? p.colorAvailability[colorKey] : null;
+          if (colorMeta && (colorMeta.outOfStock || colorMeta.available === false)) {
+            throw new Error('Requested color is out of stock');
+          }
+        }
+        const variant = requestedColor || requestedSize
+          ? p.variants.find(
+              v =>
+                (!requestedColor || v.color.trim().toLowerCase() === requestedColor.toLowerCase()) &&
+                (!requestedSize || v.size.trim().toLowerCase() === requestedSize.toLowerCase())
+            )
+          : p.variants.find(v => !v.outOfStock && v.stock > 0);
+        if (
+          !Number.isInteger(item.quantity) ||
+          item.quantity <= 0 ||
+          item.quantity > p.stock ||
+          (variant && (variant.outOfStock || item.quantity > variant.stock))
+        ) {
+          throw new Error('Requested quantity is unavailable');
+        }
+        return {
+          productId: p.id,
+          quantity: item.quantity,
+          color: variant?.color || requestedColor || p.colors[0]?.color || '',
+          size: variant?.size || requestedSize || p.sizes[0] || '',
+        };
       });
       const subtotal = items.reduce((sum, item) => {
         const product = store.getProductByIdOrSlug(item.productId);

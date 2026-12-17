@@ -71,8 +71,17 @@ export const ProductCard = memo(function ProductCard({
     product.discountPrice !== undefined &&
     product.discountPrice < product.price;
 
-  const firstSize = product.sizes[0] || 'One Size';
-  const inStock = product.stock > 0;
+  const activeColorOutOfStock = Boolean(
+    activeColorObj && (activeColorObj.outOfStock || activeColorObj.available === false)
+  );
+  const activeColorVariants = product.variants.filter(
+    (v) => v.color.trim().toLowerCase() === selectedColor.trim().toLowerCase()
+  );
+  const activeColorHasVariantStock =
+    activeColorVariants.length > 0
+      ? activeColorVariants.some((v) => !v.outOfStock && v.stock > 0)
+      : true;
+  const inStock = product.stock > 0 && !activeColorOutOfStock && activeColorHasVariantStock;
 
   // Background-preload every variant (all colors + hover) once, immediately —
   // never gated on scroll/hover. Deduped globally in responsiveImage.ts.
@@ -155,7 +164,7 @@ export const ProductCard = memo(function ProductCard({
           disabled={!inStock}
           onClick={(e) => {
             e.stopPropagation();
-            onQuickAdd(product, selectedColor, firstSize);
+            onQuickAdd(product, colorChosen ? selectedColor : '', '');
           }}
         >
           {inStock ? `+ ${t.addToBag}` : t.outOfStock}

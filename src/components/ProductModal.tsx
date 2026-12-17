@@ -7,6 +7,7 @@ import { ResponsiveImage } from './ResponsiveImage';
 
 interface ProductModalProps {
   product: Product | null;
+  initialColor?: string;
   lang: Lang;
   currencySymbol: string;
   isWishlisted: boolean;
@@ -17,6 +18,7 @@ interface ProductModalProps {
 
 export function ProductModal({
   product,
+  initialColor,
   lang,
   currencySymbol,
   isWishlisted,
@@ -37,18 +39,18 @@ export function ProductModal({
 
   useEffect(() => {
     if (!product) return;
-    const defaultCol =
-      product.colors.find((c) => c.available && !c.outOfStock)?.color ||
-      product.colors[0]?.color ||
-      'Default';
+    const matchedInitial = initialColor
+      ? product.colors.find((c) => c.color.trim().toLowerCase() === initialColor.trim().toLowerCase())?.color
+      : undefined;
+    const defaultCol = matchedInitial || (product.colors.length === 1 ? product.colors[0].color : '');
     setSelectedColor(defaultCol);
-    setSelectedSize(product.sizes[0] || 'One Size');
+    setSelectedSize(product.sizes.length === 1 ? product.sizes[0] : '');
     setActiveTab('details');
-    const colImg = product.colors.find((c) => c.color === defaultCol)?.imageUrl;
+    const colImg = defaultCol ? product.colors.find((c) => c.color === defaultCol)?.imageUrl : '';
     setActiveImg(colImg || product.defaultImage);
     setRestockMsg('');
     setRestockErr('');
-  }, [product]);
+  }, [product, initialColor]);
 
   useEffect(() => {
     setRestockMsg('');
@@ -72,10 +74,18 @@ export function ProductModal({
     product.discountPrice !== undefined &&
     product.discountPrice < product.price;
 
+  const colorObj = product.colors.find((c) => c.color === selectedColor);
+  const colorOutOfStock = Boolean(colorObj && (colorObj.outOfStock || colorObj.available === false));
   const matchedVariant = product.variants.find(
     (v) => v.color === selectedColor && v.size === selectedSize
   );
-  const canAdd = matchedVariant ? !matchedVariant.outOfStock && matchedVariant.stock > 0 : product.stock > 0;
+  const isSelectionComplete = Boolean(
+    (product.colors.length === 0 || selectedColor) && (product.sizes.length === 0 || selectedSize)
+  );
+  const canAdd =
+    isSelectionComplete &&
+    !colorOutOfStock &&
+    (matchedVariant ? !matchedVariant.outOfStock && matchedVariant.stock > 0 : product.stock > 0);
 
   const handleSelectColor = (color: string, imageUrl: string) => {
     setSelectedColor(color);
@@ -221,27 +231,37 @@ export function ProductModal({
             <div>
               <div style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: 8 }}>{t.size}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {product.sizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    style={{
-                      padding: '8px 16px',
-                      border:
-                        selectedSize === size
-                          ? '1.5px solid var(--color-primary)'
-                          : '1px solid var(--color-border)',
-                      background:
-                        selectedSize === size ? 'var(--color-primary)' : 'var(--color-surface)',
-                      color: selectedSize === size ? '#fffaf0' : 'var(--color-text)',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {size}
-                  </button>
-                ))}
+                {product.sizes.map((size) => {
+                  const sizeVariant = selectedColor
+                    ? product.variants.find((v) => v.color === selectedColor && v.size === size)
+                    : undefined;
+                  const sizeOutOfStock = Boolean(
+                    colorOutOfStock || (sizeVariant && (sizeVariant.outOfStock || sizeVariant.stock <= 0))
+                  );
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      style={{
+                        padding: '8px 16px',
+                        border:
+                          selectedSize === size
+                            ? '1.5px solid var(--color-primary)'
+                            : '1px solid var(--color-border)',
+                        background:
+                          selectedSize === size ? 'var(--color-primary)' : 'var(--color-surface)',
+                        color: selectedSize === size ? '#fffaf0' : 'var(--color-text)',
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                        opacity: sizeOutOfStock ? 0.5 : 1,
+                        textDecoration: sizeOutOfStock ? 'line-through' : 'none',
+                      }}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -253,11 +273,17 @@ export function ProductModal({
               style={{ flex: 1 }}
               disabled={!canAdd}
               onClick={() => {
-                onAddToCart(product, selectedColor, selectedSize);
+                onAddToCart(product, selectedColor || 'Default', selectedSize || 'One Size');
                 onClose();
               }}
             >
-              {canAdd ? t.addToBag : t.outOfStock}
+              {!isSelectionComplete
+                ? lang === 'ar'
+                  ? 'اختاري اللون والمقاس'
+                  : 'Select Color & Size'
+                : canAdd
+                  ? t.addToBag
+                  : t.outOfStock}
             </button>
             <button
               type="button"
@@ -274,7 +300,7 @@ export function ProductModal({
             </button>
           </div>
 
-          {!canAdd && (
+          {isSelectionComplete && !canAdd && (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();

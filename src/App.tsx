@@ -58,6 +58,7 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchDraft, setSearchDraft] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProductColor, setSelectedProductColor] = useState<string>('');
   const [toastMsg, setToastMsg] = useState('');
   const [currentUser, setCurrentUser] = useState<CustomerUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -240,19 +241,39 @@ export function App() {
   };
 
   const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
+    const colorObj = product.colors.find((c) => c.color.trim().toLowerCase() === color.trim().toLowerCase());
+    if (colorObj && (colorObj.outOfStock || colorObj.available === false)) {
+      setToastMsg(t.outOfStock);
+      return;
+    }
+    const matchedVariant = product.variants.find(
+      (v) =>
+        v.color.trim().toLowerCase() === color.trim().toLowerCase() &&
+        v.size.trim().toLowerCase() === size.trim().toLowerCase()
+    );
+    if (product.stock <= 0 || (matchedVariant && (matchedVariant.outOfStock || matchedVariant.stock <= 0))) {
+      setToastMsg(t.outOfStock);
+      return;
+    }
+    const maxStock = matchedVariant ? matchedVariant.stock : product.stock;
     const key = `${product.id}__${color}__${size}`;
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.key === key);
       if (idx >= 0) {
         return prev.map((item, i) =>
-          i === idx ? { ...item, quantity: item.quantity + quantity } : item
+          i === idx ? { ...item, quantity: Math.min(maxStock, item.quantity + quantity), maxStock } : item
         );
       }
-      return [...prev, { key, productId: product.id, color, size, quantity, variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock: product.stock }];
+      return [...prev, { key, productId: product.id, color, size, quantity: Math.min(maxStock, quantity), variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock }];
     });
     setToastMsg(t.addedToBag);
     trackEvent('AddToCart', { value: quantity * (product.discountPrice ?? product.price), currency: 'EGP' });
     setCartOpen(true);
+  };
+
+  const openQuickSelect = (product: Product, color: string) => {
+    setSelectedProductColor(color);
+    setSelectedProduct(product);
   };
 
   const updateQty = (key: string, delta: number) => {
@@ -314,7 +335,7 @@ export function App() {
             onNavigate={legacyNavigate}
             onSelectProduct={openProduct}
             onToggleWishlist={toggleWishlist}
-            onQuickAdd={addToCart}
+            onQuickAdd={openQuickSelect}
           />
         )}
 
@@ -327,7 +348,7 @@ export function App() {
             wishlistIds={wishlist}
             onToggleWishlist={toggleWishlist}
             onSelectProduct={openProduct}
-            onQuickAdd={addToCart}
+            onQuickAdd={openQuickSelect}
           />
         )}
 
@@ -344,7 +365,7 @@ export function App() {
             onAddToCart={(p, c, s2, q) => addToCart(p, c, s2, q)}
             onOpenQuickView={setSelectedProduct}
             onSelectProduct={openProduct}
-            onQuickAdd={addToCart}
+            onQuickAdd={openQuickSelect}
           />
         )}
 
@@ -399,7 +420,7 @@ export function App() {
             wishlistIds={wishlist}
             onToggleWishlist={toggleWishlist}
             onSelectProduct={openProduct}
-            onQuickAdd={addToCart}
+            onQuickAdd={openQuickSelect}
           />
         )}
 
@@ -452,10 +473,14 @@ export function App() {
 
       <ProductModal
         product={selectedProduct}
+        initialColor={selectedProductColor}
         lang={lang}
         currencySymbol={storeData.store.currencySymbol}
         isWishlisted={selectedProduct ? wishlist.includes(selectedProduct.id) : false}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => {
+          setSelectedProduct(null);
+          setSelectedProductColor('');
+        }}
         onAddToCart={addToCart}
         onToggleWishlist={toggleWishlist}
       />
