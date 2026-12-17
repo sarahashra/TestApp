@@ -152,11 +152,43 @@ const COPY = {
   },
 } as const;
 
+function buildSyncedVariants(
+  nextSizes: string[],
+  nextColors: Product['colors'],
+  existing: Product['variants'] = []
+): Product['variants'] {
+  if (!nextColors.length && !nextSizes.length) return [];
+  const effectiveColors = nextColors.length ? nextColors.map((c) => c.color) : ['Default'];
+  const effectiveSizes = nextSizes.length ? nextSizes : ['One Size'];
+  const result: Product['variants'] = [];
+  for (const color of effectiveColors) {
+    for (const size of effectiveSizes) {
+      const match = existing.find(
+        (v) =>
+          v.color.trim().toLowerCase() === color.trim().toLowerCase() &&
+          v.size.trim().toLowerCase() === size.trim().toLowerCase()
+      );
+      const stock = match ? Math.max(0, Number(match.stock) || 0) : 0;
+      result.push({ color, size, stock, outOfStock: stock <= 0 });
+    }
+  }
+  return result;
+}
+
+function hydrateDraftVariants(p: Partial<Product>): Partial<Product> {
+  const nextSizes = p.sizes ?? [];
+  const nextColors = p.colors ?? [];
+  if (!nextColors.length && !nextSizes.length) return p;
+  const variants = buildSyncedVariants(nextSizes, nextColors, p.variants ?? []);
+  const stock = variants.length ? variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) : (p.stock ?? 0);
+  return { ...p, variants, stock };
+}
+
 export function ProductFormPage({ product, categories, saving, error, apiFetch, onCancel, onSave }: Props) {
   const [lang, setLang] = useState<'en' | 'ar'>(() =>
     localStorage.getItem('nisa_admin_language') === 'ar' ? 'ar' : 'en'
   );
-  const [draft, setDraft] = useState<Partial<Product>>(product);
+  const [draft, setDraft] = useState<Partial<Product>>(() => hydrateDraftVariants(product));
   const [newSize, setNewSize] = useState('');
   const [newColor, setNewColor] = useState('');
   const [newImageUrl, setNewImageUrl] = useState('');
@@ -171,7 +203,7 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDraft(product);
+    setDraft(hydrateDraftVariants(product));
   }, [product.id]);
 
   useEffect(() => {
@@ -593,13 +625,18 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                       min={0}
                       value={variant.stock}
                       onChange={(e) => {
-                        const stock = Number(e.target.value);
-                        setDraft((prev) => ({
-                          ...prev,
-                          variants: prev.variants?.map((row, i) =>
+                        const stock = Math.max(0, Number(e.target.value) || 0);
+                        setDraft((prev) => {
+                          const nextVariants = prev.variants?.map((row, i) =>
                             i === index ? { ...row, stock, outOfStock: stock <= 0 } : row
-                          ),
-                        }));
+                          );
+                          const totalStock = nextVariants?.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) ?? prev.stock;
+                          return {
+                            ...prev,
+                            variants: nextVariants,
+                            stock: totalStock,
+                          };
+                        });
                       }}
                     />
                   </div>
@@ -627,7 +664,16 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                   onClick={() => {
                     const val = newSize.trim();
                     if (!val || sizes.includes(val)) return;
-                    setDraft((prev) => ({ ...prev, sizes: [...(prev.sizes ?? []), val] }));
+                    setDraft((prev) => {
+                      const nextSizes = [...(prev.sizes ?? []), val];
+                      const nextVariants = buildSyncedVariants(nextSizes, prev.colors ?? [], prev.variants ?? []);
+                      return {
+                        ...prev,
+                        sizes: nextSizes,
+                        variants: nextVariants,
+                        stock: nextVariants.length ? nextVariants.reduce((s, v) => s + (Number(v.stock) || 0), 0) : prev.stock,
+                      };
+                    });
                     setNewSize('');
                   }}
                 >
@@ -641,7 +687,18 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                     <button
                       type="button"
                       className="product-form-tag-remove"
-                      onClick={() => setDraft((prev) => ({ ...prev, sizes: (prev.sizes ?? []).filter((x) => x !== s) }))}
+                      onClick={() =>
+                        setDraft((prev) => {
+                          const nextSizes = (prev.sizes ?? []).filter((x) => x !== s);
+                          const nextVariants = buildSyncedVariants(nextSizes, prev.colors ?? [], prev.variants ?? []);
+                          return {
+                            ...prev,
+                            sizes: nextSizes,
+                            variants: nextVariants,
+                            stock: nextVariants.length ? nextVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) : prev.stock,
+                          };
+                        })
+                      }
                     >
                       ×
                     </button>
@@ -654,7 +711,18 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                     key={s}
                     type="button"
                     className="product-form-suggested-tag-button"
-                    onClick={() => setDraft((prev) => ({ ...prev, sizes: [...(prev.sizes ?? []), s] }))}
+                    onClick={() =>
+                      setDraft((prev) => {
+                        const nextSizes = [...(prev.sizes ?? []), s];
+                        const nextVariants = buildSyncedVariants(nextSizes, prev.colors ?? [], prev.variants ?? []);
+                        return {
+                          ...prev,
+                          sizes: nextSizes,
+                          variants: nextVariants,
+                          stock: nextVariants.length ? nextVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) : prev.stock,
+                        };
+                      })
+                    }
                   >
                     + {s}
                   </button>
@@ -676,10 +744,16 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                   onClick={() => {
                     const val = newColor.trim();
                     if (!val || colors.some((c) => c.color.toLowerCase() === val.toLowerCase())) return;
-                    setDraft((prev) => ({
-                      ...prev,
-                      colors: [...(prev.colors ?? []), { color: val, available: true, outOfStock: false, imageUrl: '' }],
-                    }));
+                    setDraft((prev) => {
+                      const nextColors = [...(prev.colors ?? []), { color: val, available: true, outOfStock: false, imageUrl: '' }];
+                      const nextVariants = buildSyncedVariants(prev.sizes ?? [], nextColors, prev.variants ?? []);
+                      return {
+                        ...prev,
+                        colors: nextColors,
+                        variants: nextVariants,
+                        stock: nextVariants.length ? nextVariants.reduce((s, v) => s + (Number(v.stock) || 0), 0) : prev.stock,
+                      };
+                    });
                     setNewColor('');
                   }}
                 >
@@ -693,7 +767,18 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                     <button
                       type="button"
                       className="product-form-tag-remove"
-                      onClick={() => setDraft((prev) => ({ ...prev, colors: (prev.colors ?? []).filter((x) => x.color !== c.color) }))}
+                      onClick={() =>
+                        setDraft((prev) => {
+                          const nextColors = (prev.colors ?? []).filter((x) => x.color !== c.color);
+                          const nextVariants = buildSyncedVariants(prev.sizes ?? [], nextColors, prev.variants ?? []);
+                          return {
+                            ...prev,
+                            colors: nextColors,
+                            variants: nextVariants,
+                            stock: nextVariants.length ? nextVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0) : prev.stock,
+                          };
+                        })
+                      }
                     >
                       ×
                     </button>
