@@ -196,6 +196,7 @@ export interface CatalogQuery {
   category?: string;
   search?: string;
   color?: string;
+  size?: string;
   minPrice?: number;
   maxPrice?: number;
   availability?: string;

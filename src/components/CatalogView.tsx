@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Category, CatalogQuery, Lang, Product } from '../types';
-import { matchCategorySlug, UI_COPY } from '../i18n';
+import { getColorHex, matchCategorySlug, UI_COPY } from '../i18n';
 import { api } from '../api/client';
 import { normalizeProducts } from '../api/normalize';
 import { navigateTo } from '../router';
@@ -18,7 +18,8 @@ interface CatalogViewProps {
   onQuickAdd: (product: Product, color: string, size: string) => void;
 }
 
-interface ColorOption { value: string; productCount: number }
+interface ColorOption { value: string; labelEn?: string; labelAr?: string; hex?: string; productCount: number }
+interface SizeOption { value: string; label: string; productCount: number }
 interface SortOption { value: string; labelEn: string; labelAr: string }
 
 const SORT_FALLBACK: SortOption[] = [
@@ -37,13 +38,30 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
   const [loading, setLoading] = useState(true);
   const [searchDraft, setSearchDraft] = useState(query.search || '');
   const [colors, setColors] = useState<ColorOption[]>([]);
+  const [sizes, setSizes] = useState<SizeOption[]>([]);
   const [sorts, setSorts] = useState<SortOption[]>(SORT_FALLBACK);
   const [minPrice, setMinPrice] = useState(query.minPrice != null ? String(query.minPrice) : '');
   const [maxPrice, setMaxPrice] = useState(query.maxPrice != null ? String(query.maxPrice) : '');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    setSearchDraft(query.search || '');
+    setMinPrice(query.minPrice != null ? String(query.minPrice) : '');
+    setMaxPrice(query.maxPrice != null ? String(query.maxPrice) : '');
+  }, [query.search, query.minPrice, query.maxPrice]);
+
   const update = (patch: Partial<CatalogQuery>) => {
     navigateTo({ view: 'catalog', lang, query: { ...query, ...patch, page: patch.page ?? 1 } });
+  };
+
+  const applyDraftInputs = () => {
+    const parsedMin = minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined;
+    const parsedMax = maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined;
+    const nextSearch = searchDraft.trim() || undefined;
+    if (nextSearch !== query.search || parsedMin !== query.minPrice || parsedMax !== query.maxPrice) {
+      update({ search: nextSearch, minPrice: parsedMin, maxPrice: parsedMax });
+    }
+    setFiltersOpen(false);
   };
 
   useEffect(() => {
@@ -57,6 +75,7 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
     if (query.category) params.set('category', query.category);
     if (query.search) params.set('search', query.search);
     if (query.color) params.set('color', query.color);
+    if (query.size) params.set('size', query.size);
     if (query.availability && query.availability !== 'all') params.set('availability', query.availability);
     if (query.newArrival != null) params.set('newArrival', String(query.newArrival));
     if (query.minPrice != null) params.set('minPrice', String(query.minPrice));
@@ -89,6 +108,7 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
   useEffect(() => {
     let active = true;
     api.get<ColorOption[]>('/api/products/filters/colors').then((r) => { if (active && Array.isArray(r.data)) setColors(r.data); }).catch(() => { });
+    api.get<SizeOption[]>('/api/products/filters/sizes').then((r) => { if (active && Array.isArray(r.data)) setSizes(r.data); }).catch(() => { });
     api.get<SortOption[]>('/api/products/filters/sort').then((r) => {
       if (active && Array.isArray(r.data) && r.data.length) {
         setSorts(r.data.map((s) => ({ value: s.value, labelEn: s.labelEn || s.value, labelAr: s.labelAr || s.labelEn || s.value })));
@@ -153,12 +173,14 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
 
               <input type="number" min={0} className="catalog-search-input catalog-filter-min" style={{ width: 90 }} value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                onBlur={() => update({ minPrice: minPrice ? Number(minPrice) : undefined })}
-                placeholder={lang === 'ar' ? 'الأدنى' : 'Min'} aria-label="Min price" />
+                onBlur={() => update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined })}
+                onKeyDown={(e) => { if (e.key === 'Enter') update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined }); }}
+                placeholder={lang === 'ar' ? 'أقل سعر' : 'Min price'} aria-label="Min price" />
               <input type="number" min={0} className="catalog-search-input catalog-filter-max" style={{ width: 90 }} value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                onBlur={() => update({ maxPrice: maxPrice ? Number(maxPrice) : undefined })}
-                placeholder={lang === 'ar' ? 'الأعلى' : 'Max'} aria-label="Max price" />
+                onBlur={() => update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined })}
+                onKeyDown={(e) => { if (e.key === 'Enter') update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined }); }}
+                placeholder={lang === 'ar' ? 'أعلى سعر' : 'Max price'} aria-label="Max price" />
 
               <select className="catalog-select catalog-filter-rating" value={query.minRating || ''}
                 onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}
@@ -176,19 +198,73 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
           </div>
 
           {colors.length > 0 && (
-            <div className="catalog-filter-colors" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-              <button type="button" className={`cat-pill ${!query.color ? 'active' : ''}`} onClick={() => update({ color: undefined })}>
-                {lang === 'ar' ? 'كل الألوان' : 'All colors'}
+            <div className="catalog-filter-colors" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 18 }}>
+              <button
+                type="button"
+                className={`catalog-color-all ${!query.color ? 'active' : ''}`}
+                onClick={() => update({ color: undefined })}
+                title={lang === 'ar' ? 'كل الألوان' : 'All colors'}
+                aria-label={lang === 'ar' ? 'كل الألوان' : 'All colors'}
+              >
+                {lang === 'ar' ? 'الكل' : 'All'}
               </button>
-              {colors.map((c) => (
-                <button key={c.value} type="button" className={`cat-pill ${query.color === c.value ? 'active' : ''}`} onClick={() => update({ color: c.value })}>
-                  {c.value} ({c.productCount})
-                </button>
-              ))}
+              {colors.map((c) => {
+                const label = (lang === 'ar' ? c.labelAr : c.labelEn) || c.labelEn || c.value;
+                const hex = c.hex || getColorHex(c.value);
+                const active = query.color === c.value;
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    className={`catalog-color-circle ${active ? 'active' : ''}`}
+                    style={{ backgroundColor: hex }}
+                    onClick={() => update({ color: active ? undefined : c.value })}
+                    title={`${label} (${c.productCount})`}
+                    aria-label={label}
+                    aria-pressed={active}
+                  />
+                );
+              })}
+            </div>
+          )}
+          {sizes.length > 0 && (
+            <div className="catalog-filter-sizes" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+              <button
+                type="button"
+                className={`cat-pill ${!query.size ? 'active' : ''}`}
+                onClick={() => update({ size: undefined })}
+              >
+                {lang === 'ar' ? 'كل المقاسات' : 'All sizes'}
+              </button>
+              {sizes.map((s) => {
+                const active = query.size === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    className={`cat-pill ${active ? 'active' : ''}`}
+                    onClick={() => update({ size: active ? undefined : s.value })}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
-        <div className="catalog-filter-footer"><button type="button" onClick={() => setFiltersOpen(false)}>{lang === 'ar' ? 'تطبيق' : 'Apply'}</button></div>
+        <div className="catalog-filter-footer" style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="catalog-filter-clear"
+            onClick={() => {
+              navigateTo({ view: 'catalog', lang, query: {} });
+              setFiltersOpen(false);
+            }}
+          >
+            {t.clearFilters}
+          </button>
+          <button type="button" onClick={applyDraftInputs}>{lang === 'ar' ? 'تطبيق' : 'Apply'}</button>
+        </div>
       </aside>
 
       {loading ? (

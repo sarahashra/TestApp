@@ -1373,12 +1373,21 @@ html[data-nisa-theme='dark'] {
 .catalog-filter-max { order:3; }
 .catalog-filter-colors { order:4; }
 .catalog-filter-colors:before { content:'COLOR'; width:100%; padding-top:12px; border-top:1px solid var(--color-border); font-size:12px; font-weight:600; letter-spacing:.12em; }
-.catalog-filter-colors .cat-pill { border:1px solid var(--color-border); border-radius:999px; padding:5px 10px; }
-.catalog-filter-colors .cat-pill:before { display:none; }
-.catalog-filter-rating { order:5; }
-.catalog-filter-availability { order:6; }
-.catalog-filter-new { order:7; }
+.catalog-color-all { border:1px solid var(--color-border); border-radius:999px; background:transparent; color:var(--color-primary); padding:5px 12px; font-size:12px; cursor:pointer; }
+.catalog-color-all.active { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+.catalog-color-circle { width:28px; height:28px; border-radius:50%; border:1px solid rgba(0,0,0,0.2); padding:0; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; }
+.catalog-color-circle:hover { transform:scale(1.08); }
+.catalog-color-circle.active { outline:2px solid var(--color-primary); outline-offset:2px; transform:scale(1.08); }
+.catalog-filter-sizes { order:5; }
+.catalog-filter-sizes:before { content:'SIZE'; width:100%; padding-top:12px; border-top:1px solid var(--color-border); font-size:12px; font-weight:600; letter-spacing:.12em; }
+.catalog-filter-sizes .cat-pill { border:1px solid var(--color-border); border-radius:999px; padding:5px 12px; font-size:12px; }
+.catalog-filter-sizes .cat-pill.active { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+.catalog-filter-sizes .cat-pill:before { display:none; }
+.catalog-filter-rating { order:6; }
+.catalog-filter-availability { order:7; }
+.catalog-filter-new { order:8; }
 .catalog-filter-sort { display:none; }
+.catalog-filter-footer .catalog-filter-clear { background:transparent; color:var(--color-primary); border:1px solid var(--color-border); }
 .site-footer { padding:48px 24px 30px; }
 .footer-grid { grid-template-columns:1fr 1fr; gap:24px; margin-bottom:38px; }
 .footer-grid > div:nth-child(2) { max-width:400px; }

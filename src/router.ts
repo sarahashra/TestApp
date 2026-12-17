@@ -41,6 +41,8 @@ export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
   if (search) q.search = search;
   const color = params.get('color')?.trim();
   if (color) q.color = color;
+  const size = params.get('size')?.trim();
+  if (size) q.size = size;
   const minPrice = num(params.get('minPrice'));
   if (minPrice != null) q.minPrice = minPrice;
   const maxPrice = num(params.get('maxPrice'));
@@ -65,6 +67,7 @@ export function buildCatalogQuery(q: CatalogQuery): string {
   if (q.category) params.set('category', q.category);
   if (q.search) params.set('search', q.search);
   if (q.color) params.set('color', q.color);
+  if (q.size) params.set('size', q.size);
   if (q.minPrice != null) params.set('minPrice', String(q.minPrice));
   if (q.maxPrice != null) params.set('maxPrice', String(q.maxPrice));
   if (q.availability && q.availability !== 'all') params.set('availability', q.availability);
