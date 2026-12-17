@@ -328,6 +328,14 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     }
     res.json({ success: true, data: [...counts.values()] });
   });
+  router.get('/products/filters/price', (_req, res) => {
+    const prices = products()
+      .map(p => p.discountPrice ?? p.price)
+      .filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+    const minPrice = prices.length ? Math.min(...prices) : 0;
+    const maxPrice = prices.length ? Math.max(...prices) : 0;
+    res.json({ success: true, data: { minPrice, maxPrice } });
+  });
   router.get('/products', (req, res) => {
     const q = req.query;
     const page = Math.max(1, Number(q.page) || 1);
@@ -365,7 +373,7 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     }
     if (q.search) { const term = String(q.search).toLowerCase(); items = items.filter(p => `${p.name.en} ${p.name.ar} ${p.categoryName.en}`.toLowerCase().includes(term)); }
     if (q.slug) items = items.filter(p => p.slug?.en === q.slug || p.slug?.ar === q.slug);
-    if (['inStock','in_stock'].includes(q.availability)) {
+    if (['inStock', 'in_stock'].includes(q.availability)) {
       items = items.filter(p => {
         if (p.stock <= 0) return false;
         if (q.color) {

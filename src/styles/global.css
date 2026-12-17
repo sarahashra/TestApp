@@ -1369,8 +1369,7 @@ html[data-nisa-theme='dark'] {
 .catalog-filter-body .catalog-controls, .catalog-filter-body .catalog-filters-right { display:contents; }
 .catalog-filter-search { order:0; }
 .catalog-filter-body .category-pills { order:1; }
-.catalog-filter-min { order:2; }
-.catalog-filter-max { order:3; }
+.catalog-filter-price { order:2; padding-top:4px; }
 .catalog-filter-colors { order:4; }
 .catalog-filter-colors:before { content:'COLOR'; width:100%; padding-top:12px; border-top:1px solid var(--color-border); font-size:12px; font-weight:600; letter-spacing:.12em; }
 .catalog-color-all { border:1px solid var(--color-border); border-radius:999px; background:transparent; color:var(--color-primary); padding:5px 12px; font-size:12px; cursor:pointer; }

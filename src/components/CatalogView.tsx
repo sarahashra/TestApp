@@ -39,6 +39,7 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
   const [searchDraft, setSearchDraft] = useState(query.search || '');
   const [colors, setColors] = useState<ColorOption[]>([]);
   const [sizes, setSizes] = useState<SizeOption[]>([]);
+  const [priceBounds, setPriceBounds] = useState<{ minPrice: number; maxPrice: number }>({ minPrice: 0, maxPrice: 0 });
   const [sorts, setSorts] = useState<SortOption[]>(SORT_FALLBACK);
   const [minPrice, setMinPrice] = useState(query.minPrice != null ? String(query.minPrice) : '');
   const [maxPrice, setMaxPrice] = useState(query.maxPrice != null ? String(query.maxPrice) : '');
@@ -109,6 +110,11 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
     let active = true;
     api.get<ColorOption[]>('/api/products/filters/colors').then((r) => { if (active && Array.isArray(r.data)) setColors(r.data); }).catch(() => { });
     api.get<SizeOption[]>('/api/products/filters/sizes').then((r) => { if (active && Array.isArray(r.data)) setSizes(r.data); }).catch(() => { });
+    api.get<{ minPrice: number; maxPrice: number }>('/api/products/filters/price').then((r) => {
+      if (active && r.data && typeof r.data.minPrice === 'number' && typeof r.data.maxPrice === 'number') {
+        setPriceBounds(r.data);
+      }
+    }).catch(() => { });
     api.get<SortOption[]>('/api/products/filters/sort').then((r) => {
       if (active && Array.isArray(r.data) && r.data.length) {
         setSorts(r.data.map((s) => ({ value: s.value, labelEn: s.labelEn || s.value, labelAr: s.labelAr || s.labelEn || s.value })));
@@ -171,16 +177,74 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
                 {t.newArrivals}
               </label>
 
-              <input type="number" min={0} className="catalog-search-input catalog-filter-min" style={{ width: 90 }} value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                onBlur={() => update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined })}
-                onKeyDown={(e) => { if (e.key === 'Enter') update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined }); }}
-                placeholder={lang === 'ar' ? 'أقل سعر' : 'Min price'} aria-label="Min price" />
-              <input type="number" min={0} className="catalog-search-input catalog-filter-max" style={{ width: 90 }} value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                onBlur={() => update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined })}
-                onKeyDown={(e) => { if (e.key === 'Enter') update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined }); }}
-                placeholder={lang === 'ar' ? 'أعلى سعر' : 'Max price'} aria-label="Max price" />
+              <div className="catalog-filter-price" style={{ display: 'grid', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
+                  <span style={{ fontWeight: 600, letterSpacing: '0.12em' }}>{lang === 'ar' ? 'السعر' : 'PRICE'}</span>
+                  {priceBounds.maxPrice > 0 && (
+                    <span style={{ color: 'var(--color-text-muted)' }}>
+                      {priceBounds.minPrice.toLocaleString()} – {priceBounds.maxPrice.toLocaleString()} {currencySymbol}
+                    </span>
+                  )}
+                </div>
+                {priceBounds.maxPrice > priceBounds.minPrice && (
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <input
+                      type="range"
+                      min={priceBounds.minPrice}
+                      max={priceBounds.maxPrice}
+                      step={50}
+                      value={minPrice !== '' ? Math.min(Number(minPrice), maxPrice !== '' ? Number(maxPrice) : priceBounds.maxPrice) : priceBounds.minPrice}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setMinPrice(String(val));
+                        if (maxPrice !== '' && val > Number(maxPrice)) setMaxPrice(String(val));
+                      }}
+                      aria-label={lang === 'ar' ? 'أقل سعر' : 'Min price slider'}
+                    />
+                    <input
+                      type="range"
+                      min={priceBounds.minPrice}
+                      max={priceBounds.maxPrice}
+                      step={50}
+                      value={maxPrice !== '' ? Math.max(Number(maxPrice), minPrice !== '' ? Number(minPrice) : priceBounds.minPrice) : priceBounds.maxPrice}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setMaxPrice(String(val));
+                        if (minPrice !== '' && val < Number(minPrice)) setMinPrice(String(val));
+                      }}
+                      aria-label={lang === 'ar' ? 'أعلى سعر' : 'Max price slider'}
+                    />
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    type="number"
+                    min={priceBounds.minPrice}
+                    max={priceBounds.maxPrice || undefined}
+                    className="catalog-search-input"
+                    style={{ flex: 1 }}
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    onBlur={() => update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined })}
+                    onKeyDown={(e) => { if (e.key === 'Enter') update({ minPrice: minPrice.trim() !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : undefined }); }}
+                    placeholder={priceBounds.maxPrice > 0 ? String(priceBounds.minPrice) : (lang === 'ar' ? 'أقل سعر' : 'Min')}
+                    aria-label="Min price"
+                  />
+                  <input
+                    type="number"
+                    min={priceBounds.minPrice}
+                    max={priceBounds.maxPrice || undefined}
+                    className="catalog-search-input"
+                    style={{ flex: 1 }}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    onBlur={() => update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined })}
+                    onKeyDown={(e) => { if (e.key === 'Enter') update({ maxPrice: maxPrice.trim() !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : undefined }); }}
+                    placeholder={priceBounds.maxPrice > 0 ? String(priceBounds.maxPrice) : (lang === 'ar' ? 'أعلى سعر' : 'Max')}
+                    aria-label="Max price"
+                  />
+                </div>
+              </div>
 
               <select className="catalog-select catalog-filter-rating" value={query.minRating || ''}
                 onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}
