@@ -171,12 +171,6 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
                 <option value="outOfStock">{t.outOfStock}</option>
               </select>
 
-              <label className="catalog-filter-new" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
-                <input type="checkbox" checked={Boolean(query.newArrival)}
-                  onChange={(e) => update({ newArrival: e.target.checked || undefined })} />
-                {t.newArrivals}
-              </label>
-
               <div className="catalog-filter-price" style={{ display: 'grid', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
                   <span style={{ fontWeight: 600, letterSpacing: '0.12em' }}>{lang === 'ar' ? 'السعر' : 'PRICE'}</span>

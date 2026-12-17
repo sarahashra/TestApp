@@ -373,6 +373,14 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     }
     if (q.search) { const term = String(q.search).toLowerCase(); items = items.filter(p => `${p.name.en} ${p.name.ar} ${p.categoryName.en}`.toLowerCase().includes(term)); }
     if (q.slug) items = items.filter(p => p.slug?.en === q.slug || p.slug?.ar === q.slug);
+    const isColorInStock = (p, color) => {
+      if (p.stock <= 0) return false;
+      const avail = p.colorAvailability?.[color];
+      if (avail && (avail.outOfStock || avail.available === false)) return false;
+      const colorVariants = (p.variants || []).filter(v => colorKey(v.color) === colorKey(color));
+      if (colorVariants.length > 0) return colorVariants.some(v => !v.outOfStock && v.stock > 0);
+      return true;
+    };
     if (['inStock', 'in_stock'].includes(q.availability)) {
       items = items.filter(p => {
         if (p.stock <= 0) return false;
@@ -384,15 +392,28 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
           const matchingColors = p.colors.filter(c =>
             isFamily ? resolveColorFamily(c)?.value === targetFam : colorKey(c) === targetKey
           );
-          return matchingColors.some(c => {
-            const avail = p.colorAvailability?.[c];
-            return !avail || (!avail.outOfStock && avail.available !== false);
-          });
+          return matchingColors.some(c => isColorInStock(p, c));
         }
         return true;
       });
     }
-    if (q.availability === 'outOfStock') items = items.filter(p => p.stock <= 0);
+    if (q.availability === 'outOfStock') {
+      items = items.filter(p => {
+        if (q.color) {
+          const isFamily = String(q.color).startsWith('family:');
+          const rawColor = isFamily ? String(q.color).slice(7) : String(q.color);
+          const targetFam = isFamily ? resolveColorFamily(rawColor)?.value : null;
+          const targetKey = colorKey(rawColor);
+          const matchingColors = p.colors.filter(c =>
+            isFamily ? resolveColorFamily(c)?.value === targetFam : colorKey(c) === targetKey
+          );
+          return matchingColors.some(c => !isColorInStock(p, c));
+        }
+        if (p.stock <= 0) return true;
+        if (p.colors.length > 0 && p.colors.every(c => !isColorInStock(p, c))) return true;
+        return false;
+      });
+    }
     if (q.newArrival === 'true') items = items.filter(p => p.isNewArrival);
     if (q.newArrival === 'false') items = items.filter(p => !p.isNewArrival);
     if (q.minPrice !== undefined && q.minPrice !== '' && Number.isFinite(Number(q.minPrice))) {
