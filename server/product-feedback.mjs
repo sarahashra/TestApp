@@ -231,9 +231,24 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
     return false;
   }
 
+  function submissionContext(req, res) {
+    const user = getCustomer(req);
+    if (user) {
+      const result = eligibility(req);
+      if (!canSubmit(result, res)) return null;
+      return result;
+    }
+    const product = store.getProductByIdOrSlug(req.params.id);
+    if (!product) {
+      fail(res, 'Product not found.', 404);
+      return null;
+    }
+    return { user: null, product, feedback: listProductFeedback(store), verifiedPurchase: false };
+  }
+
   app.post(productPath + '/upload-image', express.raw({ type: 'multipart/form-data', limit: '3mb' }), async (req, res) => {
-    const result = eligibility(req);
-    if (!canSubmit(result, res)) return;
+    const result = submissionContext(req, res);
+    if (!result) return;
     if (!Buffer.isBuffer(req.body)) return fail(res, 'Choose an image.', 400, 'errors.upload.no_image');
     let image;
     try {
@@ -246,8 +261,8 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
   });
 
   app.post(productPath, async (req, res) => {
-    const result = eligibility(req);
-    if (!canSubmit(result, res)) return;
+    const result = submissionContext(req, res);
+    if (!result) return;
     const { user, product, feedback, verifiedPurchase } = result;
     const input = req.body ?? {};
     if (input.image && !clean(input.image).startsWith('data:')) {
@@ -259,7 +274,7 @@ export function registerProductFeedback(app, store, requireAdmin, getCustomer) {
     } catch (error) {
       return fail(res, error.message);
     }
-    save([...feedback, { ...row, verifiedPurchase, reviewerId: user.id }]);
+    save([...feedback, { ...row, verifiedPurchase, reviewerId: user?.id || '' }]);
     await notifyStore(store, 'feedback', 'A new product review is waiting for approval in Nisa Admin.');
     return success(res, { id: row.id }, 201);
   });

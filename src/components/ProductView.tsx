@@ -585,31 +585,42 @@ function ProductReviews(props: {
         {props.reviews.length === 0 && <p style={{ fontSize: '0.86rem', color: 'var(--color-neutral-muted)' }}>{lang === 'ar' ? 'لا توجد تقييمات بعد.' : 'No reviews yet.'}</p>}
       </div>
 
-      {props.eligibility?.canWrite ? (
-        <form onSubmit={props.onSubmit} style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+      {props.eligibility?.reason === 'already_reviewed' ? (
+        <p style={{ fontSize: '0.84rem', marginTop: 12 }}>{lang === 'ar' ? 'لقد قيّمتِ هذا المنتج بالفعل.' : 'You already reviewed this product.'}</p>
+      ) : (
+        <form onSubmit={props.onSubmit} style={{ display: 'grid', gap: 10, marginTop: 18, padding: 16, border: '1px solid var(--color-border)', background: 'var(--color-surface)' }}>
+          <strong style={{ fontSize: '0.92rem' }}>{lang === 'ar' ? 'أضيفي تقييمك' : 'Write a review'}</strong>
           <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-            <span style={{ fontSize: '0.84rem' }}>{lang === 'ar' ? 'تقييمك:' : 'Your rating:'}</span>
+            <span style={{ fontSize: '0.84rem', marginInlineEnd: 6 }}>{lang === 'ar' ? 'تقييمك:' : 'Your rating:'}</span>
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" aria-label={`${n} stars`} onClick={() => props.setReviewRating(n)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                <Star size={20} fill={n <= props.reviewRating ? 'currentColor' : 'none'} />
+              <button
+                key={n}
+                type="button"
+                aria-label={`${n} stars`}
+                onClick={() => props.setReviewRating(n)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 2,
+                  color: n <= props.reviewRating ? '#c99c39' : '#c5cdd4',
+                }}
+              >
+                <Star size={22} fill={n <= props.reviewRating ? 'currentColor' : 'none'} />
               </button>
             ))}
           </div>
           <input required value={props.reviewName} onChange={(e) => props.setReviewName(e.target.value)} placeholder={lang === 'ar' ? 'الاسم' : 'Your name'} style={s.field} />
-          <input value={props.reviewTitle} onChange={(e) => props.setReviewTitle(e.target.value)} placeholder={lang === 'ar' ? 'عنوان التقييم' : 'Review title'} style={s.field} />
+          <input value={props.reviewTitle} onChange={(e) => props.setReviewTitle(e.target.value)} placeholder={lang === 'ar' ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'} style={s.field} />
           <textarea required rows={3} value={props.reviewMessage} onChange={(e) => props.setReviewMessage(e.target.value)} placeholder={lang === 'ar' ? 'شاركينا تجربتك…' : 'Share your experience…'} style={s.field} />
           <label style={{ fontSize: '0.82rem' }}>
             {lang === 'ar' ? 'صورة (اختياري):' : 'Photo (optional):'}{' '}
             <input id="review-photo" type="file" accept="image/*" />
           </label>
           <button type="submit" className="btn btn-primary" disabled={props.reviewBusy}>{props.reviewBusy ? '…' : (lang === 'ar' ? 'إرسال التقييم' : 'Submit review')}</button>
-          {props.reviewNote && <div style={{ fontSize: '0.82rem' }}>{props.reviewNote}</div>}
+          {props.reviewNote && <div style={{ fontSize: '0.82rem', color: 'var(--color-primary)' }}>{props.reviewNote}</div>}
         </form>
-      ) : props.eligibility?.reason === 'login_required' ? (
-        <p style={{ fontSize: '0.84rem', marginTop: 12 }}>{lang === 'ar' ? 'سجّلي الدخول لكتابة تقييم.' : 'Sign in to write a review.'}</p>
-      ) : props.eligibility?.reason === 'already_reviewed' ? (
-        <p style={{ fontSize: '0.84rem', marginTop: 12 }}>{lang === 'ar' ? 'لقد قيّمتِ هذا المنتج بالفعل.' : 'You already reviewed this product.'}</p>
-      ) : null}
+      )}
     </div>
   );
 }
