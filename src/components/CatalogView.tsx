@@ -88,12 +88,12 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
 
   useEffect(() => {
     let active = true;
-    api.get<ColorOption[]>('/api/products/filters/colors').then((r) => { if (active && Array.isArray(r.data)) setColors(r.data); }).catch(() => {});
+    api.get<ColorOption[]>('/api/products/filters/colors').then((r) => { if (active && Array.isArray(r.data)) setColors(r.data); }).catch(() => { });
     api.get<SortOption[]>('/api/products/filters/sort').then((r) => {
       if (active && Array.isArray(r.data) && r.data.length) {
         setSorts(r.data.map((s) => ({ value: s.value, labelEn: s.labelEn || s.value, labelAr: s.labelAr || s.labelEn || s.value })));
       }
-    }).catch(() => {});
+    }).catch(() => { });
     return () => { active = false; };
   }, []);
 
@@ -112,87 +112,89 @@ export function CatalogView({ lang, currencySymbol, categories, query, wishlistI
       </div>
       {filtersOpen && <div className="catalog-filter-backdrop" onClick={() => setFiltersOpen(false)} />}
       <aside className={`catalog-filter-drawer ${filtersOpen ? 'is-open' : ''}`} aria-hidden={!filtersOpen} inert={!filtersOpen}>
-      <div className="catalog-filter-heading"><strong>{lang === 'ar' ? 'تصفية' : 'FILTERS'}</strong><button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={20} /></button></div>
-      <div className="catalog-filter-body">
-      {activeCategoryObj && <div className="catalog-current-category">{activeCategoryObj.name[lang] || activeCategoryObj.name.en}</div>}
-      <div className="catalog-controls">
-        <div className="category-pills">
-          <button type="button" className={`cat-pill ${!query.category ? 'active' : ''}`} onClick={() => update({ category: undefined })}>{t.allProducts}</button>
-          {categories.map((cat) => {
-            const isActive = query.category === cat.slug || Boolean(query.category && matchCategorySlug(cat.name.en, query.category));
-            return (
-              <button key={cat.id} type="button" className={`cat-pill ${isActive ? 'active' : ''}`}
-                disabled={cat.comingSoon}
-                onClick={() => { if (!cat.comingSoon) update({ category: cat.slug }); }}>
-                {cat.name[lang] || cat.name.en}{cat.comingSoon ? ` (${lang === 'ar' ? 'قريباً' : 'Soon'})` : ''}
+        <div className="catalog-filter-heading"><strong>{lang === 'ar' ? 'تصفية' : 'FILTERS'}</strong><button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={20} /></button></div>
+        <div className="catalog-filter-body">
+          {activeCategoryObj && <div className="catalog-current-category">{activeCategoryObj.name[lang] || activeCategoryObj.name.en}</div>}
+          <div className="catalog-controls">
+            <div className="category-pills">
+              <button type="button" className={`cat-pill ${!query.category ? 'active' : ''}`} onClick={() => update({ category: undefined })}>{t.allProducts}</button>
+              {categories.map((cat) => {
+                const isActive = query.category === cat.slug || Boolean(query.category && matchCategorySlug(cat.name.en, query.category));
+                return (
+                  <button key={cat.id} type="button" className={`cat-pill ${isActive ? 'active' : ''}`}
+                    disabled={cat.comingSoon}
+                    onClick={() => { if (!cat.comingSoon) update({ category: cat.slug }); }}>
+                    {cat.name[lang] || cat.name.en}{cat.comingSoon ? ` (${lang === 'ar' ? 'قريباً' : 'Soon'})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="catalog-filters-right">
+              <input type="search" className="catalog-search-input catalog-filter-search" value={searchDraft}
+                onChange={(e) => setSearchDraft(e.target.value)}
+                onBlur={() => update({ search: searchDraft.trim() || undefined })}
+                onKeyDown={(e) => { if (e.key === 'Enter') update({ search: searchDraft.trim() || undefined }); }}
+                placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />
+
+              <select className="catalog-select catalog-filter-availability" value={query.availability || 'all'}
+                onChange={(e) => update({ availability: e.target.value === 'all' ? undefined : e.target.value })}
+                aria-label={lang === 'ar' ? 'التوفر' : 'Availability'}>
+                <option value="all">{lang === 'ar' ? 'الكل' : 'All'}</option>
+                <option value="inStock">{t.inStockOnly}</option>
+                <option value="outOfStock">{t.outOfStock}</option>
+              </select>
+
+              <label className="catalog-filter-new" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                <input type="checkbox" checked={Boolean(query.newArrival)}
+                  onChange={(e) => update({ newArrival: e.target.checked || undefined })} />
+                {t.newArrivals}
+              </label>
+
+              <input type="number" min={0} className="catalog-search-input catalog-filter-min" style={{ width: 90 }} value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                onBlur={() => update({ minPrice: minPrice ? Number(minPrice) : undefined })}
+                placeholder={lang === 'ar' ? 'الأدنى' : 'Min'} aria-label="Min price" />
+              <input type="number" min={0} className="catalog-search-input catalog-filter-max" style={{ width: 90 }} value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                onBlur={() => update({ maxPrice: maxPrice ? Number(maxPrice) : undefined })}
+                placeholder={lang === 'ar' ? 'الأعلى' : 'Max'} aria-label="Max price" />
+
+              <select className="catalog-select catalog-filter-rating" value={query.minRating || ''}
+                onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}
+                aria-label={lang === 'ar' ? 'التقييم' : 'Rating'}>
+                <option value="">{lang === 'ar' ? 'أي تقييم' : 'Any rating'}</option>
+                {[4, 3, 2, 1].map((n) => (<option key={n} value={n}>{n}★+</option>))}
+              </select>
+
+              <select className="catalog-select catalog-filter-sort" value={query.sort || 'CREATED_DESC'}
+                onChange={(e) => update({ sort: e.target.value === 'CREATED_DESC' ? undefined : e.target.value })}
+                aria-label={t.sortLabel}>
+                {sorts.map((s) => (<option key={s.value} value={s.value}>{lang === 'ar' ? s.labelAr : s.labelEn}</option>))}
+              </select>
+            </div>
+          </div>
+
+          {colors.length > 0 && (
+            <div className="catalog-filter-colors" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+              <button type="button" className={`cat-pill ${!query.color ? 'active' : ''}`} onClick={() => update({ color: undefined })}>
+                {lang === 'ar' ? 'كل الألوان' : 'All colors'}
               </button>
-            );
-          })}
+              {colors.map((c) => (
+                <button key={c.value} type="button" className={`cat-pill ${query.color === c.value ? 'active' : ''}`} onClick={() => update({ color: c.value })}>
+                  {c.value} ({c.productCount})
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-
-        <div className="catalog-filters-right">
-          <input type="search" className="catalog-search-input catalog-filter-search" value={searchDraft}
-            onChange={(e) => setSearchDraft(e.target.value)}
-            onBlur={() => update({ search: searchDraft.trim() || undefined })}
-            onKeyDown={(e) => { if (e.key === 'Enter') update({ search: searchDraft.trim() || undefined }); }}
-            placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />
-
-          <select className="catalog-select catalog-filter-availability" value={query.availability || 'all'}
-            onChange={(e) => update({ availability: e.target.value === 'all' ? undefined : e.target.value })}
-            aria-label={lang === 'ar' ? 'التوفر' : 'Availability'}>
-            <option value="all">{lang === 'ar' ? 'الكل' : 'All'}</option>
-            <option value="inStock">{t.inStockOnly}</option>
-            <option value="outOfStock">{t.outOfStock}</option>
-          </select>
-
-          <label className="catalog-filter-new" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
-            <input type="checkbox" checked={Boolean(query.newArrival)}
-              onChange={(e) => update({ newArrival: e.target.checked || undefined })} />
-            {t.newArrivals}
-          </label>
-
-          <input type="number" min={0} className="catalog-search-input catalog-filter-min" style={{ width: 90 }} value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
-            onBlur={() => update({ minPrice: minPrice ? Number(minPrice) : undefined })}
-            placeholder={lang === 'ar' ? 'الأدنى' : 'Min'} aria-label="Min price" />
-          <input type="number" min={0} className="catalog-search-input catalog-filter-max" style={{ width: 90 }} value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
-            onBlur={() => update({ maxPrice: maxPrice ? Number(maxPrice) : undefined })}
-            placeholder={lang === 'ar' ? 'الأعلى' : 'Max'} aria-label="Max price" />
-
-          <select className="catalog-select catalog-filter-rating" value={query.minRating || ''}
-            onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}
-            aria-label={lang === 'ar' ? 'التقييم' : 'Rating'}>
-            <option value="">{lang === 'ar' ? 'أي تقييم' : 'Any rating'}</option>
-            {[4, 3, 2, 1].map((n) => (<option key={n} value={n}>{n}★+</option>))}
-          </select>
-
-          <select className="catalog-select catalog-filter-sort" value={query.sort || 'CREATED_DESC'}
-            onChange={(e) => update({ sort: e.target.value === 'CREATED_DESC' ? undefined : e.target.value })}
-            aria-label={t.sortLabel}>
-            {sorts.map((s) => (<option key={s.value} value={s.value}>{lang === 'ar' ? s.labelAr : s.labelEn}</option>))}
-          </select>
-        </div>
-      </div>
-
-      {colors.length > 0 && (
-        <div className="catalog-filter-colors" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-          <button type="button" className={`cat-pill ${!query.color ? 'active' : ''}`} onClick={() => update({ color: undefined })}>
-            {lang === 'ar' ? 'كل الألوان' : 'All colors'}
-          </button>
-          {colors.map((c) => (
-            <button key={c.value} type="button" className={`cat-pill ${query.color === c.value ? 'active' : ''}`} onClick={() => update({ color: c.value })}>
-              {c.value} ({c.productCount})
-            </button>
-          ))}
-        </div>
-      )}
-      </div>
-      <div className="catalog-filter-footer"><button type="button" onClick={() => setFiltersOpen(false)}>{lang === 'ar' ? 'تطبيق' : 'Apply'}</button></div>
+        <div className="catalog-filter-footer"><button type="button" onClick={() => setFiltersOpen(false)}>{lang === 'ar' ? 'تطبيق' : 'Apply'}</button></div>
       </aside>
 
       {loading ? (
-        <p role="status" style={{ padding: '32px 0' }}>…</p>
+        <div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <p role="status" style={{ padding: '32px 0', color: 'var(--color-text-muted)', letterSpacing: '0.08em' }}>…</p>
+        </div>
       ) : products.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '56px 12px' }}>
           <p style={{ marginBottom: 18, color: 'var(--color-neutral-muted)' }}>{t.noResults}</p>

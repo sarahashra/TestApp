@@ -223,7 +223,14 @@ export function ProductView(props: ProductViewProps) {
   }, [product, activeImg, colorGallery, displayGallery]);
 
   if (loading) {
-    return <section className="section"><p role="status">…</p></section>;
+    return (
+      <section
+        className="section"
+        style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <p role="status" style={{ color: 'var(--color-text-muted)', letterSpacing: '0.08em' }}>…</p>
+      </section>
+    );
   }
   if (!product) {
     return (
