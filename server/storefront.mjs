@@ -248,7 +248,7 @@ export function createStorefront({store, requireAdmin, getCustomer = () => null}
     let items = products();
     let hasCustomOrder = Array.isArray(store.getSetting('productOrder', [])) && store.getSetting('productOrder', []).length > 0;
     if (q.category) {
-      const term = String(q.category);
+      const term = String(q.category).split(/[?&]/)[0].trim();
       const normTerm = normalized(term);
       const matched = store.listCategories().filter(c => {
         const normName = normalized(c.name.en);

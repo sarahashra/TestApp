@@ -34,7 +34,8 @@ const num = (v: string | null): number | undefined => {
 
 export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
   const q: CatalogQuery = {};
-  const category = params.get('category')?.trim();
+  const rawCategory = params.get('category')?.trim();
+  const category = rawCategory ? rawCategory.split(/[?&]/)[0].trim() : '';
   if (category) q.category = category;
   const search = params.get('search')?.trim();
   if (search) q.search = search;
