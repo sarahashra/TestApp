@@ -1213,3 +1213,32 @@ test('contact submissions reach the admin inbox and successful edits are logged'
     for (const key of ['contactInbox', 'adminActivities', 'frontendIssues']) settings.delete(key);
   }
 });
+
+test('storefront content pages return saved title and content from store.getPage', async () => {
+  const memStore = createMemoryStore({ state: { pages: [] }, adminUsers: [], save() {} });
+  memStore.savePage('privacy', {
+    title_en: 'Custom Privacy Policy',
+    title_ar: 'سياسة خصوصية مخصصة',
+    content_en: '<p>Updated privacy copy</p>',
+    content_ar: '<p>نص خصوصية محدث</p>',
+  });
+  const memApp = express();
+  memApp.use(express.json());
+  memApp.use('/api', createStorefront({ store: memStore }));
+  const server = memApp.listen(0);
+  await once(server, 'listening');
+  const { port } = server.address();
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/store/page/privacy`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.success, true);
+    assert.deepEqual(body.data.page, {
+      slug: 'privacy',
+      title: { en: 'Custom Privacy Policy', ar: 'سياسة خصوصية مخصصة' },
+      content: { en: '<p>Updated privacy copy</p>', ar: '<p>نص خصوصية محدث</p>' },
+    });
+  } finally {
+    server.close();
+  }
+});

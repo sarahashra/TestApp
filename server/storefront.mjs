@@ -234,8 +234,9 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     return res.json({
       success: true, data: {
         page: {
-          slug: page.slug, title: { en: page.title_en, ar: page.title_ar },
-          content: { en: page.content_en, ar: page.content_ar }
+          slug: page.slug,
+          title: page.title ?? { en: page.title_en, ar: page.title_ar },
+          content: page.content ?? { en: page.content_en, ar: page.content_ar },
         }
       }
     });
