@@ -179,6 +179,8 @@ export function normalizeProduct(input: unknown): Product {
     stock: asNumber(raw.stock),
     status: asString(raw.status) || undefined,
     isNewArrival: Boolean(raw.isNewArrival),
+    preOrderEnabled: Boolean(raw.preOrderEnabled),
+    preOrderNote: raw.preOrderNote ? localized(raw.preOrderNote) : undefined,
     averageRating:
       raw.averageRating != null && typeof raw.averageRating === 'number'
         ? raw.averageRating

@@ -297,7 +297,14 @@ export function CheckoutView(props: CheckoutViewProps) {
                   <img {...getResponsiveImageProps(img, '52px')} alt="" loading="eager" decoding="async" style={{ width: 52, height: 68, objectFit: 'cover', background: '#efeaea' }} />
                   <div>
                     <strong style={{ fontSize: '0.86rem', display: 'block' }}>{product.name[lang] || product.name.en}</strong>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--color-neutral-muted)' }}>{item.color} · {item.size}</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--color-neutral-muted)' }}>
+                      {item.color} · {item.size}
+                      {item.isPreOrder && (
+                        <span style={{ marginInlineStart: 6, padding: '1px 6px', fontSize: '0.7rem', border: '1px solid var(--color-border)', background: 'var(--color-bg)' }}>
+                          {lang === 'ar' ? 'طلب مسبق' : 'Pre-order'}
+                        </span>
+                      )}
+                    </span>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}>
                       <button type="button" aria-label="Decrease" onClick={() => props.onUpdateQty(item.key, -1)} style={{ background: 'none', border: '1px solid var(--color-border)', padding: '3px 8px', cursor: 'pointer' }}><Minus size={12} /></button>
                       <span style={{ fontSize: '0.84rem' }}>{item.quantity}</span>

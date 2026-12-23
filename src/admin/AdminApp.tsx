@@ -79,6 +79,7 @@ export interface OrderRecord {
     unitPrice: number | null;
     lineTotal?: number;
     hiddenQuantity?: number;
+    isPreOrder?: boolean;
   }>;
   subtotal: number;
   shipping_fee: number;

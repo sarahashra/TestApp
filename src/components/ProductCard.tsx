@@ -82,6 +82,7 @@ export const ProductCard = memo(function ProductCard({
       ? activeColorVariants.some((v) => !v.outOfStock && v.stock > 0)
       : true;
   const inStock = product.stock > 0 && !activeColorOutOfStock && activeColorHasVariantStock;
+  const canPreOrder = !inStock && Boolean(product.preOrderEnabled);
 
   // Background-preload every variant (all colors + hover) once, immediately —
   // never gated on scroll/hover. Deduped globally in responsiveImage.ts.
@@ -161,13 +162,13 @@ export const ProductCard = memo(function ProductCard({
         <button
           type="button"
           className="product-quick-add"
-          disabled={!inStock}
+          disabled={!inStock && !canPreOrder}
           onClick={(e) => {
             e.stopPropagation();
             onQuickAdd(product, colorChosen ? selectedColor : '', '');
           }}
         >
-          {inStock ? `+ ${t.addToBag}` : t.outOfStock}
+          {inStock ? `+ ${t.addToBag}` : canPreOrder ? `+ ${t.preOrder}` : t.outOfStock}
         </button>
       </div>
 

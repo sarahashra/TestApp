@@ -340,6 +340,11 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
       videos,
       vendor: draft.vendor ?? '',
       costPerItem: draft.costPerItem ?? null,
+      preOrderEnabled: Boolean(draft.preOrderEnabled),
+      preOrderNote: {
+        en: draft.preOrderNote?.en?.trim() || '',
+        ar: draft.preOrderNote?.ar?.trim() || '',
+      },
       sizes,
       colors,
       variants: draft.variants,
@@ -611,6 +616,40 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
                 onChange={(e) => setDraft((prev) => ({ ...prev, stock: Number(e.target.value) }))}
               />
             </div>
+          </div>
+          <div style={{ marginTop: 14, padding: '12px 14px', border: '1px solid #e2ddd3', borderRadius: 8, background: '#faf8f4' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+              <input
+                type="checkbox"
+                style={{ width: 'auto' }}
+                checked={Boolean(draft.preOrderEnabled)}
+                onChange={(e) => setDraft((prev) => ({ ...prev, preOrderEnabled: e.target.checked }))}
+              />
+              {lang === 'ar' ? 'تفعيل الطلب المسبق (Pre-order) عند نفاد الكمية' : 'Allow Pre-order when out of stock'}
+            </label>
+            {draft.preOrderEnabled && (
+              <div className="product-form-grid" style={{ marginTop: 12 }}>
+                <div className="product-form-field">
+                  <label htmlFor="pf-preorder-en">{lang === 'ar' ? 'ملاحظة الطلب المسبق (EN)' : 'Pre-order note (EN, optional)'}</label>
+                  <input
+                    id="pf-preorder-en"
+                    placeholder="e.g. Ships in 7–10 business days"
+                    value={draft.preOrderNote?.en || ''}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, preOrderNote: { en: e.target.value, ar: prev.preOrderNote?.ar || '' } }))}
+                  />
+                </div>
+                <div className="product-form-field">
+                  <label htmlFor="pf-preorder-ar">{lang === 'ar' ? 'ملاحظة الطلب المسبق (AR)' : 'Pre-order note (AR, optional)'}</label>
+                  <input
+                    id="pf-preorder-ar"
+                    dir="rtl"
+                    placeholder="مثال: يُشحن خلال ٧-١٠ أيام عمل"
+                    value={draft.preOrderNote?.ar || ''}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, preOrderNote: { en: prev.preOrderNote?.en || '', ar: e.target.value } }))}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           {!!draft.variants?.length && (
             <div style={{ marginTop: 16 }}>

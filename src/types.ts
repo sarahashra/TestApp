@@ -58,6 +58,8 @@ export interface Product {
   stock: number;
   status?: string;
   isNewArrival: boolean;
+  preOrderEnabled?: boolean;
+  preOrderNote?: LocalizedText;
   averageRating: number | null;
   ratingCount: number;
 }
@@ -188,6 +190,7 @@ export interface CartItem {
   price?: number;
   originalPrice?: number | null;
   maxStock?: number;
+  isPreOrder?: boolean;
   /** Bundle variant label ("Color / Size" normalized); key derivation aid. */
   variant?: string;
 }

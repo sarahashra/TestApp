@@ -86,6 +86,7 @@ export function ProductModal({
     isSelectionComplete &&
     !colorOutOfStock &&
     (matchedVariant ? !matchedVariant.outOfStock && matchedVariant.stock > 0 : product.stock > 0);
+  const canPreOrder = isSelectionComplete && !canAdd && Boolean(product.preOrderEnabled);
 
   const handleSelectColor = (color: string, imageUrl: string) => {
     setSelectedColor(color);
@@ -271,7 +272,7 @@ export function ProductModal({
               type="button"
               className="btn btn-primary"
               style={{ flex: 1 }}
-              disabled={!canAdd}
+              disabled={!canAdd && !canPreOrder}
               onClick={() => {
                 onAddToCart(product, selectedColor || 'Default', selectedSize || 'One Size');
                 onClose();
@@ -283,7 +284,9 @@ export function ProductModal({
                   : 'Select Color & Size'
                 : canAdd
                   ? t.addToBag
-                  : t.outOfStock}
+                  : canPreOrder
+                    ? t.preOrder
+                    : t.outOfStock}
             </button>
             <button
               type="button"
@@ -300,7 +303,14 @@ export function ProductModal({
             </button>
           </div>
 
-          {isSelectionComplete && !canAdd && (
+          {canPreOrder && (
+            <div style={{ border: '1px solid var(--color-border)', padding: '10px 12px', fontSize: '0.82rem', background: 'var(--color-surface)', color: 'var(--color-text)' }}>
+              <strong>{t.preOrderBadge}:</strong>{' '}
+              {product.preOrderNote?.[lang] || product.preOrderNote?.en || t.preOrderDefaultNote}
+            </div>
+          )}
+
+          {isSelectionComplete && !canAdd && !canPreOrder && (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();

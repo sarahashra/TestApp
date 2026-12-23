@@ -1242,3 +1242,82 @@ test('storefront content pages return saved title and content from store.getPage
     server.close();
   }
 });
+
+test('out-of-stock products allow checkout as pre-order when preOrderEnabled is set', async () => {
+  const memStore = createMemoryStore({
+    state: {
+      settingsMap: {},
+      orders: [],
+      categories: [],
+      feedbacks: [],
+      pages: [],
+      products: [{
+        id: 'preorder-prod',
+        name_en: 'Preorder Dress',
+        name_ar: 'فستان طلب مسبق',
+        slug_en: 'preorder-dress',
+        slug_ar: 'preorder-dress',
+        price: 1500,
+        discount_price: null,
+        stock: 0,
+        status: 'ACTIVE',
+        colors: [{ color: 'Black', available: false, outOfStock: true, imageUrl: '' }],
+        sizes: ['M'],
+        variants: [{ color: 'Black', size: 'M', stock: 0, outOfStock: true }],
+      }],
+    },
+    adminUsers: [],
+    save() {},
+  });
+  const memApp = express();
+  memApp.use(express.json());
+  memApp.use('/api', createStorefront({ store: memStore }));
+  const server = memApp.listen(0);
+  await once(server, 'listening');
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}/api`;
+  try {
+    const cityId = (await (await fetch(`${baseUrl}/cities`)).json()).data.cities[0]._id;
+    const checkoutPayload = {
+      firstName: 'Nora',
+      lastName: 'Ali',
+      email: 'nora@example.test',
+      phone: '01012345678',
+      cityId,
+      shippingAddress: { address: '12 Nile St', city: 'Cairo' },
+      paymentMethod: 'COD',
+      items: [{ product: 'preorder-prod', variantLabel: 'Black / M', quantity: 1 }],
+    };
+
+    const blocked = await fetch(`${baseUrl}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(checkoutPayload),
+    });
+    assert.equal(blocked.status, 400);
+
+    memStore.setSetting('productMeta', {
+      'preorder-prod': {
+        preOrderEnabled: true,
+        preOrderNote: { en: 'Ships in 7 days', ar: 'يُشحن خلال ٧ أيام' },
+      },
+    });
+
+    const prodRes = await (await fetch(`${baseUrl}/products/preorder-prod`)).json();
+    assert.equal(prodRes.data.product.preOrderEnabled, true);
+    assert.deepEqual(prodRes.data.product.preOrderNote, { en: 'Ships in 7 days', ar: 'يُشحن خلال ٧ أيام' });
+
+    const allowed = await fetch(`${baseUrl}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(checkoutPayload),
+    });
+    assert.equal(allowed.status, 201);
+    const created = await allowed.json();
+    assert.equal(created.data.order.items[0].isPreOrder, true);
+    const storedOrder = memStore.listOrders()[0];
+    assert.equal(storedOrder.items[0].isPreOrder, true);
+  } finally {
+    server.close();
+  }
+});

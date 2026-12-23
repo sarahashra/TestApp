@@ -26,6 +26,9 @@ export const UI_COPY: Record<
     checkoutSuccess: string;
     addToBag: string;
     outOfStock: string;
+    preOrder: string;
+    preOrderBadge: string;
+    preOrderDefaultNote: string;
     sale: string;
     wishlist: string;
     wishlistEmpty: string;
@@ -82,6 +85,9 @@ export const UI_COPY: Record<
     checkoutSuccess: 'Demo order placed! Thank you for shopping with Nisa.',
     addToBag: 'Add to Bag',
     outOfStock: 'Out of Stock',
+    preOrder: 'Pre-order',
+    preOrderBadge: 'Pre-order',
+    preOrderDefaultNote: 'Available for pre-order — we will prepare and ship it as soon as it is ready.',
     sale: 'SALE',
     wishlist: 'Wishlist',
     wishlistEmpty: 'Your wishlist is empty. Tap the heart on any piece to save it here.',
@@ -138,6 +144,9 @@ export const UI_COPY: Record<
     checkoutSuccess: 'تم تسجيل الطلب التجريبي بنجاح! شكراً لتسوقك من نيسا.',
     addToBag: 'أضيفي إلى الحقيبة',
     outOfStock: 'نفذت الكمية',
+    preOrder: 'طلب مسبق',
+    preOrderBadge: 'طلب مسبق',
+    preOrderDefaultNote: 'متاح للطلب المسبق — سيتم تجهيزه وشحنه فور توفره.',
     sale: 'تخفيض',
     wishlist: 'المفضلة',
     wishlistEmpty: 'قائمة المفضلة فارغة. اضغطي على القلب لحفظ القطع هنا.',

@@ -5,7 +5,7 @@ import { exportOrders } from './order-export';
 
 const statuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 const channels = ['Website', 'Instagram', 'Facebook', 'WhatsApp', 'TikTok', 'Other'];
-const initialFilters = { search: '', status: '', payment: '', channel: '' };
+const initialFilters = { search: '', status: '', payment: '', channel: '', preOrderOnly: false };
 const label = (status: string) => status.charAt(0).toUpperCase() + status.slice(1);
 const amount = (value: number | null | undefined) => typeof value === 'number' ? value.toFixed(2) + ' EGP' : '—';
 const shortDate = new Intl.DateTimeFormat('en-GB', {
@@ -47,6 +47,7 @@ export function OrdersAdmin({ orders, preset, apiFetch, onUpdated }: Props) {
     return (!applied.status || order.status === applied.status) &&
       (!applied.payment || payment(order).toLowerCase() === applied.payment.toLowerCase()) &&
       (!applied.channel || applied.channel === channel(order)) &&
+      (!applied.preOrderOnly || order.items.some(item => item.isPreOrder)) &&
       [order.order_number, order.customer_name, order.customer_phone, order.customer_email].some(value => value?.toLowerCase().includes(query));
   });
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
@@ -130,7 +131,7 @@ export function OrdersAdmin({ orders, preset, apiFetch, onUpdated }: Props) {
       <section className="admin-card"><h2>Items</h2><div className="admin-table-wrap"><table className="admin-table">
         <thead><tr>{['Product', 'Color / size', 'Qty', 'Price', 'Subtotal'].map(value => <th key={value}>{value}</th>)}</tr></thead>
         <tbody>{detail.items.map((item, index) => <tr key={index}>
-          <td>{item.name}</td><td>{variant(item) || '—'}</td>
+          <td>{item.name}{item.isPreOrder && <span className="admin-pill pending" style={{ marginInlineStart: 6 }}>Pre-order</span>}</td><td>{variant(item) || '—'}</td>
           <td>{item.quantity} {Boolean(item.hiddenQuantity) && <span>({item.hiddenQuantity} hidden)</span>}{' '}
             <button type="button" className="admin-btn admin-btn-outline" disabled={busy} onClick={() => setLine({ order: detail, index })}>Add quantity (hidden)</button></td>
           <td>{amount(item.unitPrice)}</td><td>{amount(item.lineTotal ?? (item.unitPrice == null ? null : item.quantity * item.unitPrice))}</td>
@@ -184,6 +185,10 @@ export function OrdersAdmin({ orders, preset, apiFetch, onUpdated }: Props) {
       <select className="admin-select" style={{ width: 'auto' }} aria-label="Order channel" value={filters.channel}
         onChange={event => setFilters({ ...filters, channel: event.target.value })}>
         <option value="">All channels</option>{channels.map(value => <option key={value}>{value}</option>)}</select>
+      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+        <input type="checkbox" checked={filters.preOrderOnly} onChange={event => setFilters({ ...filters, preOrderOnly: event.target.checked })} />
+        Pre-orders only
+      </label>
       <button className="admin-btn">Apply filters</button>
       <button className="admin-btn admin-btn-outline" type="button" disabled={!rows.length} onClick={download}>Export Excel</button>
     </form>
@@ -207,6 +212,7 @@ export function OrdersAdmin({ orders, preset, apiFetch, onUpdated }: Props) {
             setSelected(current => current.includes(order.id) ? current.filter(id => id !== order.id) : [...current, order.id]);
           }} /></td>
           <td><strong>{order.order_number}</strong>
+            {order.items.some(item => item.isPreOrder) && <span className="admin-pill pending" style={{ marginInlineStart: 6 }}>Pre-order</span>}
             {order.status === 'pending' && order.items.map((item, index) => <div className="admin-orders-pending-item" key={index}>
               <span>{item.name}{variant(item) && ' · ' + variant(item)} × {item.quantity}</span>
               <button type="button" className="admin-btn admin-btn-outline" aria-label={'Add hidden quantity for ' + item.name}

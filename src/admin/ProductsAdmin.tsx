@@ -909,6 +909,11 @@ export function ProductsAdmin({
                           >
                             {p.stock}
                           </span>
+                          {p.preOrderEnabled && (
+                            <span className="badge" style={{ marginInlineStart: 6, background: '#e0f2fe', color: '#075985' }}>
+                              Pre-order
+                            </span>
+                          )}
                         </td>
                         <td>{sold}</td>
                         <td>

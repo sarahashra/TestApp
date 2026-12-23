@@ -254,6 +254,11 @@ export function CartDrawer({
                       </strong>
                       <span style={{ fontSize: '0.78rem', color: 'var(--color-neutral-muted)' }}>
                         {item.color} · {item.size}
+                        {item.isPreOrder && (
+                          <span style={{ marginInlineStart: 6, padding: '1px 6px', fontSize: '0.7rem', border: '1px solid var(--color-border)', background: 'var(--color-surface)' }}>
+                            {t.preOrderBadge}
+                          </span>
+                        )}
                       </span>
                       <span style={{ fontSize: '0.82rem' }}>
                         {unit.toLocaleString()} {currencySymbol}

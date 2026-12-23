@@ -305,6 +305,7 @@ export function createMemoryStore({ state = initState(), save = persist, adminUs
           unitPrice,
           lineTotal: unitPrice * qty,
           image: prod.default_image,
+          ...(reqItem.isPreOrder ? { isPreOrder: true } : {}),
         });
       }
 

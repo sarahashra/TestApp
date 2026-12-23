@@ -293,6 +293,7 @@ export function createSqliteStore() {
             unitPrice,
             lineTotal: unitPrice * qty,
             image: prod.default_image,
+            ...(reqItem.isPreOrder ? { isPreOrder: true } : {}),
           });
         }
 

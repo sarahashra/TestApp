@@ -203,6 +203,8 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     }
     if (Array.isArray(meta.videos)) next.videos = meta.videos;
     if (meta.vendor !== undefined) next.vendor = meta.vendor;
+    if (meta.preOrderEnabled !== undefined) next.preOrderEnabled = Boolean(meta.preOrderEnabled);
+    if (meta.preOrderNote !== undefined) next.preOrderNote = meta.preOrderNote;
     return next;
   };
   const products = () => {
@@ -500,7 +502,15 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     const p = store.getProductByIdOrSlug(req.params.id);
     if (!p) return res.status(404).json({ success: false, message: 'Product not found' });
     const formatted = productForStorefront(withRating(p, listProductFeedback(store)), req.query.color);
-    res.json({ success: true, data: { product: req.query.color ? formatted : applyCustomOverrides(p, formatted) } });
+    const meta = store.getSetting('productMeta', {})[p.id] || {};
+    const product = req.query.color
+      ? {
+          ...formatted,
+          ...(meta.preOrderEnabled !== undefined ? { preOrderEnabled: Boolean(meta.preOrderEnabled) } : {}),
+          ...(meta.preOrderNote !== undefined ? { preOrderNote: meta.preOrderNote } : {}),
+        }
+      : applyCustomOverrides(p, formatted);
+    res.json({ success: true, data: { product } });
   });
   const deliveryLists = {
     cities: { setting: 'deliveryCities', fee: 'deliveryFee', defaults: seed.cities || [] },
@@ -690,21 +700,25 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
     if (body.discountCode && !readStoreSettings(store).discountCodeSupported) return res.status(400).json({ success: false, message: 'Discount codes are disabled.' });
     try {
       let discount = body.discountCode ? findDiscount(store, body.discountCode) : undefined;
+      const productMeta = store.getSetting('productMeta', {});
       const items = body.items.map(item => {
         const p = store.getProductByIdOrSlug(item.product);
         if (!p) throw new Error('Product not found');
+        const allowPreOrder = Boolean(productMeta[p.id]?.preOrderEnabled || p.preOrderEnabled);
         const labelParts = typeof item.variantLabel === 'string' && item.variantLabel.trim()
           ? item.variantLabel.split('/').map(part => part.trim())
           : [];
         const requestedColor = labelParts[0] || '';
         const requestedSize = labelParts[1] || '';
+        let colorOutOfStock = false;
         if (requestedColor) {
           const colorKey = Object.keys(p.colorAvailability || {}).find(
             k => k.trim().toLowerCase() === requestedColor.toLowerCase()
           );
           const colorMeta = colorKey ? p.colorAvailability[colorKey] : null;
           if (colorMeta && (colorMeta.outOfStock || colorMeta.available === false)) {
-            throw new Error('Requested color is out of stock');
+            if (!allowPreOrder) throw new Error('Requested color is out of stock');
+            colorOutOfStock = true;
           }
         }
         const variant = requestedColor || requestedSize
@@ -714,12 +728,14 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
               (!requestedSize || v.size.trim().toLowerCase() === requestedSize.toLowerCase())
           )
           : p.variants.find(v => !v.outOfStock && v.stock > 0);
-        if (
-          !Number.isInteger(item.quantity) ||
-          item.quantity <= 0 ||
+        if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+          throw new Error('Requested quantity is unavailable');
+        }
+        const stockShort =
+          colorOutOfStock ||
           item.quantity > p.stock ||
-          (variant && (variant.outOfStock || item.quantity > variant.stock))
-        ) {
+          (variant && (variant.outOfStock || item.quantity > variant.stock));
+        if (stockShort && (!allowPreOrder || item.quantity > 20)) {
           throw new Error('Requested quantity is unavailable');
         }
         return {
@@ -727,6 +743,7 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
           quantity: item.quantity,
           color: variant?.color || requestedColor || p.colors[0]?.color || '',
           size: variant?.size || requestedSize || p.sizes[0] || '',
+          isPreOrder: Boolean(stockShort && allowPreOrder),
         };
       });
       const subtotal = items.reduce((sum, item) => {
@@ -770,7 +787,7 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
         ].slice(0, 50)
       );
       const itemSummary = result.items
-        .map((item) => `- ${item.product?.name?.en || item.productId} (${item.color || '-'} / ${item.size || '-'}) x${item.quantity}`)
+        .map((item) => `- ${item.product?.name?.en || item.productId} (${item.color || '-'} / ${item.size || '-'}) x${item.quantity}${item.isPreOrder ? ' [PRE-ORDER]' : ''}`)
         .join('\n');
       const orderEmailText = [
         `New Order: ${order.orderNumber}`,

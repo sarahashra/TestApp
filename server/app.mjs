@@ -362,6 +362,8 @@ export function createApp({ store, serveStatic = true }) {
         videos: meta.videos ?? orig.videos ?? [],
         vendor: meta.vendor ?? orig.vendor ?? 'Nisa',
         costPerItem: meta.costPerItem ?? orig.costPerItem ?? null,
+        preOrderEnabled: Boolean(meta.preOrderEnabled),
+        preOrderNote: meta.preOrderNote ?? { en: '', ar: '' },
         soldQty: p.soldQty ?? orig.soldQty ?? 0,
         averageRating: p.averageRating ?? orig.averageRating ?? null,
         ratingCount: p.ratingCount ?? orig.ratingCount ?? 0,
@@ -409,7 +411,7 @@ export function createApp({ store, serveStatic = true }) {
       const customImages = store.getSetting('productImages', {});
       store.setSetting('productImages', { ...customImages, [product.id]: cleanImages });
     }
-    if (b.vendor !== undefined || b.costPerItem !== undefined || b.videos !== undefined || b.imageColors !== undefined) {
+    if (b.vendor !== undefined || b.costPerItem !== undefined || b.videos !== undefined || b.imageColors !== undefined || b.preOrderEnabled !== undefined || b.preOrderNote !== undefined) {
       const customMeta = store.getSetting('productMeta', {});
       store.setSetting('productMeta', {
         ...customMeta,
@@ -419,6 +421,8 @@ export function createApp({ store, serveStatic = true }) {
           ...(b.costPerItem !== undefined ? { costPerItem: b.costPerItem } : {}),
           ...(Array.isArray(b.videos) ? { videos: b.videos } : {}),
           ...(Array.isArray(b.imageColors) ? { imageColors: b.imageColors } : {}),
+          ...(b.preOrderEnabled !== undefined ? { preOrderEnabled: Boolean(b.preOrderEnabled) } : {}),
+          ...(b.preOrderNote !== undefined ? { preOrderNote: b.preOrderNote } : {}),
         },
       });
     }
@@ -430,7 +434,7 @@ export function createApp({ store, serveStatic = true }) {
   });
 
   app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
-    const { variantStock, categoryIds, images, vendor, costPerItem, videos, imageColors, ...update } = req.body || {};
+    const { variantStock, categoryIds, images, vendor, costPerItem, videos, imageColors, preOrderEnabled, preOrderNote, ...update } = req.body || {};
     if (update.stock !== undefined && (!Number.isInteger(update.stock) || update.stock < 0 || update.stock > 1_000_000)) {
       return res.status(400).json({ success: false, message: 'Enter a valid stock quantity.' });
     }
@@ -464,7 +468,7 @@ export function createApp({ store, serveStatic = true }) {
       const customImages = store.getSetting('productImages', {});
       store.setSetting('productImages', { ...customImages, [product.id]: cleanImages });
     }
-    if (vendor !== undefined || costPerItem !== undefined || videos !== undefined || imageColors !== undefined) {
+    if (vendor !== undefined || costPerItem !== undefined || videos !== undefined || imageColors !== undefined || preOrderEnabled !== undefined || preOrderNote !== undefined) {
       const customMeta = store.getSetting('productMeta', {});
       store.setSetting('productMeta', {
         ...customMeta,
@@ -474,6 +478,8 @@ export function createApp({ store, serveStatic = true }) {
           ...(costPerItem !== undefined ? { costPerItem } : {}),
           ...(Array.isArray(videos) ? { videos } : {}),
           ...(Array.isArray(imageColors) ? { imageColors } : {}),
+          ...(preOrderEnabled !== undefined ? { preOrderEnabled: Boolean(preOrderEnabled) } : {}),
+          ...(preOrderNote !== undefined ? { preOrderNote } : {}),
         },
       });
     }

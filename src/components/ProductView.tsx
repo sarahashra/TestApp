@@ -245,6 +245,7 @@ export function ProductView(props: ProductViewProps) {
   const matchedVariant = product.variants.find((v) => v.color === selectedColor && v.size === selectedSize);
   const variantStock = matchedVariant ? matchedVariant.stock : product.stock;
   const canAdd = variantStock > 0;
+  const canPreOrder = !canAdd && Boolean(product.preOrderEnabled);
   const lowStockAt = props.lowStockThreshold ?? 5;
   const stockInfoAt = props.stockInfoThreshold ?? 10;
 
@@ -465,11 +466,11 @@ export function ProductView(props: ProductViewProps) {
             <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid var(--color-border)' }}>
               <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((q) => Math.max(1, q - 1))} style={{ padding: '10px 12px', background: 'none', border: 'none', cursor: 'pointer' }}><Minus size={14} /></button>
               <span style={{ padding: '0 10px' }}>{quantity}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((q) => Math.min(Math.max(variantStock, 1), q + 1))} style={{ padding: '10px 12px', background: 'none', border: 'none', cursor: 'pointer' }}><Plus size={14} /></button>
+              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((q) => Math.min(canPreOrder ? 20 : Math.max(variantStock, 1), q + 1))} style={{ padding: '10px 12px', background: 'none', border: 'none', cursor: 'pointer' }}><Plus size={14} /></button>
             </div>
-            <button type="button" className="btn btn-primary" style={{ flex: 1, minWidth: 180 }} disabled={!canAdd}
+            <button type="button" className="btn btn-primary" style={{ flex: 1, minWidth: 180 }} disabled={!canAdd && !canPreOrder}
               onClick={() => props.onAddToCart(product, selectedColor, selectedSize, quantity)}>
-              {canAdd ? t.addToBag : t.outOfStock}
+              {canAdd ? t.addToBag : canPreOrder ? t.preOrder : t.outOfStock}
             </button>
             <button type="button" className="btn" style={{ paddingInline: 16 }} aria-label={t.wishlist}
               onClick={() => props.onToggleWishlist(product.id)}>
@@ -477,7 +478,14 @@ export function ProductView(props: ProductViewProps) {
             </button>
           </div>
 
-          {!canAdd && (
+          {canPreOrder && (
+            <div style={{ border: '1px solid var(--color-border)', padding: '10px 12px', fontSize: '0.84rem', background: 'var(--color-surface)', color: 'var(--color-text)' }}>
+              <strong>{t.preOrderBadge}:</strong>{' '}
+              {product.preOrderNote?.[lang] || product.preOrderNote?.en || t.preOrderDefaultNote}
+            </div>
+          )}
+
+          {!canAdd && !canPreOrder && (
             <form onSubmit={submitRestock} style={{ border: '1px solid var(--color-border)', padding: 12, display: 'grid', gap: 8, background: 'var(--color-surface)' }}>
               <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>{lang === 'ar' ? 'أبلغني عند التوفر' : 'Notify me when back in stock'}</div>
               <input type="tel" required value={restockPhone} onChange={(e) => setRestockPhone(e.target.value)} placeholder={lang === 'ar' ? 'رقم الواتساب (مثال: 010...)' : 'WhatsApp number (e.g. 010...)'} style={s.field} />

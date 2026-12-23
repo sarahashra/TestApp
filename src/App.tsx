@@ -253,31 +253,33 @@ export function App() {
 
   const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
     const colorObj = product.colors.find((c) => c.color.trim().toLowerCase() === color.trim().toLowerCase());
-    if (colorObj && (colorObj.outOfStock || colorObj.available === false)) {
-      setToastMsg(t.outOfStock);
-      return;
-    }
+    const colorOutOfStock = Boolean(colorObj && (colorObj.outOfStock || colorObj.available === false));
     const matchedVariant = product.variants.find(
       (v) =>
         v.color.trim().toLowerCase() === color.trim().toLowerCase() &&
         v.size.trim().toLowerCase() === size.trim().toLowerCase()
     );
-    if (product.stock <= 0 || (matchedVariant && (matchedVariant.outOfStock || matchedVariant.stock <= 0))) {
+    const outOfStock =
+      colorOutOfStock ||
+      product.stock <= 0 ||
+      (matchedVariant ? matchedVariant.outOfStock || matchedVariant.stock <= 0 : false);
+    if (outOfStock && !product.preOrderEnabled) {
       setToastMsg(t.outOfStock);
       return;
     }
-    const maxStock = matchedVariant ? matchedVariant.stock : product.stock;
+    const isPreOrder = outOfStock && Boolean(product.preOrderEnabled);
+    const maxStock = isPreOrder ? 20 : matchedVariant ? matchedVariant.stock : product.stock;
     const key = `${product.id}__${color}__${size}`;
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.key === key);
       if (idx >= 0) {
         return prev.map((item, i) =>
-          i === idx ? { ...item, quantity: Math.min(maxStock, item.quantity + quantity), maxStock } : item
+          i === idx ? { ...item, quantity: Math.min(maxStock, item.quantity + quantity), maxStock, ...(isPreOrder ? { isPreOrder: true } : {}) } : item
         );
       }
-      return [...prev, { key, productId: product.id, color, size, quantity: Math.min(maxStock, quantity), variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock }];
+      return [...prev, { key, productId: product.id, color, size, quantity: Math.min(maxStock, quantity), variant: `${color} / ${size}`, price: product.discountPrice ?? product.price, originalPrice: product.price, maxStock, ...(isPreOrder ? { isPreOrder: true } : {}) }];
     });
-    setToastMsg(t.addedToBag);
+    setToastMsg(isPreOrder ? t.preOrderBadge : t.addedToBag);
     trackEvent('AddToCart', { value: quantity * (product.discountPrice ?? product.price), currency: 'EGP' });
     setCartOpen(true);
   };
