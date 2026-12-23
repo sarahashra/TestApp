@@ -261,6 +261,24 @@ button {
   border-color: var(--color-accent);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.btn-primary:disabled,
+.btn-primary:disabled:hover {
+  background: var(--color-border);
+  border-color: var(--color-border);
+  color: var(--color-neutral-muted);
+  opacity: 0.78;
+}
+
 /* Hero Section */
 .hero {
   position: relative;
@@ -613,6 +631,13 @@ button {
 .product-quick-add:hover {
   background: var(--color-primary);
   color: #fffaf0;
+}
+
+.product-quick-add:disabled,
+.product-quick-add:disabled:hover {
+  background: rgba(235, 232, 226, 0.92);
+  color: var(--color-neutral-muted);
+  cursor: not-allowed;
 }
 
 @media (hover: none) {
