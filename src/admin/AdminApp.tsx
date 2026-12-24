@@ -312,8 +312,10 @@ export function AdminApp({ onGoStorefront, onDataMutated }: AdminAppProps) {
     const isEdit = Boolean(editingProduct.id);
     const original = products.find(product => product.id === editingProduct.id);
     const variants = payload.variants as Product['variants'] | undefined;
-    const variantStock = variants?.flatMap((variant, index) => {
-      const previous = original?.variants[index];
+    const variantStock = variants?.flatMap((variant) => {
+      const previous = original?.variants.find(
+        (v) => v.color === variant.color && v.size === variant.size
+      );
       return previous && previous.stock !== variant.stock ? [{
         color: variant.color, size: variant.size, previous: previous.stock, stock: variant.stock,
       }] : [];

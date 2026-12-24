@@ -453,9 +453,25 @@ export function createApp({ store, serveStatic = true }) {
       const current = store.getProductByIdOrSlug(req.params.id);
       if (!current || current.id !== req.params.id) return res.status(404).json({ success: false, message: 'Product not found' });
       try {
-        Object.assign(update, applyVariantStock(current, variantStock));
+        const applied = applyVariantStock(current, variantStock);
+        if (!Array.isArray(update.variants)) {
+          Object.assign(update, applied);
+        }
       } catch (error) {
         return res.status(400).json({ success: false, message: error.message });
+      }
+    }
+    if (Array.isArray(update.variants) && update.variants.length > 0) {
+      if (update.stock === undefined) {
+        update.stock = update.variants.reduce((total, row) => total + (Number(row.stock) || 0), 0);
+      }
+      if (Array.isArray(update.colors)) {
+        update.colors = update.colors.map((color) => {
+          const entries = update.variants.filter((v) => v.color === color.color);
+          if (!entries.length) return color;
+          const available = entries.some((v) => (Number(v.stock) || 0) > 0);
+          return { ...color, available, outOfStock: !available };
+        });
       }
     }
     const product = store.updateProduct(req.params.id, update);
