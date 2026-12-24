@@ -193,6 +193,9 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
       const defUrl = product.defaultImage || override[0];
       const hovUrl = product.hoverImage || override[1];
       next.images = override;
+      const effectiveImageColors = Array.isArray(meta.imageColors) && meta.imageColors.length
+        ? meta.imageColors
+        : next.imageColors;
       if (Array.isArray(meta.imageColors) && meta.imageColors.length) next.imageColors = meta.imageColors;
       next.defaultImage = defUrl;
       next.hoverImage = hovUrl || '';
@@ -200,6 +203,23 @@ export function createStorefront({ store, requireAdmin, getCustomer = () => null
         default: { type: 'image', url: defUrl },
         ...(hovUrl ? { hover: { type: 'image', url: hovUrl } } : {}),
       };
+      if (Array.isArray(next.availability?.colors) && Array.isArray(effectiveImageColors)) {
+        const nextColorMedia = { ...(next.colorMedia || {}) };
+        const updatedAvailColors = next.availability.colors.map((entry) => {
+          const key = colorKey(entry.color);
+          const group = override.filter((_, idx) => colorKey(effectiveImageColors[idx]) === key);
+          if (group.length > 0) {
+            nextColorMedia[entry.color] = {
+              default: { type: 'image', url: group[0] },
+              ...(group[1] ? { hover: { type: 'image', url: group[1] } } : {}),
+            };
+            return { ...entry, imageUrl: group[0], hasImage: true };
+          }
+          return entry;
+        });
+        next.colorMedia = nextColorMedia;
+        next.availability = { ...next.availability, colors: updatedAvailColors };
+      }
     }
     if (Array.isArray(meta.videos)) next.videos = meta.videos;
     if (meta.vendor !== undefined) next.vendor = meta.vendor;

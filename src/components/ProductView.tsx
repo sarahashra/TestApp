@@ -85,7 +85,26 @@ export function ProductView(props: ProductViewProps) {
   const abortRef = useRef<AbortController | null>(null);
   const galleryTrackRef = useRef<HTMLDivElement | null>(null);
   const isProgrammaticScroll = useRef(false);
+  const targetScrollLeftRef = useRef<number | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
+
+  const resolveColorImage = (p: Product, colorName: string): string => {
+    const key = colorName.trim().toLowerCase();
+    const colorEntry = p.colors.find((c) => c.color.trim().toLowerCase() === key);
+    const mediaUrl =
+      p.colorMedia?.[colorEntry?.color || colorName]?.default?.url ||
+      Object.entries(p.colorMedia || {}).find(([k]) => k.trim().toLowerCase() === key)?.[1]?.default?.url;
+    const imgIdx = (p.imageColors || []).findIndex((ic) => ic.trim().toLowerCase() === key);
+    const taggedImg = imgIdx >= 0 ? p.images?.[imgIdx] : undefined;
+    const rawUrl = colorEntry?.imageUrl || mediaUrl || taggedImg || '';
+    if (!rawUrl) return '';
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (isMobile && p.images?.length && p.imagesMobile?.length) {
+      const idx = p.images.indexOf(rawUrl);
+      if (idx >= 0 && p.imagesMobile[idx]) return p.imagesMobile[idx];
+    }
+    return rawUrl;
+  };
 
   useEffect(() => {
     abortRef.current?.abort();
@@ -94,9 +113,8 @@ export function ProductView(props: ProductViewProps) {
     let active = true;
     setLoading(true);
     setError('');
-    const qs = initialColor ? `?color=${encodeURIComponent(initialColor)}` : '';
     api
-      .get<{ product: unknown }>(`/api/products/${encodeURIComponent(idOrSlug)}${qs}`, { signal: controller.signal, skipCache: true })
+      .get<{ product: unknown }>(`/api/products/${encodeURIComponent(idOrSlug)}`, { signal: controller.signal, skipCache: true })
       .then(async (res) => {
         const raw = (res.data as { product?: unknown } | undefined)?.product;
         if (!raw) throw new ApiError(404, undefined, 'Product not found');
@@ -113,8 +131,7 @@ export function ProductView(props: ProductViewProps) {
           p.colors[0]?.color ||
           'Default';
         const defImg =
-          matchedInitial?.imageUrl ||
-          p.colors.find((c) => c.color === defColor)?.imageUrl ||
+          resolveColorImage(p, defColor) ||
           p.defaultImage ||
           p.images?.[0] ||
           '';
@@ -183,15 +200,20 @@ export function ProductView(props: ProductViewProps) {
   const gallery = useMemo(() => {
     if (!product) return [];
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    const fromImages = (product.images || []).map((url, i) => {
+    const baseImages = product.images || [];
+    const fromImages = baseImages.map((url, i) => {
       const mobile = product.imagesMobile?.[i];
       return isMobile && mobile ? mobile : url;
     });
+    const baseSet = new Set(baseImages);
+    const extraColorImages = product.colors
+      .map((c) => c.imageUrl)
+      .filter((url) => url && !baseSet.has(url));
     const all = [
       ...fromImages,
-      product.defaultImage,
-      product.hoverImage,
-      ...product.colors.map((c) => c.imageUrl),
+      ...(baseSet.has(product.defaultImage) ? [] : [product.defaultImage]),
+      ...(baseSet.has(product.hoverImage) ? [] : [product.hoverImage]),
+      ...extraColorImages,
     ].filter(Boolean);
     return Array.from(new Set(all));
   }, [product]);
@@ -215,11 +237,13 @@ export function ProductView(props: ProductViewProps) {
     const targetLeft = idx * el.clientWidth;
     if (Math.abs(el.scrollLeft - targetLeft) < 4) return;
     isProgrammaticScroll.current = true;
+    targetScrollLeftRef.current = targetLeft;
     el.scrollTo({ left: targetLeft, behavior: 'smooth' });
     if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
     scrollTimerRef.current = window.setTimeout(() => {
       isProgrammaticScroll.current = false;
-    }, 450);
+      targetScrollLeftRef.current = null;
+    }, 1000);
   }, [product, activeImg, colorGallery, displayGallery]);
 
   if (loading) {
@@ -305,9 +329,15 @@ export function ProductView(props: ProductViewProps) {
   };
 
   const handleGalleryScroll = () => {
-    if (isProgrammaticScroll.current) return;
     const el = galleryTrackRef.current;
     if (!el || el.clientWidth <= 0) return;
+    if (isProgrammaticScroll.current) {
+      if (targetScrollLeftRef.current !== null && Math.abs(el.scrollLeft - targetScrollLeftRef.current) < 4) {
+        isProgrammaticScroll.current = false;
+        targetScrollLeftRef.current = null;
+      }
+      return;
+    }
     const idx = Math.round(el.scrollLeft / el.clientWidth);
     const nextImg = displayGallery[idx];
     if (nextImg && nextImg !== activeImg) {
@@ -428,7 +458,11 @@ export function ProductView(props: ProductViewProps) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {product.colors.map((c) => (
                   <button className="product-detail-color" key={c.color} type="button" title={c.color} aria-label={c.color}
-                    onClick={() => { setSelectedColor(c.color); if (c.imageUrl) setActiveImg(c.imageUrl); }}
+                    onClick={() => {
+                      setSelectedColor(c.color);
+                      const nextImg = resolveColorImage(product, c.color);
+                      if (nextImg) setActiveImg(nextImg);
+                    }}
                     aria-pressed={selectedColor === c.color}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 12px', cursor: 'pointer',
                       border: selectedColor === c.color ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',

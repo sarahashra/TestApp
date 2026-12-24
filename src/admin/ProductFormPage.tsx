@@ -317,6 +317,13 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
     const storedImages = cleanImages.map((url) => uploadedImageUrls.get(url) || url);
     if (uploadedImageUrls.size) updateImages(storedImages, imageColors);
     const storedImage = (url: string) => uploadedImageUrls.get(url) || url;
+    const syncedColors = colors.map((c) => {
+      if (c.imageUrl) return c;
+      const idx = imageColors.findIndex(
+        (ic) => ic.trim().toLowerCase() === c.color.trim().toLowerCase()
+      );
+      return idx >= 0 && storedImages[idx] ? { ...c, imageUrl: storedImages[idx] } : c;
+    });
     const payload: Record<string, unknown> = {
       name: draft.name,
       slug: draft.slug,
@@ -346,7 +353,7 @@ export function ProductFormPage({ product, categories, saving, error, apiFetch, 
         ar: draft.preOrderNote?.ar?.trim() || '',
       },
       sizes,
-      colors,
+      colors: syncedColors,
       variants: draft.variants,
     };
     await onSave(payload);
